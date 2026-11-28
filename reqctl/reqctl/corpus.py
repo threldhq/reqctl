@@ -211,9 +211,9 @@ def _spelt(node):
     found, walked, stack = [], set(), [node]
     while stack:
         held = stack.pop()
-        if held is None or id(held) in walked:
+        if held in walked:
             continue
-        walked.add(id(held))
+        walked.add(held)
         if isinstance(held, yaml.ScalarNode) and not held.style and held.value in SPELT:
             found.append(held)
         elif isinstance(held, yaml.SequenceNode):
