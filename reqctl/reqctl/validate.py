@@ -1821,7 +1821,7 @@ def _settled(path):
         # @req> REQ-30898926@Vu28eWaG_1mE kriku5
         raise corpus.ReqctlError(
             f"holds an unresolved merge -- `reqctl resolve {path.stem}` "
-            "settles one that falls within its pins"
+            "settles one that falls within its pins; settle any other by hand"
         )
     # @req> REQ-49870454@KKNV-vdY6oM1 ogeofb
     # @req> REQ-68584350@s08mja7Odcar iv4xhm

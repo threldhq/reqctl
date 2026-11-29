@@ -174,7 +174,14 @@ def read(root):
     # @req> REQ-31526771@dzOAej5vGh2Y wa4iuz
     if not listed.stdout.strip():
         return where, {}
-    shown = _git(root, "show", f"{ref}:{named}")
+    # @req+ REQ-29005932@BIHyox0VxBlI w2qldb
+    try:
+        shown = _git(root, "show", f"{ref}:{named}")
+    except UnicodeDecodeError as error:
+        # @req> REQ-30898926@Vu28eWaG_1mE i5mh3e
+        raise ReqctlError(f"{where} is not valid UTF-8 -- save the file as UTF-8 "
+                          "on the default branch") from error
+    # @req- w2qldb
     # @req> REQ-29005932@BIHyox0VxBlI s4pa57
     if shown.returncode:
         # @req> REQ-30898926@Vu28eWaG_1mE vocmcm
