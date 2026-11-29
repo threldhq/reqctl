@@ -1047,10 +1047,9 @@ def cmd_untag(args):
     # @req+ REQ-13298390@Pum5hwaVAaJo 6ktizo
     # @req+ REQ-81275367@2q0tIHQCM4br ts4zmf
     # @req+ REQ-28888702@sxS9aXY0y0Ed 36guxj
-    owner = corpus.split_address(citation["uid"])[0]
-    if owner in {key for item in corpus.items(tree)
-                 for key in (str(item.uid), corpus.name_of(item.uid, item.data))}:
-        changes += _listed(tree, owner, {args.id: None})
+    if citation["uid"] in {key for item in corpus.items(tree)
+                           for key in (str(item.uid), corpus.name_of(item.uid, item.data))}:
+        changes += _listed(tree, citation["uid"], {args.id: None})
     # @req- 36guxj
     # @req- ts4zmf
     # @req- 6ktizo

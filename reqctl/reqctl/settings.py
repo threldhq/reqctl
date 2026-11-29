@@ -1,4 +1,5 @@
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -174,22 +175,25 @@ def read(root):
     # @req> REQ-31526771@dzOAej5vGh2Y wa4iuz
     if not listed.stdout.strip():
         return where, {}
-    # @req+ REQ-29005932@BIHyox0VxBlI w2qldb
-    try:
-        shown = _git(root, "show", f"{ref}:{named}")
-    except UnicodeDecodeError as error:
-        # @req> REQ-30898926@Vu28eWaG_1mE i5mh3e
-        raise ReqctlError(f"{where} is not valid UTF-8 -- save the file as UTF-8 "
-                          "on the default branch") from error
-    # @req- w2qldb
+    shown = subprocess.run(["git", "-C", str(root), "show", f"{ref}:{named}"],
+                           capture_output=True)
     # @req> REQ-29005932@BIHyox0VxBlI s4pa57
     if shown.returncode:
         # @req> REQ-30898926@Vu28eWaG_1mE vocmcm
-        raise ReqctlError(f"{where} cannot be read: {shown.stderr.strip()} -- "
+        raise ReqctlError(f"{where} cannot be read: "
+                          f"{shown.stderr.decode(errors='replace').strip()} -- "
                           "restore the file on the default branch")
+    # @req+ REQ-29005932@BIHyox0VxBlI 7sttya
+    try:
+        text = shown.stdout.decode()
+    except UnicodeDecodeError as error:
+        # @req> REQ-30898926@Vu28eWaG_1mE rqx46d
+        raise ReqctlError(f"{where} is not valid UTF-8 -- save the file as UTF-8 "
+                          "on the default branch") from error
+    # @req- 7sttya
     # @req> REQ-29005932@BIHyox0VxBlI mgfbvw
     # @req> REQ-68584350@s08mja7Odcar 4qvm4j
-    document = loads(shown.stdout, where, spellings=False)
+    document = loads(text, where, spellings=False)
     # @req- 7jdohw
     found = faults(document)
     # @req> REQ-99278123@vBQXVC8aZZp3 lcnls5
