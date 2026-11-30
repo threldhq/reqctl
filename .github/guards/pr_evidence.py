@@ -31,7 +31,7 @@ def git(*argv):
 
 
 def changed(base, head):
-    done = git("diff", "--name-only", f"origin/{base}...{head}")
+    done = git("diff", "--name-only", "--no-renames", f"origin/{base}...{head}")
     if done.returncode:
         raise SystemExit(f"::error::cannot list what {head} changes against "
                          f"origin/{base}: {done.stderr.strip()}")
