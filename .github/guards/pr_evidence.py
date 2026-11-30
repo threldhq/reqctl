@@ -130,12 +130,14 @@ def main():
               "evidence block")
         return 0
     if all(path.startswith(CORPUS_ROOT) for path in changed(base, head)):
-        print(f"this pull request changes only files under {CORPUS_ROOT}, so its "
+        print(f"this pull request changes no file outside {CORPUS_ROOT}, so its "
               "body need not hold the evidence block")
         return 0
     want = through_gate_steps(printed(base, head))
     if want is None:
-        print(f"::error::reqctl evidence printed no {GATE_STEPS!r} heading for {head}")
+        print(f"::error::reqctl evidence printed no {GATE_STEPS!r} heading for {head} "
+              "-- make .github/guards/pr_evidence.py read the block reqctl evidence "
+              "now prints")
         return 1
     found = faults(pull.get("body"), compared(want), head)
     for fault in found:
