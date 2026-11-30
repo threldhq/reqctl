@@ -1044,11 +1044,15 @@ def cmd_untag(args):
     # @req> REQ-51709712@D0x4hZmSHgiW j65lln
     citation = cite.named(root, args.id, placed=False)
     changes = [cite.untagged(root, citation)]
-    # @req> REQ-13298390@Pum5hwaVAaJo utmfsc
-    # @req> REQ-81275367@2q0tIHQCM4br olrtj5
-    # @req> REQ-28888702@sxS9aXY0y0Ed iwdu5n
-    if citation["uid"] in {str(item.uid) for item in corpus.items(tree)}:
+    # @req+ REQ-13298390@Pum5hwaVAaJo 6ktizo
+    # @req+ REQ-81275367@2q0tIHQCM4br ts4zmf
+    # @req+ REQ-28888702@sxS9aXY0y0Ed 36guxj
+    if citation["uid"] in {key for item in corpus.items(tree)
+                           for key in (str(item.uid), corpus.name_of(item.uid, item.data))}:
         changes += _listed(tree, citation["uid"], {args.id: None})
+    # @req- 36guxj
+    # @req- ts4zmf
+    # @req- 6ktizo
     # @req> REQ-65668011@WuPZe9UcmiaP jwd2cj
     corpus.write_all(changes)
     _emit(args, {"id": args.id, "path": citation["path"]},
@@ -1088,7 +1092,9 @@ def cmd_compare(args):
     ref = args.base or _baseline._default_ref(root)
     if ref is None:
         # @req> REQ-30898926@Vu28eWaG_1mE gl353f
-        raise ReqctlError("no origin to compare against -- name one with --base")
+        raise ReqctlError("no remote is named origin to compare against -- add it "
+                          "with `git remote add origin URL`, or name the base "
+                          "with --base")
     data = cite.compare(root, ref)
     lines = [f"{row['id']}  {row['uid']}  {row['path']}  {', '.join(row['state'])}"
              for row in data["citations"]]
@@ -1106,7 +1112,9 @@ def cmd_evidence(args):
     ref = args.base or _baseline._default_ref(root)
     if ref is None:
         # @req> REQ-30898926@Vu28eWaG_1mE zryu6i
-        raise ReqctlError("no origin to compare against -- name one with --base")
+        raise ReqctlError("no remote is named origin to compare against -- add it "
+                          "with `git remote add origin URL`, or name the base "
+                          "with --base")
     data = _evidence.read(tree, root, ref)
     _emit(args, data, _evidence.block(data))
     return EXIT_OK
@@ -1161,7 +1169,9 @@ def cmd_record_pass(args):
     ref = args.base or _baseline._default_ref(root)
     if ref is None:
         # @req> REQ-30898926@Vu28eWaG_1mE 6fzexo
-        raise ReqctlError("no origin to compare against -- name one with --base")
+        raise ReqctlError("no remote is named origin to compare against -- add it "
+                          "with `git remote add origin URL`, or name the base "
+                          "with --base")
     head = _readings.record(tree, root, ref)
     _emit(args, {"commit": head, "path": _readings.PASS.as_posix()},
           f"pass record written: {_readings.PASS.as_posix()} names {head}")
