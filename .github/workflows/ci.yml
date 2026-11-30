@@ -3,6 +3,7 @@
 on:
   pull_request:
     # @req> GUARD-18239610@b7HqEiGpFOuy 7crqqf
+    # @req> GUARD-93190545@CAPo-niQF3bO ji65gf
     types: [opened, synchronize, reopened, edited]
   workflow_dispatch:
 
@@ -214,6 +215,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python .github/guards/pr_issue.py
+
+      # @req> GUARD-88726011@me5bzLGdPzER qzyc4a
+      # @req> GUARD-96921479@-ads2sdGLTQp onfcsd
+      - name: The pull request body holds the evidence block of its head
+        if: github.event_name == 'pull_request'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_REF: ${{ github.base_ref }}
+        run: python .github/guards/pr_evidence.py
 
       # @req> GUARD-85510467@S-FtmL033UTY ez2foh
       - name: Citations match the corpus, with no base branch

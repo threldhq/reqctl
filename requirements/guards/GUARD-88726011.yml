@@ -16,6 +16,15 @@ acceptance_criteria:
 assessed:
   corpus_root: 42bG48UKHE6pEK2n1CytM02Q6UihwojWiCoUcm-gEPw
   evidence_block: CF0Bn1IB-xBLrvZkVZi6iuiMkQ-ko9FF4rg2idf8IKo
+citations:
+  i2kreu: vkLEeBf8VxnzU8HWtrdZD8GoQGgZuhLpFfQzevtqpic
+  iiunrh: bl-a0xjf3mvCft-PEuoK4sxjQx7nzCEpkxhm20TM0Tk
+  llfhrt: Po4jP0LN5rtO09R_GKkPLY_fcS6azUNLyUPpBOtderU
+  nqi7yr: qU0EdRwGfCP0Ct4OkhTO3L_s59pI1lAF7Am4-sjRyHg
+  qzyc4a: M-ey3867kfCcmWd4RJncLP4b9ij05MMOhO1KSwIkQG0
+  w74zaf: 0NTzQYEwg93mY7OnlxiJCXBwbT4J65ryC5u8t-jUSoY
+  xosrzr: M_KuuVXNTjCa2GGMCi54q7fkXZKabtNTUF1aa23hC-s
+  ygh35y: 78juQCRTbQcYONoNezSFqgwcOQ4jJ0ilmQ-KDL0Fyog
 relations: {}
 status: approved
 text: If the body of a pull request that dependabot did not open and that changes
