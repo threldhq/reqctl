@@ -3,6 +3,10 @@ assessed:
 entries:
   connector_tool:
     definition: a call of a connector tool whose name ends create_pull_request
+  gh_api_pulls_post:
+    definition: a shell command running gh api that creates a pull request, that is
+      a POST to a repository's pulls endpoint repos/OWNER/REPO/pulls and to no path
+      under it, in any spelling the product resolves
   gh_pr_create:
     definition: a shell command running gh pr create, in any spelling the product
       resolves
