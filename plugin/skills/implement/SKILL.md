@@ -125,9 +125,12 @@ Where the check states an example whose approach the code is to follow, read
 the files of that example that hold that approach before writing the code.
 <!-- @req- 55ccsa -->
 
-<!-- @req+ REQ-15108485@EkqTZa-9MGOY w2l4ri -->
+<!-- @req+ REQ-15108485@yRm87ZwmRqug w2l4ri -->
 Add a dependency only where its licence resolves to one of the SPDX identifiers
-of the copyable licences below.
+of the copyable licences below, or, for a font package, of the font licences
+below. A font package is the package that an entry of the `font_packages` data
+item in the repository's corpus names in its `name` field, on the registry its
+`registry` field names.
 <!-- @req- w2l4ri -->
 
 <!-- @req+ REQ-22202465@9t-83q3xJ4ip ant226 -->
@@ -137,17 +140,32 @@ above the file that holds one: a licence file nearer than the repository's root
 one is the one that counts.
 <!-- @req- ant226 -->
 
-<!-- @req+ REQ-42211986@wHnC_OxwtC76 mgrqlm -->
-Copy a file's code, unchanged or adapted, only where two things hold: the
+<!-- @req+ REQ-42211986@o9DjHxv9h9cH mgrqlm -->
+Copy a file's code, unchanged or adapted, other than a font file you copy
+unchanged under one of the font licences below, only where two things hold: the
 file's licence resolves to one of these SPDX identifiers,
 <!-- @req> copyable_licences@ns-krxMVBL57 kagdws -->
 MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, ISC, 0BSD;
 and the receiving repository's licence is that licence or Apache-2.0.
-Where the file's licence is copyleft, weak copyleft included, the receiving
+Where the file's licence is copyleft, weak copyleft included, other than a font
+file you copy unchanged under one of the font licences, the receiving
 repository's licence is neither of those, or the file states no SPDX licence
 identifier and no folder above it holds a licence file, copy none of it and
 write your own code from the idea.
 <!-- @req- mgrqlm -->
+
+<!-- @req+ REQ-78268676@vhvOVCHRzxq_ f6xd3c -->
+A font file is a file whose name ends in one of
+<!-- @req> font_file_suffixes@BVMZpSIqXE7X jpd4gu -->
+.woff2, .woff, .ttf, .otf.
+Where a font file's licence resolves to one of these SPDX identifiers, the font
+licences,
+<!-- @req> font_licences@A6ZoO-1X9LAV eqdtrc -->
+`OFL-1.1`;
+copy it only unchanged, with its licence file beside it, whatever the receiving
+repository's licence. Copy none of a font file you would subset, re-encode or
+otherwise change.
+<!-- @req- f6xd3c -->
 
 <!-- @req+ REQ-87714849@0xyTYSwdPQW5 a2jztj -->
 Where a copied file's licence is Apache-2.0 and the repository holding the file
@@ -155,12 +173,12 @@ holds a NOTICE file, carry the attribution notices of that NOTICE file into the
 third-party notices file.
 <!-- @req- a2jztj -->
 
-<!-- @req+ REQ-36108971@NoDvOdAAqqbz xr4cbg -->
-Record each copy in `THIRD_PARTY_NOTICES.md` at the repository's root, creating
-it if the repository holds no third-party notices file, and otherwise in the one
-it holds: the source repository, the commit, the file, the full text of the
-licence and the path the copy takes. No comment in the copied code names its
-source.
+<!-- @req+ REQ-36108971@H_awoBOo8JO4 xr4cbg -->
+Record each copy of an example's code, and each font file you copy, in
+`THIRD_PARTY_NOTICES.md` at the repository's root, creating it if the
+repository holds no third-party notices file, and otherwise in the one it holds:
+the source repository, the commit, the file, the full text of the licence and
+the path the copy takes. No comment in the copied code names its source.
 <!-- @req- xr4cbg -->
 
 <!-- @req+ REQ-19907797@Tp3qg0hgddNV ck3qdz -->

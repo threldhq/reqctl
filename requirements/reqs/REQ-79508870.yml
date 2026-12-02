@@ -15,6 +15,9 @@ assessed:
   font_licences: VRwBnApbi4P1NzkK_ZJ5bHOlVlxA0YbvxV07SvQtPrs
   font_licences.*: KFRksG8obOb4JloG5qA67wE64UBdDa7IzULtE78700I
   font_package: ApRYCXyH-I4NAIbnOctd16SwEQB1X-hmEdV1N4SfHXM
+citations:
+  brbtox: cXEM6Av6fH4PMzSTtVcwAgYcWFFtDZee6y88vkneuYA
+  ytme4n: kuqbDY3qwyOBYLW4_X6ud_ZT4ojG6nVQnDEfKEEnX3U
 priority: medium
 relations:
   REQ-61211729: derives_from

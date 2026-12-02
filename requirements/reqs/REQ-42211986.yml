@@ -22,7 +22,7 @@ assessed:
   plugin_components: s2dyMv0bqBLikol-bQSG8IugVKPeykK_j4LeT8CL0Js
   plugin_components.implement_skill: 5hkrbYkTWWxIYISzmXI8yAAHPAqgg1ySzemSatgXU-0
 citations:
-  mgrqlm: fx98sytqwY3SSO5rNXTFdiFzVx3dU2n45La4p8cRYis
+  mgrqlm: 6R98OFw6_x0ioQRdc_Qe8A7p_LEFGnsVunYVTxoRHVM
 priority: medium
 relations:
   REQ-10550356: supersedes

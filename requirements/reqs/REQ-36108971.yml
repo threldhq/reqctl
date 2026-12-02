@@ -17,7 +17,7 @@ assessed:
   plugin_components: s2dyMv0bqBLikol-bQSG8IugVKPeykK_j4LeT8CL0Js
   plugin_components.implement_skill: 5hkrbYkTWWxIYISzmXI8yAAHPAqgg1ySzemSatgXU-0
 citations:
-  xr4cbg: OxcT21nclTjM6GZOoJUrsBKSUjxOKpfaN_91-7JQ5f8
+  xr4cbg: 5pwi_tBQnw5ACvdKf4iETO7qHPzi9uS-5fBZwkmaXCY
 priority: medium
 relations:
   REQ-19000493: depends_on
