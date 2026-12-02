@@ -422,18 +422,15 @@ def current(registry, release):
 # @req> REQ-43266463@Ea4ulHYAmCfN e6b5ko
 # @req> REQ-61211729@g0PKx_PNg5Or iy2bxl
 # @req> REQ-15645679@QRYMiqGzFlXN 7vkgxn
-# @req> REQ-72668581@r4uVdXAxV7J7 x3ehcd
-# @req> REQ-79508870@19L6PPkNccO2 etrl2n
-def fault(path, name, version, found, known, font):
+def fault(path, name, version, found, known):
     named = f"{path}: {name} {version}".rstrip()
-    admitted = ", ".join(COPYABLE + FONT_LICENCES if font else COPYABLE)
     tree = parse(found, known) if found else None
     if tree is None:
         return (f"{named} adds a dependency whose licence cannot be detected "
-                f"-- remove it, or add one under {admitted}")
-    if excepted(tree) or not (font_licensed(tree) if font else copyable(tree)):
+                f"-- remove it, or add one under {', '.join(COPYABLE)}")
+    if excepted(tree) or not copyable(tree):
         return (f"{named} adds a dependency under {found} -- remove it, or add "
-                f"one under {admitted}")
+                f"one under {', '.join(COPYABLE)}")
     return None
 
 
@@ -475,11 +472,16 @@ def main(against):
             known = known or spdx_ids()
             found = (None if how == "unreadable"
                      else licence(registry, name, version, how))
-            # @req+ REQ-72668581@r4uVdXAxV7J7 3xnfdj
+            # @req+ REQ-72668581@r4uVdXAxV7J7 rgkexm
+            # @req+ REQ-79508870@19L6PPkNccO2 brbtox
             fonts = font_packages() if fonts is None else fonts
-            faults.append(fault(path, name, version, found, known,
-                                (registry, name) in fonts))
-            # @req- 3xnfdj
+            tree = parse(found, known) if found else None
+            if ((registry, name) in fonts and tree is not None
+                    and not excepted(tree) and font_licensed(tree)):
+                continue
+            # @req- brbtox
+            # @req- rgkexm
+            faults.append(fault(path, name, version, found, known))
     faults = [one for one in faults if one]
     for one in faults:
         print(f"::error::{one}")
