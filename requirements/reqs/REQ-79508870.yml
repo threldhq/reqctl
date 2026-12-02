@@ -1,0 +1,29 @@
+acceptance_criteria:
+- given: a [font package](font_package) under OFL-1.1 AND MIT
+  then: the licence resolves to one of the font licences
+  when: the gate judges the licence
+- given: a [font package](font_package) under OFL-1.1 WITH an exception
+  then: the licence resolves to none of the font licences
+  when: the gate judges the licence
+assessed:
+  REQ-61211729: g0PKx_PNg5OrsSkeDOC44zrgnCtKNbZO_cWyhBn7BI4
+  REQ-72668581: r4uVdXAxV7J7CmybA6Y1PDErLKfL8SLaxiS_fPpCUu4
+  copyable_licences: DEbCisObbtDRW8rf0vPIxbudFeeBtKEQVc9kQZRqU3w
+  copyable_licences.*: Gf0p3MN-iLTSoP6cH_DOlvyplk6oGoruqIoZG_CW4ik
+  corpus_gates: WW6Bi7ZQedjTCFPaxmTq96gHXL9M5EGUpkGFjdcq2xc
+  corpus_gates.dependency_licence: A7Ki6jsHb4aHeVwuyvmTU8J0KVZnStrp2sWUv8hhayI
+  font_licences: VRwBnApbi4P1NzkK_ZJ5bHOlVlxA0YbvxV07SvQtPrs
+  font_licences.*: KFRksG8obOb4JloG5qA67wE64UBdDa7IzULtE78700I
+  font_package: ApRYCXyH-I4NAIbnOctd16SwEQB1X-hmEdV1N4SfHXM
+priority: medium
+relations:
+  REQ-61211729: derives_from
+  REQ-72668581: constrains
+status: approved
+text: When the ${corpus_gates.dependency_licence} gate judges the licence of a [font
+  package](font_package) stated as an SPDX licence expression, the product shall take
+  the licence as resolving to one of the ${font_licences} only where the expression
+  carries no WITH operator and, for one alternative chosen at each OR, every licence
+  an AND joins is one of the ${font_licences} or one of the ${copyable_licences}.
+type: functional
+verification: inspection
