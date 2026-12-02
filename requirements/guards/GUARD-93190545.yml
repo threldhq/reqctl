@@ -2,6 +2,8 @@ acceptance_criteria: []
 assessed:
   GUARD-88726011: me5bzLGdPzERHp6-dJfh7_a5z7-o2HgpTL6UP293RTk
   evidence_block: CF0Bn1IB-xBLrvZkVZi6iuiMkQ-ko9FF4rg2idf8IKo
+citations:
+  ji65gf: JkZxneUyoxeswkHu5w1tIaPOEjz-jS4n_G3BjfRGcN8
 relations:
   GUARD-88726011: depends_on
 status: approved
