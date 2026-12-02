@@ -426,13 +426,14 @@ def current(registry, release):
 # @req> REQ-79508870@19L6PPkNccO2 etrl2n
 def fault(path, name, version, found, known, font):
     named = f"{path}: {name} {version}".rstrip()
+    admitted = ", ".join(COPYABLE + FONT_LICENCES if font else COPYABLE)
     tree = parse(found, known) if found else None
     if tree is None:
         return (f"{named} adds a dependency whose licence cannot be detected "
-                f"-- remove it, or add one under {', '.join(COPYABLE)}")
+                f"-- remove it, or add one under {admitted}")
     if excepted(tree) or not (font_licensed(tree) if font else copyable(tree)):
         return (f"{named} adds a dependency under {found} -- remove it, or add "
-                f"one under {', '.join(COPYABLE + FONT_LICENCES if font else COPYABLE)}")
+                f"one under {admitted}")
     return None
 
 

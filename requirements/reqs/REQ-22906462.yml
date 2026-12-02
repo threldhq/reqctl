@@ -11,7 +11,7 @@ assessed:
   dependency_manifests: QrwTZ1WIzyuqrELlkmr25otdQzURKVHZIOFtMZIIfYE
   dependency_manifests.*: giCyYchtipkGsrqmRBWvmhtHVarkpH0UIiDUCz08FpQ
 citations:
-  fo6ill: PthPkpscOnEFjefhbM39dD9f9TFsJUbnCDbWjBNJyd0
+  fo6ill: yHfSkI5e8aFNl8mV3ccmA6YNKifoz78sL76qs4MjMf0
 priority: medium
 relations:
   REQ-36851513: constrains
