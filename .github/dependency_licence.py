@@ -430,7 +430,7 @@ def fault(path, name, version, found, known, font):
     if tree is None:
         return (f"{named} adds a dependency whose licence cannot be detected "
                 f"-- remove it, or add one under {', '.join(COPYABLE)}")
-    if excepted(tree) or not (copyable(tree) or font and font_licensed(tree)):
+    if excepted(tree) or not (font_licensed(tree) if font else copyable(tree)):
         return (f"{named} adds a dependency under {found} -- remove it, or add "
                 f"one under {', '.join(COPYABLE + FONT_LICENCES if font else COPYABLE)}")
     return None
