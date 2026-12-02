@@ -161,7 +161,7 @@ A font file is a file whose name ends in one of
 Where a font file's licence resolves to one of these SPDX identifiers, the font
 licences,
 <!-- @req> font_licences@A6ZoO-1X9LAV eqdtrc -->
-OFL-1.1;
+`OFL-1.1`;
 copy it only unchanged, with its licence file beside it, whatever the receiving
 repository's licence. Copy none of a font file you would subset, re-encode or
 otherwise change.
