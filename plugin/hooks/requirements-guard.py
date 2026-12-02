@@ -1957,6 +1957,20 @@ def writes_origin_head(said, plain, here, pattern=ORIGIN_HEAD_FILE):
                for target in targets for path in paths)
 
 
+def opens_pull_request(called, here):
+    rest = called[1:] if called[:1] == ["gh"] else []
+    while rest[:1] and rest[0].startswith("-"):
+        rest = rest[2:] if rest[0] in ("-R", "--repo") else rest[1:]
+    if rest[:2] in (["pr", "create"], ["pr", "new"]):
+        return True
+    if rest[:1] != ["api"]:
+        return False
+    method, endpoint, _ = gh_api_request(rest[1:], here)
+    parts = api_path(endpoint)
+    return (len(parts) == 4 and parts[0] == "repos" and parts[3] == "pulls"
+            and (method == "POST" or "$" in method or "`" in method))
+
+
 def refuse_unpassed_opening(what, here):
     place = (here, [], {})
     changed = git_reads(["diff", "--no-ext-diff", "--no-renames", "--no-relative",
@@ -2176,13 +2190,10 @@ def refuse_push_to_default(words, here):
 
 # @req> REQ-30013664@ijHTWP75cTcK p56sug
 def api_targets(url, method, body, said):
-    hosted = GITHUB_API.match(url)
-    parts = unquote(urlsplit((hosted.group(1) or "") if hosted else url).path).strip("/").split("/")
+    parts = api_path(url)
     if method != "GET" and any("$" in text or "`" in text for text in (
             url, method, *map(str, (body or {}).values()))):
         return None, [None]
-    if parts[:1] == ["repositories"] and len(parts) > 2:
-        parts = ["repos", "{owner}", "{repo}", *parts[2:]]
     if parts == ["graphql"]:
         return None, [None] if body is None or None in body.values() or BRANCH_MUTATION.search(
             " ".join([said, *map(str, body.values())])) else []
@@ -2202,6 +2213,28 @@ def api_targets(url, method, body, said):
                else [field("branch")] if rest == ["merge-upstream"] and method == "POST"
                else [])
     return None if slug in ("{owner}/{repo}", ":owner/:repo") else slug, targets
+
+
+def api_path(url):
+    hosted = GITHUB_API.match(url)
+    parts = unquote(urlsplit((hosted.group(1) or "") if hosted else url).path).strip("/").split("/")
+    if parts[:1] == ["repositories"] and len(parts) > 2:
+        return ["repos", "{owner}", "{repo}", *parts[2:]]
+    return parts
+
+
+def gh_api_request(words, here):
+    flags, operands = options(words, GH_VALUED)
+    body = {}
+    for name, value in flags:
+        key, _, held = value.partition("=")
+        if name in ("-f", "--raw-field", "-F", "--field") and body is not None:
+            body[key] = None if name in ("-F", "--field") and held[:1] == "@" else held
+        if name == "--input":
+            body = read_body(value, here) if here and value != "-" else None
+    method = next((value.upper() for name, value in flags if name in ("-X", "--method")),
+                  "POST" if body != {} else "GET")
+    return method, operands[0] if operands else "", body
 
 
 def runner(word):
@@ -2323,17 +2356,7 @@ def refuse_api_write(words, here, said, expanded=False):
                           or word[:1] == "-" and word[1:2] != "-" and ":" in word), None):
             deny(UNREADABLE.format(what=f"which request curl sends past {found}"))
     if called[:2] == ["gh", "api"]:
-        flags, operands = options(called[2:], GH_VALUED)
-        body = {}
-        for name, value in flags:
-            key, _, held = value.partition("=")
-            if name in ("-f", "--raw-field", "-F", "--field") and body is not None:
-                body[key] = None if name in ("-F", "--field") and held[:1] == "@" else held
-            if name == "--input":
-                body = read_body(value, here) if here and value != "-" else None
-        method = next((value.upper() for name, value in flags if name in ("-X", "--method")),
-                      "POST" if body != {} else "GET")
-        endpoint = operands[0] if operands else ""
+        method, endpoint, body = gh_api_request(called[2:], here)
         slug, targets = api_targets(endpoint, method, body, said)
         guard_default(f"gh api {endpoint}", place, targets, slug)
         return
@@ -2814,7 +2837,7 @@ def judge_command(said, here, stdin=(), fed=()):
     if writes_pass_record(said, words, here, stdin):
         deny(PASS_WRITE.format(target=said.strip()))
     # @req> REQ-62315271@1tyDGuqT4pyh 7p5inp
-    if called[:3] == ["gh", "pr", "create"]:
+    if opens_pull_request(called, here):
         refuse_unpassed_opening(said.strip(), here)
     # @req> REQ-60907337@VippyfXWAiv2 4oqzpv
     refuse_unresolved_remote(words, here)
