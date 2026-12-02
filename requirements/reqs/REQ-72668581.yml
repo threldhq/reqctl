@@ -1,0 +1,27 @@
+acceptance_criteria:
+- given: a repository whose font_packages names @fontsource/source-sans-3 on npm,
+    and a pull request newly naming that package under OFL-1.1
+  then: the pull request is not refused for that package's licence
+  when: the gate runs
+- given: a pull request newly naming a package under OFL-1.1 that no [entry](entry)
+    of font_packages names
+  then: the pull request is refused for that package's licence
+  when: the gate runs
+assessed:
+  REQ-36851513: 1OptO4udNoIPgmP2__2TgrpdjPr9jVo3CyS_4iJlMfk
+  corpus_gates: WW6Bi7ZQedjTCFPaxmTq96gHXL9M5EGUpkGFjdcq2xc
+  corpus_gates.dependency_licence: A7Ki6jsHb4aHeVwuyvmTU8J0KVZnStrp2sWUv8hhayI
+  entry: cJzXnTSmNBnh6OxDVmTrX2445NU0y49PucCEKi5FWf0
+  font_licences: VRwBnApbi4P1NzkK_ZJ5bHOlVlxA0YbvxV07SvQtPrs
+  font_licences.*: KFRksG8obOb4JloG5qA67wE64UBdDa7IzULtE78700I
+  font_package: ApRYCXyH-I4NAIbnOctd16SwEQB1X-hmEdV1N4SfHXM
+priority: medium
+relations:
+  REQ-36851513: constrains
+status: approved
+text: If a dependency a pull request adds is a [font package](font_package) whose
+  licence resolves to the SPDX identifier of one of the ${font_licences}, then the
+  product shall not refuse the pull request for that dependency's licence when the
+  ${corpus_gates.dependency_licence} gate runs.
+type: functional
+verification: inspection

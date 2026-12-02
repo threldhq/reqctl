@@ -1,0 +1,25 @@
+acceptance_criteria:
+- given: a .woff2 file under OFL-1.1 and a receiving repository under MIT
+  then: it may copy the file unchanged with its licence file beside it
+  when: the session would copy the file
+- given: a [font file](font_file) under OFL-1.1 that the session subsets, re-encodes
+    or otherwise changes
+  then: it copies none of it
+  when: the session would copy it
+assessed:
+  REQ-22202465: 9t-83q3xJ4ipPyic4nUpuXuCXob-BbkB0aKohpdt8Qo
+  font_file: 63l4g2cJ6iljeUJf95l3Tyn5qwxHuckHwvsl4FLuFi4
+  font_licences: VRwBnApbi4P1NzkK_ZJ5bHOlVlxA0YbvxV07SvQtPrs
+  font_licences.*: KFRksG8obOb4JloG5qA67wE64UBdDa7IzULtE78700I
+  plugin_components: s2dyMv0bqBLikol-bQSG8IugVKPeykK_j4LeT8CL0Js
+  plugin_components.implement_skill: 5hkrbYkTWWxIYISzmXI8yAAHPAqgg1ySzemSatgXU-0
+priority: medium
+relations:
+  REQ-22202465: depends_on
+status: approved
+text: Where the licence of a [font file](font_file) resolves to the SPDX identifier
+  of one of the ${font_licences}, the product shall state, in the ${plugin_components.implement_skill},
+  that the session may copy it unchanged, with its licence file beside it, whatever
+  the receiving repository's licence.
+type: functional
+verification: inspection

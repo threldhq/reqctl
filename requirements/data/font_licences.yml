@@ -1,0 +1,8 @@
+assessed: {}
+entries:
+  ofl_1_1:
+    definition: the licence whose SPDX identifier is OFL-1.1
+kind: data
+name: font_licences
+status: approved
+text: the licences admitted for fonts
