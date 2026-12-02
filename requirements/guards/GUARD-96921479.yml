@@ -10,6 +10,12 @@ assessed:
   GUARD-11968908: ySIuLN-LfbhfpVUIIBK79LtUefkUeEuBFkOcsdeBI-Q
   GUARD-88726011: me5bzLGdPzERHp6-dJfh7_a5z7-o2HgpTL6UP293RTk
   evidence_block: CF0Bn1IB-xBLrvZkVZi6iuiMkQ-ko9FF4rg2idf8IKo
+citations:
+  4f7hed: ewx72d8Btds7msMotrvrmuaC_W1rmtF1AiMagUfibEE
+  7qczfb: YuRFEmJZfb99si0K_sEhqULTbEM6zIy7YpeC78oP_fY
+  kerrbg: oMJQJ8GR0JArDcQvLc53WK2wHrdgXdCEghYjntkxFbc
+  onfcsd: M-ey3867kfCcmWd4RJncLP4b9ij05MMOhO1KSwIkQG0
+  wmbmdy: Po4jP0LN5rtO09R_GKkPLY_fcS6azUNLyUPpBOtderU
 relations:
   GUARD-11968908: depends_on
   GUARD-88726011: depends_on
