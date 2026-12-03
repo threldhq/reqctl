@@ -114,14 +114,12 @@ def kind(path):
     if name in UNREAD:
         return "unread", ()
     # @req+ REQ-55080362@QYn8lh5TqL2C nqmzb2
-    locked = next((registries for named, registries in LOCKFILES
-                   if name == named), None)
+    locked = dict(LOCKFILES).get(name)
     if locked:
         return "lockfile", locked
     # @req- nqmzb2
     # @req> REQ-28769822@NvEDN8n8DwJ8 et3nfl
-    if name in SPECIFIER_FILES or name.endswith(
-            tuple(one for one in SPECIFIER_FILES if one.startswith("."))):
+    if name in SPECIFIER_FILES or posixpath.splitext(name)[1] in SPECIFIER_FILES:
         return "specifiers", ()
     pip = (REQUIREMENTS in name
            or posixpath.basename(posixpath.dirname(path)) == REQUIREMENTS)
@@ -406,10 +404,9 @@ def named_in(path, text, reader, registries):
     # @req> REQ-28769822@NvEDN8n8DwJ8 2s2m6c
     if reader == "specifiers":
         return specified(name, text), False
-    # @req> REQ-22615713@2BN0sgTdTeNk l7dbcx
-    if name.endswith(".txt") and compiled(text):
-        return {(registries[0], *one) for one in requirements_file(text)}, False
-    return {(registries[0], *one) for one in dependencies(path, text)}, True
+    # @req> REQ-22615713@2BN0sgTdTeNk kwbcrt
+    return ({(registries[0], *one) for one in dependencies(path, text)},
+            not (name.endswith(".txt") and compiled(text)))
 
 
 def held_at(ref, path, reader, registries):
@@ -634,9 +631,8 @@ def jsr_release(urls, name, version, how):
 def current(registry, release):
     held = ((release or {}).get("info") if registry == "pypi" else release) or {}
     version = str(held.get("version", "")).split("+", 1)[0]
-    if registry == "pypi":
-        return not held.get("yanked") and not PRE_RELEASE.search(version)
-    return "-" not in version and not held.get("yanked")
+    return not held.get("yanked") and not (
+        PRE_RELEASE.search(version) if registry == "pypi" else "-" in version)
 
 
 # @req> REQ-36851513@1OptO4udNoIP enimn3
