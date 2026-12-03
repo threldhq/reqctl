@@ -3,13 +3,13 @@ assessed: {}
 citations:
   ayey6b: V7npzMeu9xoQIb57OQKRutZCoUoXijg3WgqXN7wW-EI
   b7hrzj: KiiplmXlf_c2P6QupsQ1DFF8JARym6FlHD2aZvY6dsA
-  fdedx4: zlC6fzlq8yfwDvqnKfzEpxIx-_3UNwreH8KR0GNH9E8
+  fdedx4: FAnsgCjgL7QUHYQB4PX3yaZDOL9qqtvd2oG0zV_foq8
   h6n4uo: Rg8ubthZ2FXOXpyEX1I4tY6tzbJGsb9_1LgZIO-m49g
   j3mi7a: x4v4HzdWG6xhxd2yVHrgst_R18oMszqC9EALgPAjhhs
   pezyya: oY4Xz9vN2fVj5qUUHIptNBIa6nKH5UI7_fl5RTVe7Fo
   rwzekc: jeUYa3GKomKolrIXweF93N8HMZiWp9SqB3xqmOWR01M
   vldfar: 9xlF5PfFrE2m3Gu0-aLshiVfZtA0DK_3h8SSdjNHAHQ
-  zqgwhm: lAkn2Jv8HcmE-s4-SozRLw8RliqfUVUXU-8kbvw7hpU
+  zqgwhm: Q0dX4gLYtbmAcJokeY__eZBs2rQ8xYFOFqz6AlU3QX4
 relations: {}
 status: approved
 text: If a workflow holds other than one job, then the build shall refuse the change.
