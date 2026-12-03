@@ -14,6 +14,7 @@ import urllib.request
 import yaml
 
 SECONDS = 30
+CLIENT = "reqctl-dependency-licence"
 SPDX_LIST = "https://raw.githubusercontent.com/spdx/license-list-data/main/json/{}.json"
 # @req> package_registries@kaJET_Ips9Ys lyvoye
 REGISTRY_URLS = (
@@ -443,7 +444,8 @@ def registered(value):
 
 def fetch(url):
     try:
-        with urllib.request.urlopen(url, timeout=SECONDS) as answer:
+        asked = urllib.request.Request(url, headers={"User-Agent": CLIENT})
+        with urllib.request.urlopen(asked, timeout=SECONDS) as answer:
             return json.load(answer)
     except urllib.error.HTTPError as refused:
         if refused.code == 404:
