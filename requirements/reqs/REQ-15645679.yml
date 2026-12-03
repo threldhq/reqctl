@@ -4,7 +4,7 @@ acceptance_criteria:
   then: the licence is one that cannot be detected
   when: the product resolves the dependency's licence
 assessed:
-  REQ-16667247: 6CbB5MgYx58jO5eSragBjC7OnD6op0VnmuRcpw1bHig
+  REQ-16667247: nFPywKuccYcmsfYXjn7FT4GV5-HrVzzJezozgb-uJu4
   REQ-43266463: Ea4ulHYAmCfNS_lk5e11_15v6yFE1HE6NwR8Aeuis28
   package_registries: cqwwetP02B2u1vyS0feKR5-mjFZhcF3q_fiXYAeLJN4
   package_registries.pypi: -0Gay8hTiPwSektXlB8OpOiy0hauueN6Hfa1-DV00SM

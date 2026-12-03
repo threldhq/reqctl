@@ -1,17 +1,18 @@
-acceptance_criteria:
-- given: a pull request changing only uv.lock
-  then: the product does not refuse the pull request
-  when: the gate runs
+acceptance_criteria: []
 assessed:
   REQ-26876750: p5bO3gEKEYCbI2dpCZq5kyu2VQfTeMUGNu-MO-Pkodg
   REQ-36851513: 1OptO4udNoIPgmP2__2TgrpdjPr9jVo3CyS_4iJlMfk
   REQ-43266463: Ea4ulHYAmCfNS_lk5e11_15v6yFE1HE6NwR8Aeuis28
   corpus_gates: WW6Bi7ZQedjTCFPaxmTq96gHXL9M5EGUpkGFjdcq2xc
   corpus_gates.dependency_licence: A7Ki6jsHb4aHeVwuyvmTU8J0KVZnStrp2sWUv8hhayI
+  dependency_lockfiles: 8jsuHtzBcD8ecZDd9z9rNIgzdAtFuFlK29QgOxs_1TI
+  dependency_lockfiles.*: GHR7mjD12ydwG5zm-Yipx1q4d0PDgKfgXank9zjtC9Y
   dependency_manifests: QrwTZ1WIzyuqrELlkmr25otdQzURKVHZIOFtMZIIfYE
   dependency_manifests.*: giCyYchtipkGsrqmRBWvmhtHVarkpH0UIiDUCz08FpQ
+  specifier_files: SUUboT3lhG2heDg--0W-WxOK8A56VkrlKJ0iSixE5W4
+  specifier_files.*: ZtZLhiRYZXLqeyMj9n1tuNCY35REsX6EPo-r7iGye6s
   unread_manifests: Z-PHCI7nWifdLpjsKQ4FnqwbQbbsIGsVPNtX-bLN7uY
-  unread_manifests.*: HiK8UyOYMs-pOinbJbrf6gPRhkYzRyLluGWk70d7WSI
+  unread_manifests.*: RTl57LPo8Kv1poEp4HAhz3rd63gGyqcienOMvj-NzoM
 citations:
   n7y4gm: PL8LpSSwVLIUP9bhzmtpGPLkCcHzhEKIgv8e8PvZ7HA
 priority: medium
@@ -20,8 +21,9 @@ relations:
   REQ-36851513: constrains
   REQ-43266463: constrains
 status: approved
-text: If a pull request changes no file of one of the ${dependency_manifests} and
-  no file of one of the ${unread_manifests}, then the product shall not refuse the
-  pull request when the ${corpus_gates.dependency_licence} gate runs.
+text: If a pull request changes no file of one of the ${dependency_manifests}, no
+  file of one of the ${dependency_lockfiles}, no file of one of the ${specifier_files}
+  and no file of one of the ${unread_manifests}, then the product shall not refuse
+  the pull request when the ${corpus_gates.dependency_licence} gate runs.
 type: functional
 verification: inspection

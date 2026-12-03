@@ -1,0 +1,35 @@
+acceptance_criteria:
+- given: a tracked .ts file, in a folder no setting names, newly holding the specifier
+    npm:@supabase/supabase-js@2.119.2
+  then: '@supabase/supabase-js at 2.119.2 is taken as a dependency the pull request
+    adds'
+  when: the gate runs
+- given: a specifier that one tracked .ts file held at the base and another tracked
+    .ts file newly holds at the head
+  then: its package is taken as a dependency the pull request adds
+  when: the gate runs
+- given: a deno.json whose import map newly maps a name to jsr:@std/path@1.0.8
+  then: '@std/path at 1.0.8 is taken as a dependency the pull request adds'
+  when: the gate runs
+assessed:
+  REQ-36851513: 1OptO4udNoIPgmP2__2TgrpdjPr9jVo3CyS_4iJlMfk
+  REQ-43266463: Ea4ulHYAmCfNS_lk5e11_15v6yFE1HE6NwR8Aeuis28
+  corpus_gates: WW6Bi7ZQedjTCFPaxmTq96gHXL9M5EGUpkGFjdcq2xc
+  corpus_gates.dependency_licence: A7Ki6jsHb4aHeVwuyvmTU8J0KVZnStrp2sWUv8hhayI
+  package_specifiers: C2q9ZVUq9z_ZIOY1db7LZExZwIbsxNHZVeaxlwEKsOg
+  package_specifiers.*: 33TuIqS-gy4epE_whZAFR3znTI9f8AuC1iDXLZfA040
+  specifier_files: SUUboT3lhG2heDg--0W-WxOK8A56VkrlKJ0iSixE5W4
+  specifier_files.*: ZtZLhiRYZXLqeyMj9n1tuNCY35REsX6EPo-r7iGye6s
+priority: medium
+relations:
+  REQ-36851513: constrains
+  REQ-43266463: constrains
+status: approved
+text: When the ${corpus_gates.dependency_licence} gate runs, the product shall take
+  as a dependency the pull request adds the package that each specifier of one of
+  the ${package_specifiers} names, at the version or version range the specifier names
+  where it names one, where a file of one of the ${specifier_files} the repository
+  tracks holds the specifier at the pull request's head and that file does not hold
+  it at the pull request's base.
+type: functional
+verification: inspection

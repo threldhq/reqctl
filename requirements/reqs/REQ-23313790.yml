@@ -1,0 +1,27 @@
+acceptance_criteria:
+- given: a pnpm-lock.yaml newly holding a package it records as fetched from a git
+    repository
+  then: the pull request is refused for a dependency whose licence cannot be detected
+  when: the gate runs
+assessed:
+  REQ-16667247: nFPywKuccYcmsfYXjn7FT4GV5-HrVzzJezozgb-uJu4
+  REQ-43266463: Ea4ulHYAmCfNS_lk5e11_15v6yFE1HE6NwR8Aeuis28
+  REQ-55080362: QYn8lh5TqL2CCeAPbOsb_VWMX6nOOPpT5DP2Zp7RI7E
+  corpus_gates: WW6Bi7ZQedjTCFPaxmTq96gHXL9M5EGUpkGFjdcq2xc
+  corpus_gates.dependency_licence: A7Ki6jsHb4aHeVwuyvmTU8J0KVZnStrp2sWUv8hhayI
+  dependency_lockfiles: 8jsuHtzBcD8ecZDd9z9rNIgzdAtFuFlK29QgOxs_1TI
+  dependency_lockfiles.*: GHR7mjD12ydwG5zm-Yipx1q4d0PDgKfgXank9zjtC9Y
+  package_registries: cqwwetP02B2u1vyS0feKR5-mjFZhcF3q_fiXYAeLJN4
+  package_registries.*: XMKayUqijmF_BsUvgIu4g_KVpSoFsSxsj3o5OEFE2q0
+priority: medium
+relations:
+  REQ-16667247: constrains
+  REQ-43266463: constrains
+  REQ-55080362: depends_on
+status: approved
+text: If a dependency a pull request adds is a package that a file of one of the ${dependency_lockfiles}
+  records as coming from none of the ${package_registries}, then the product shall
+  take the dependency's licence as one that cannot be detected when the ${corpus_gates.dependency_licence}
+  gate runs.
+type: functional
+verification: inspection

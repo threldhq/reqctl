@@ -1,4 +1,7 @@
-assessed: {}
+assessed:
+  package_registries: cqwwetP02B2u1vyS0feKR5-mjFZhcF3q_fiXYAeLJN4
+  package_registries.jsr: kprQLMWJaotMA0vUBwYs8lxcTRpg9yoU_t8aAHABYZE
+  package_registries.npm: bNxwe3uiwuVDt6FVwZRPoTRdSx50sjJJJ_fQpvxbhls
 entries:
   jsr:
     definition: a specifier beginning jsr:, whose package ${package_registries.jsr}
@@ -8,6 +11,6 @@ entries:
       resolves
 kind: data
 name: package_specifiers
-status: draft
+status: approved
 text: the schemes of package specifier the dependency_licence gate reads, each with
   the package registry that resolves the package a specifier names

@@ -1,4 +1,10 @@
-assessed: {}
+assessed:
+  dependency_manifests: QrwTZ1WIzyuqrELlkmr25otdQzURKVHZIOFtMZIIfYE
+  dependency_manifests.requirements_txt: htEvbeDPo47YXu4bgmnCyUvvKby4uWAWUFYkdhw7iK4
+  package_registries: cqwwetP02B2u1vyS0feKR5-mjFZhcF3q_fiXYAeLJN4
+  package_registries.jsr: kprQLMWJaotMA0vUBwYs8lxcTRpg9yoU_t8aAHABYZE
+  package_registries.npm: bNxwe3uiwuVDt6FVwZRPoTRdSx50sjJJJ_fQpvxbhls
+  package_registries.pypi: -0Gay8hTiPwSektXlB8OpOiy0hauueN6Hfa1-DV00SM
 entries:
   compiled_requirements_txt:
     definition: a file of the ${dependency_manifests.requirements_txt} kind holding,
@@ -21,6 +27,6 @@ entries:
     definition: a file named uv.lock, whose packages ${package_registries.pypi} resolves
 kind: data
 name: dependency_lockfiles
-status: draft
+status: approved
 text: the kinds of lockfile the dependency_licence gate reads, each with the package
   registry that resolves the packages it holds

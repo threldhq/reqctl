@@ -14,5 +14,5 @@ entries:
     definition: a file whose name ends .tsx
 kind: data
 name: specifier_files
-status: draft
+status: approved
 text: the kinds of file the dependency_licence gate reads for package specifiers
