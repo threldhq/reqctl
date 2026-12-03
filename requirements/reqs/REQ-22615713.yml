@@ -13,8 +13,6 @@ assessed:
   dependency_lockfiles.compiled_requirements_txt: gmqw5_O9Owwuzvuuis-ENLnn_6DM-eIMw52xAZ27ogA
   dependency_manifests: QrwTZ1WIzyuqrELlkmr25otdQzURKVHZIOFtMZIIfYE
   dependency_manifests.requirements_txt: htEvbeDPo47YXu4bgmnCyUvvKby4uWAWUFYkdhw7iK4
-citations:
-  hhtisg: 6yv4LX5jCQAAg8mS_LXOdA5ZyFr2hUnJ4t-yvCF3AMQ
 priority: medium
 relations:
   REQ-16667247: constrains

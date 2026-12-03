@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import fnmatch
 import http.client
 import json
 import posixpath
@@ -10,6 +11,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+import yaml
+
 SECONDS = 30
 SPDX_LIST = "https://raw.githubusercontent.com/spdx/license-list-data/main/json/{}.json"
 # @req> package_registries@kaJET_Ips9Ys lyvoye
@@ -18,6 +21,8 @@ REGISTRY_URLS = (
      "https://pypi.org/pypi/{name}/{version}/json"),
     ("npm", "https://registry.npmjs.org/{name}/latest",
      "https://registry.npmjs.org/{name}/{version}"),
+    ("jsr", "https://jsr.io/@{scope}/{package}/meta.json",
+     "https://api.jsr.io/scopes/{scope}/packages/{package}/versions/{version}"),
 )
 # @req> copyable_licences@ns-krxMVBL57 mr2p56
 COPYABLE = ("Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "MIT", "0BSD")
@@ -34,7 +39,24 @@ READ = (
 UNREAD = (
     "setup.py", "setup.cfg", "Pipfile", "go.mod", "Cargo.toml", "Gemfile",
     "pom.xml", "build.gradle", "build.gradle.kts", "composer.json",
+    "yarn.lock", "bun.lock", "bun.lockb",
 )
+LOCKFILES = (
+    ("pnpm-lock.yaml", ("npm",)),
+    ("package-lock.json", ("npm",)),
+    ("uv.lock", ("pypi",)),
+    ("poetry.lock", ("pypi",)),
+    ("deno.lock", ("npm", "jsr")),
+)
+SPECIFIER_FILES = (".ts", ".tsx", ".js", ".mjs", "deno.json", "deno.jsonc")
+SPECIFIERS = (("npm:", "npm"), ("jsr:", "jsr"))
+NPM_REGISTRY = "https://registry.npmjs.org/"
+PYPI_INDEX = "https://pypi.org/simple"
+SPECIFIER = re.compile(r"""(["'`])((?:npm|jsr):[^"'`\s]+)\1""")
+SPECIFIED = re.compile(
+    r"/?(@[A-Za-z0-9._~-]+/[A-Za-z0-9._~-]+|[A-Za-z0-9._~-]+)(?:@([^/\s]*))?(?:/.*)?")
+JSR_NAME = re.compile(r"@([a-z0-9-]+)/([a-z0-9-]+)")
+JSONC = re.compile(r'("(?:\\.|[^"\\])*")|//[^\n]*|/\*[\s\S]*?\*/|,(?=\s*[}\]])')
 REQUIREMENT = re.compile(
     r"([A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?)\s*(?:\[[^\]]*\])?\s*"
     r"((?:[=<>!~(,@;].*)?)")
@@ -56,7 +78,7 @@ REGISTRY_REFERENCE = re.compile(r"\$\{package_registries\.(\w+)\}")
 TOOLS = ("poetry", "uv", "pdm", "hatch")
 INDEXES = ("source", "sources", "index", "index-url", "extra-index-url",
            "find-links")
-UNREADABLE = (ValueError, TypeError, AttributeError)
+UNREADABLE = (ValueError, TypeError, AttributeError, yaml.YAMLError)
 TOKEN = re.compile(r"\(|\)|[^\s()]+")
 LICENCE_REF = re.compile(
     r"(?:DocumentRef-[A-Za-z0-9.-]+:)?LicenseRef-[A-Za-z0-9.-]+")
@@ -71,12 +93,20 @@ def git(*args):
 def kind(path):
     name = posixpath.basename(path)
     if name in UNREAD:
-        return "unread"
+        return "unread", ()
+    locked = next((registries for named, registries in LOCKFILES
+                   if name == named), None)
+    if locked:
+        return "lockfile", locked
+    if name in SPECIFIER_FILES or name.endswith(
+            tuple(one for one in SPECIFIER_FILES if one.startswith("."))):
+        return "specifiers", ()
     pip = (REQUIREMENTS in name
            or posixpath.basename(posixpath.dirname(path)) == REQUIREMENTS)
-    return next((registry for named, registry in READ
-                 if name == named or (named.startswith(".") and pip
-                                      and name.endswith(named))), None)
+    registry = next((registry for named, registry in READ
+                     if name == named or (named.startswith(".") and pip
+                                          and name.endswith(named))), None)
+    return ("manifest", (registry,)) if registry else None
 
 
 def shown(named):
@@ -207,34 +237,165 @@ def dependencies(path, text):
     # @req> REQ-15097996@DdRQFzdIz2qu f5pxht
     if name == "package.json":
         return package_json(text)
-    # @req> REQ-22615713@83AITaHCUCCT hhtisg
-    if name.endswith(".txt") and compiled(text):
-        return set()
     return requirements_file(text)
 
 
-def named_at(ref, path):
+def npm_locked(registry, name, version, fetched):
+    exact = fetched and NPM_EXACT.fullmatch(version)
+    return registry, name, version, "exact" if exact else "unreadable"
+
+
+def package_lock(held, registry):
+    packages = held.get("packages")
+    if not isinstance(packages, dict):
+        return set(package_lock_v1(held.get("dependencies"), registry))
+    members = (packages.get("") or {}).get("workspaces") or []
+    members = members.get("packages") or [] if isinstance(members, dict) else members
+    found = set()
+    for key, entry in packages.items():
+        if (key == "" or entry.get("link")
+                or any(fnmatch.fnmatch(key, member) for member in members)):
+            continue
+        resolved = entry.get("resolved")
+        found.add(npm_locked(
+            registry, entry.get("name") or key.rpartition("node_modules/")[2],
+            str(entry.get("version", "")),
+            "node_modules" in key.split("/")
+            and (resolved is None or str(resolved).startswith(NPM_REGISTRY))))
+    return found
+
+
+def package_lock_v1(node, registry):
+    for name, entry in (node or {}).items():
+        resolved = entry.get("resolved")
+        yield npm_locked(registry, name, str(entry.get("version", "")),
+                         resolved is None or str(resolved).startswith(NPM_REGISTRY))
+        yield from package_lock_v1(entry.get("dependencies"), registry)
+
+
+def pnpm_key(key, slashed):
+    key = key.strip("'").lstrip("/").split("(", 1)[0]
+    if slashed:
+        name, _, version = key.rpartition("/")
+        return name, version.split("_", 1)[0]
+    at = key.find("@", 1)
+    return (key[:at], key[at + 1:]) if at > 0 else (key, "")
+
+
+def pnpm_lock(held, registry):
+    slashed = float(str(held.get("lockfileVersion", "9"))) < 6
+    members = set(held.get("importers") or {})
+    found = set()
+    for key, entry in (held.get("packages") or {}).items():
+        entry = entry or {}
+        name, version = pnpm_key(str(key), slashed)
+        name, version = entry.get("name") or name, str(entry.get("version") or version)
+        if (version.startswith("file:")
+                and posixpath.normpath(version.removeprefix("file:")) in members):
+            continue
+        resolution = entry.get("resolution") or {}
+        tarball = resolution.get("tarball")
+        found.add(npm_locked(
+            registry, name, version,
+            not {"type", "commit", "directory"} & set(resolution)
+            and (tarball is None or str(tarball).startswith(NPM_REGISTRY))))
+    return found
+
+
+def python_lock(held, uv, registry):
+    members = {normalised(str(one))
+               for one in (held.get("manifest") or {}).get("members") or []}
+    found = set()
+    for entry in held.get("package") or []:
+        name, source = normalised(str(entry.get("name", ""))), entry.get("source") or {}
+        if uv and (name in members
+                   or "." in (source.get("editable"), source.get("virtual"))):
+            continue
+        index = source.get("registry") if uv else source.get("url", PYPI_INDEX)
+        found.add((registry, name, str(entry.get("version", "")),
+                   "exact" if str(index).rstrip("/") == PYPI_INDEX else "unreadable"))
+    return found
+
+
+def deno_lock(held, registries):
+    sections = held.get("packages") if str(held.get("version")) == "3" else held
+    found = set()
+    for registry in registries:
+        section = (sections or {}).get(registry) or {}
+        section = section.get("packages") or {} if "specifiers" in section else section
+        for key in section:
+            at = str(key).find("@", 1)
+            if at > 0:
+                found.add(npm_locked(registry, key[:at],
+                                     key[at + 1:].split("_", 1)[0], True))
+    return found
+
+
+def locked(name, text, registries):
+    if name == "package-lock.json":
+        return package_lock(json.loads(text), registries[0])
+    if name == "pnpm-lock.yaml":
+        return pnpm_lock(yaml.safe_load(text) or {}, registries[0])
+    if name == "deno.lock":
+        return deno_lock(json.loads(text), registries)
+    return python_lock(tomllib.loads(text), name == "uv.lock", registries[0])
+
+
+def specifier(text):
+    registry = next((registry for scheme, registry in SPECIFIERS
+                     if text.startswith(scheme)), None)
+    found = SPECIFIED.fullmatch(text.split(":", 1)[1]) if registry else None
+    return (registry, *npm(found.group(1), found.group(2) or "")) if found else None
+
+
+def specified(name, text):
+    if name in SPECIFIER_FILES:
+        held = json.loads(JSONC.sub(lambda found: found.group(1) or "", text))
+        maps = [held.get("imports") or {}, *(held.get("scopes") or {}).values()]
+        texts = [value for one in maps for value in one.values()
+                 if isinstance(value, str)]
+    else:
+        texts = [found.group(2) for found in SPECIFIER.finditer(text)]
+    return {one for text in texts if (one := specifier(text))}
+
+
+def entries(path, text, reader, registries):
+    name = posixpath.basename(path)
+    if reader == "lockfile":
+        return locked(name, text, registries), False
+    if reader == "specifiers":
+        return specified(name, text), False
+    if name.endswith(".txt") and compiled(text):
+        return {(registries[0], *one) for one in requirements_file(text)}, False
+    return {(registries[0], *one) for one in dependencies(path, text)}, True
+
+
+def held_at(ref, path, reader, registries):
     status, text, _ = git("show", f"{ref}:{path}")
     if status != 0:
         return set()
     try:
-        return dependencies(path, text)
+        return entries(path, text, reader, registries)[0]
     except UNREADABLE:
         return set()
 
 
-def added(fork, path):
+def added(fork, path, reader, registries):
     status, text, _ = git("show", f"HEAD:{path}")
     if status != 0:
         return set(), None
     try:
-        now = dependencies(path, text)
+        now, by_name = entries(path, text, reader, registries)
     except UNREADABLE as broken:
         return set(), (f"{path} cannot be read: {broken} -- correct it so the "
                        "dependency_licence gate can read the dependencies it "
                        "names")
-    before = {name for name, _, _ in named_at(fork, path)}
-    return {one for one in now if one[0] not in before}, None
+    before = held_at(fork, path, reader, registries)
+    if by_name:
+        names = {one[1] for one in before}
+        return {one for one in now if one[1] not in names}, None
+    pinned = {one[:3] for one in before}
+    return {one for one in now if one[:3] not in pinned}, None
 
 
 def reqctl(*args):
@@ -400,14 +561,28 @@ def npm_licence(release):
 def licence(registry, name, version, how):
     urls = next(urls for named, *urls in REGISTRY_URLS if named == registry)
     # @req+ REQ-59281664@APAXPRoTMbm1 uixdst
-    url = urls[how == "exact"].format(
-        name=urllib.parse.quote(name, safe="@"),
-        version=urllib.parse.quote(version, safe=""))
-    release = fetch(url)
+    release = (jsr_release(urls, name, version, how) if registry == "jsr"
+               else fetch(urls[how == "exact"].format(
+                   name=urllib.parse.quote(name, safe="@"),
+                   version=urllib.parse.quote(version, safe=""))))
     if how != "exact" and not current(registry, release):
         return None
     # @req- uixdst
     return pypi_licence(release) if registry == "pypi" else npm_licence(release)
+
+
+def jsr_release(urls, name, version, how):
+    found = JSR_NAME.fullmatch(name)
+    if not found:
+        return None
+    scope, package = found.groups()
+    if how != "exact":
+        meta = fetch(urls[0].format(scope=scope, package=package)) or {}
+        version = str(meta.get("latest") or "")
+    if not version:
+        return None
+    return fetch(urls[1].format(scope=scope, package=package,
+                                version=urllib.parse.quote(version, safe="")))
 
 
 def current(registry, release):
@@ -415,7 +590,7 @@ def current(registry, release):
     version = str(held.get("version", "")).split("+", 1)[0]
     if registry == "pypi":
         return not held.get("yanked") and not PRE_RELEASE.search(version)
-    return "-" not in version
+    return "-" not in version and not held.get("yanked")
 
 
 # @req> REQ-36851513@1OptO4udNoIP enimn3
@@ -448,20 +623,21 @@ def main(against):
     changed = [(path, found) for path in listed.split("\0")
                if path and (found := kind(path))]
     if not changed:
-        print("dependency_licence: this pull request changes no manifest")
+        print("dependency_licence: this pull request changes no manifest, "
+              "lockfile or specifier file")
         return 0
     faults = [f"{path} is a {posixpath.basename(path)} file, which the "
               "dependency_licence gate cannot read -- leave it unchanged in "
               "this pull request, or name its dependencies in a "
               f"{', '.join(shown(named) for named, _ in READ)} file instead"
-              for path, found in changed if found == "unread"]
+              for path, (reader, _) in changed if reader == "unread"]
     known, exempt, fonts, judged = None, None, None, set()
-    for path, registry in changed:
-        if registry == "unread":
+    for path, (reader, registries) in changed:
+        if reader == "unread":
             continue
-        new, broken = added(fork.strip(), path)
+        new, broken = added(fork.strip(), path, reader, registries)
         faults.append(broken)
-        for name, version, how in sorted(new):
+        for registry, name, version, how in sorted(new):
             # @req+ REQ-55660385@lTS0LAAgGprP g6cmow
             exempt = exempted() if exempt is None else exempt
             if ((registry, name) in exempt
