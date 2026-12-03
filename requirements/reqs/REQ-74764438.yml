@@ -1,0 +1,22 @@
+acceptance_criteria:
+- given: a uv.lock whose own project moves to a new version
+  then: the project is not taken as a dependency the pull request adds
+  when: the gate runs
+assessed:
+  REQ-22906462: 4l5aSIPqllRj35bF89C0YZRxI-IJXaJxanDnK-mWD5Y
+  REQ-55080362: QYn8lh5TqL2CCeAPbOsb_VWMX6nOOPpT5DP2Zp7RI7E
+  corpus_gates: WW6Bi7ZQedjTCFPaxmTq96gHXL9M5EGUpkGFjdcq2xc
+  corpus_gates.dependency_licence: A7Ki6jsHb4aHeVwuyvmTU8J0KVZnStrp2sWUv8hhayI
+  dependency_lockfiles: 8jsuHtzBcD8ecZDd9z9rNIgzdAtFuFlK29QgOxs_1TI
+  dependency_lockfiles.*: GHR7mjD12ydwG5zm-Yipx1q4d0PDgKfgXank9zjtC9Y
+priority: medium
+relations:
+  REQ-22906462: constrains
+  REQ-55080362: constrains
+status: approved
+text: If a file of one of the ${dependency_lockfiles} records a package it holds as
+  the repository's own root project or as a member of the repository's workspace,
+  then the product shall not take the package as a dependency the pull request adds
+  when the ${corpus_gates.dependency_licence} gate runs.
+type: functional
+verification: inspection
