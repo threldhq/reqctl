@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-import fnmatch
 import http.client
 import json
 import posixpath
@@ -10,6 +9,7 @@ import tomllib
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import PurePosixPath
 
 import yaml
 
@@ -254,15 +254,15 @@ def package_lock(held, registry):
     members = members.get("packages") or [] if isinstance(members, dict) else members
     found = set()
     for key, entry in packages.items():
-        if (key == "" or entry.get("link")
-                or any(fnmatch.fnmatch(key, member) for member in members)):
+        installed = "node_modules" in key.split("/")
+        if (key == "" or entry.get("link") or not installed
+                and any(PurePosixPath(key).full_match(member) for member in members)):
             continue
         resolved = entry.get("resolved")
         found.add(npm_locked(
             registry, entry.get("name") or key.rpartition("node_modules/")[2],
             str(entry.get("version", "")),
-            "node_modules" in key.split("/")
-            and (resolved is None or str(resolved).startswith(NPM_REGISTRY))))
+            installed and (resolved is None or str(resolved).startswith(NPM_REGISTRY))))
     return found
 
 
