@@ -5,6 +5,9 @@ assessed:
   package_registries.jsr: kprQLMWJaotMA0vUBwYs8lxcTRpg9yoU_t8aAHABYZE
   package_registries.npm: bNxwe3uiwuVDt6FVwZRPoTRdSx50sjJJJ_fQpvxbhls
   package_registries.pypi: -0Gay8hTiPwSektXlB8OpOiy0hauueN6Hfa1-DV00SM
+citations:
+  naqrmb: yc09xl__KJ3qsDvnlYaoT7XR8ocEGHbJ75s7umcD848
+  wycohj: Q21gMQpDbh2VgVXGm5Zw9YpNECSHBgh-D6HN6ztY7so
 entries:
   compiled_requirements_txt:
     definition: a file of the ${dependency_manifests.requirements_txt} kind holding,

@@ -1,4 +1,6 @@
 assessed: {}
+citations:
+  6j2mbg: 4GW1pmrY9nUc84huDLJx7flv9tcuzQq9sPMR96xOeXw
 entries:
   deno_json:
     definition: the import map of a file named deno.json

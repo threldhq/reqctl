@@ -2,6 +2,8 @@ assessed:
   package_registries: cqwwetP02B2u1vyS0feKR5-mjFZhcF3q_fiXYAeLJN4
   package_registries.jsr: kprQLMWJaotMA0vUBwYs8lxcTRpg9yoU_t8aAHABYZE
   package_registries.npm: bNxwe3uiwuVDt6FVwZRPoTRdSx50sjJJJ_fQpvxbhls
+citations:
+  i234qz: CS5i20hpG2882VxCerVHTfbF-e4hF175gxnvfQL-9hg
 entries:
   jsr:
     definition: a specifier beginning jsr:, whose package ${package_registries.jsr}
