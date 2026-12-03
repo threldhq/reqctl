@@ -1,0 +1,16 @@
+assessed: {}
+citations:
+  jpd4gu: j1o_u6JJpBiZODb8uS5EhKzfZITbR9hRigHJeAWGHGU
+entries:
+  otf:
+    definition: .otf
+  ttf:
+    definition: .ttf
+  woff:
+    definition: .woff
+  woff2:
+    definition: .woff2
+kind: data
+name: font_file_suffixes
+status: approved
+text: the file name endings of the font formats

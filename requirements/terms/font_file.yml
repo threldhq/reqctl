@@ -1,0 +1,11 @@
+assessed:
+  font_file_suffixes: nHKxCctedqKsMg7vFjZMicmhcrl3thWU_w6e7eG6ZU4
+  font_file_suffixes.*: VMYnK_2wN673s9nZePr-CwIpeEvEpJxwLmuWX0bLV6U
+entries:
+  font_file:
+    aliases:
+    - font files
+    definition: A file whose name ends in one of the ${font_file_suffixes}.
+    word: font file
+kind: term
+status: approved

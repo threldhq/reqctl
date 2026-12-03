@@ -2,15 +2,19 @@ acceptance_criteria: []
 assessed:
   copyable_licences: DEbCisObbtDRW8rf0vPIxbudFeeBtKEQVc9kQZRqU3w
   copyable_licences.*: Gf0p3MN-iLTSoP6cH_DOlvyplk6oGoruqIoZG_CW4ik
+  font_licences: VRwBnApbi4P1NzkK_ZJ5bHOlVlxA0YbvxV07SvQtPrs
+  font_licences.*: KFRksG8obOb4JloG5qA67wE64UBdDa7IzULtE78700I
+  font_package: ApRYCXyH-I4NAIbnOctd16SwEQB1X-hmEdV1N4SfHXM
   plugin_components: s2dyMv0bqBLikol-bQSG8IugVKPeykK_j4LeT8CL0Js
   plugin_components.implement_skill: 5hkrbYkTWWxIYISzmXI8yAAHPAqgg1ySzemSatgXU-0
 citations:
-  w2l4ri: tGpKEayg9t9Fn0QmyJFJSHRNFU2fMFoGgdipnb3yOpI
+  w2l4ri: _cSl4YLJJw3ErrjQF5RV2dCv6TomcDtUQKwhUg2T5co
 priority: medium
 relations: {}
 status: approved
 text: The product shall state, in the ${plugin_components.implement_skill}, that the
   session adds a dependency only where the dependency's licence resolves to the SPDX
-  identifier of one of the ${copyable_licences}.
+  identifier of one of the ${copyable_licences}, or, for a [font package](font_package),
+  of one of the ${font_licences}.
 type: functional
 verification: inspection

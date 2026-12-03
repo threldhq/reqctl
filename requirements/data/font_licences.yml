@@ -1,0 +1,11 @@
+assessed: {}
+citations:
+  eqdtrc: rVl82kbrqjF2rP6Cq6yI2NIpXYsDjkPvx0716h2N2Jg
+  stgbc5: GN0z9AIlwzCIA74CE4ZqI1VKHfN1av7Hl3QXRrkZtvg
+entries:
+  ofl_1_1:
+    definition: the licence whose SPDX identifier is OFL-1.1
+kind: data
+name: font_licences
+status: approved
+text: the licences admitted for fonts

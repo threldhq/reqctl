@@ -1,5 +1,6 @@
 acceptance_criteria:
-- given: a file whose licence is copyleft, weak copyleft included
+- given: a file whose licence is copyleft, weak copyleft included, other than a [font
+    file](font_file) the session copies unchanged under one of the font licences
   then: it copies none of it and writes its own code from the idea
   when: the session would copy its code
 - given: a file under MIT and a receiving repository under BSD-3-Clause
@@ -15,17 +16,21 @@ assessed:
   copyable_licences: DEbCisObbtDRW8rf0vPIxbudFeeBtKEQVc9kQZRqU3w
   copyable_licences.*: Gf0p3MN-iLTSoP6cH_DOlvyplk6oGoruqIoZG_CW4ik
   copyable_licences.apache_2_0: 5zF9OFNgypQYO8hHuD9mVJUpphEWH1PzS_ncMvZpRls
+  font_file: 63l4g2cJ6iljeUJf95l3Tyn5qwxHuckHwvsl4FLuFi4
+  font_licences: VRwBnApbi4P1NzkK_ZJ5bHOlVlxA0YbvxV07SvQtPrs
+  font_licences.*: KFRksG8obOb4JloG5qA67wE64UBdDa7IzULtE78700I
   plugin_components: s2dyMv0bqBLikol-bQSG8IugVKPeykK_j4LeT8CL0Js
   plugin_components.implement_skill: 5hkrbYkTWWxIYISzmXI8yAAHPAqgg1ySzemSatgXU-0
 citations:
-  mgrqlm: fx98sytqwY3SSO5rNXTFdiFzVx3dU2n45La4p8cRYis
+  mgrqlm: 6R98OFw6_x0ioQRdc_Qe8A7p_LEFGnsVunYVTxoRHVM
 priority: medium
 relations:
   REQ-10550356: supersedes
   REQ-22202465: depends_on
 status: approved
 text: The product shall state, in the ${plugin_components.implement_skill}, that the
-  session copies a file's code, unchanged or adapted, only where the file's licence
+  session copies a file's code, unchanged or adapted, other than a [font file](font_file)
+  it copies unchanged under one of the ${font_licences}, only where the file's licence
   resolves to the SPDX identifier of one of the ${copyable_licences} and the receiving
   repository's licence is that licence or ${copyable_licences.apache_2_0}.
 type: functional

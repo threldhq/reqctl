@@ -21,6 +21,8 @@ REGISTRY_URLS = (
 )
 # @req> copyable_licences@ns-krxMVBL57 mr2p56
 COPYABLE = ("Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "MIT", "0BSD")
+# @req> font_licences@A6ZoO-1X9LAV stgbc5
+FONT_LICENCES = ("OFL-1.1",)
 # @req> dependency_manifests@UfzQnXJhIB-B xeppuz
 READ = (
     ("pyproject.toml", "pypi"),
@@ -49,6 +51,7 @@ HARMLESS = ("--hash", "--require-hashes", "--prefer-binary", "--only-binary",
 PRE_RELEASE = re.compile(
     r"(?i)\d[-_.]?(?:a|b|c|rc|alpha|beta|pre|preview|dev)")
 EXEMPT = "licence_exempt_packages"
+FONT_PACKAGES = "font_packages"
 REGISTRY_REFERENCE = re.compile(r"\$\{package_registries\.(\w+)\}")
 TOOLS = ("poetry", "uv", "pdm", "hatch")
 INDEXES = ("source", "sources", "index", "index-url", "extra-index-url",
@@ -260,6 +263,18 @@ def exempted():
             for registry, name in held}
 
 
+# @req> REQ-72668581@r4uVdXAxV7J7 zihwfr
+def font_packages():
+    if not any(item.get("uid") == FONT_PACKAGES
+               for item in reqctl("list", "data").get("items", [])):
+        return set()
+    entries = reqctl("context", FONT_PACKAGES)[0].get("entries")
+    held = [(registered(entry.get("registry")), str(entry.get("name", "")))
+            for entry in (entries or {}).values() if isinstance(entry, dict)]
+    return {(registry, normalised(name) if registry == "pypi" else name)
+            for registry, name in held}
+
+
 def registered(value):
     found = REGISTRY_REFERENCE.fullmatch(str(value))
     return found.group(1) if found else str(value)
@@ -350,6 +365,16 @@ def copyable(tree):
             and tree[1].lower() in map(str.lower, COPYABLE))
 
 
+# @req> REQ-79508870@19L6PPkNccO2 ytme4n
+def font_licensed(tree):
+    if tree[0] == "OR":
+        return any(font_licensed(part) for part in tree[1])
+    if tree[0] == "AND":
+        return all(font_licensed(part) for part in tree[1])
+    return (tree[0] == "id" and not tree[2]
+            and tree[1].lower() in map(str.lower, COPYABLE + FONT_LICENCES))
+
+
 def excepted(tree):
     return tree[0] == "WITH" or tree[0] in ("OR", "AND") and any(map(excepted, tree[1]))
 
@@ -430,7 +455,7 @@ def main(against):
               "this pull request, or name its dependencies in a "
               f"{', '.join(shown(named) for named, _ in READ)} file instead"
               for path, found in changed if found == "unread"]
-    known, exempt, judged = None, None, set()
+    known, exempt, fonts, judged = None, None, None, set()
     for path, registry in changed:
         if registry == "unread":
             continue
@@ -447,6 +472,15 @@ def main(against):
             known = known or spdx_ids()
             found = (None if how == "unreadable"
                      else licence(registry, name, version, how))
+            # @req+ REQ-72668581@r4uVdXAxV7J7 rgkexm
+            # @req+ REQ-79508870@19L6PPkNccO2 brbtox
+            fonts = font_packages() if fonts is None else fonts
+            tree = parse(found, known) if found else None
+            if ((registry, name) in fonts and tree is not None
+                    and not excepted(tree) and font_licensed(tree)):
+                continue
+            # @req- brbtox
+            # @req- rgkexm
             faults.append(fault(path, name, version, found, known))
     faults = [one for one in faults if one]
     for one in faults:

@@ -11,20 +11,23 @@ acceptance_criteria:
   when: the copied code is read
 assessed:
   REQ-19000493: GHvudq2uuiq1SKfjm5b-KRPmO85r9LAvYNTED3sqEcg
-  REQ-42211986: wHnC_OxwtC76s8ZZSoKXH2ssWKVZPEEkEdZjIqsNnlM
+  REQ-42211986: o9DjHxv9h9cHptsXNKNeKN_rdnNi9nnosR171WnsT4Q
+  REQ-78268676: vhvOVCHRzxq_P6ZU2StYWasj8CPCtoIOCAN_LbLhXPc
+  font_file: 63l4g2cJ6iljeUJf95l3Tyn5qwxHuckHwvsl4FLuFi4
   plugin_components: s2dyMv0bqBLikol-bQSG8IugVKPeykK_j4LeT8CL0Js
   plugin_components.implement_skill: 5hkrbYkTWWxIYISzmXI8yAAHPAqgg1ySzemSatgXU-0
 citations:
-  xr4cbg: OxcT21nclTjM6GZOoJUrsBKSUjxOKpfaN_91-7JQ5f8
+  xr4cbg: 5pwi_tBQnw5ACvdKf4iETO7qHPzi9uS-5fBZwkmaXCY
 priority: medium
 relations:
   REQ-19000493: depends_on
   REQ-42211986: depends_on
+  REQ-78268676: depends_on
 status: approved
 text: When the ${plugin_components.implement_skill} copies an example's code, unchanged
-  or adapted, the product shall have the session record the source repository, the
-  commit, the file, the full text of the licence and the path the copy takes in a
-  third-party notices file of the receiving repository rather than in a comment of
-  the code.
+  or adapted, or a [font file](font_file), the product shall have the session record
+  the source repository, the commit, the file, the full text of the licence and the
+  path the copy takes in a third-party notices file of the receiving repository rather
+  than in a comment of the code.
 type: functional
 verification: inspection
