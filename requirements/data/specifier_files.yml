@@ -1,0 +1,18 @@
+assessed: {}
+entries:
+  deno_json:
+    definition: the import map of a file named deno.json
+  deno_jsonc:
+    definition: the import map of a file named deno.jsonc
+  js:
+    definition: a file whose name ends .js
+  mjs:
+    definition: a file whose name ends .mjs
+  ts:
+    definition: a file whose name ends .ts
+  tsx:
+    definition: a file whose name ends .tsx
+kind: data
+name: specifier_files
+status: draft
+text: the kinds of file the dependency_licence gate reads for package specifiers

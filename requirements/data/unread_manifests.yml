@@ -6,6 +6,10 @@ entries:
     definition: a file named build.gradle
   build_gradle_kts:
     definition: a file named build.gradle.kts
+  bun_lock:
+    definition: a file named bun.lock
+  bun_lockb:
+    definition: a file named bun.lockb
   cargo_toml:
     definition: a file named Cargo.toml
   composer_json:
@@ -22,6 +26,8 @@ entries:
     definition: a file named setup.cfg
   setup_py:
     definition: a file named setup.py
+  yarn_lock:
+    definition: a file named yarn.lock
 kind: data
 name: unread_manifests
 status: approved

@@ -1,0 +1,13 @@
+assessed: {}
+entries:
+  jsr:
+    definition: a specifier beginning jsr:, whose package ${package_registries.jsr}
+      resolves
+  npm:
+    definition: a specifier beginning npm:, whose package ${package_registries.npm}
+      resolves
+kind: data
+name: package_specifiers
+status: draft
+text: the schemes of package specifier the dependency_licence gate reads, each with
+  the package registry that resolves the package a specifier names
