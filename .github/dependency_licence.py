@@ -461,8 +461,11 @@ def owned():
             if name == PACKAGE_LOCK:
                 held = json.loads(text)
                 packages = held.get("packages") or {}
+                members = npm_own(packages)
                 names = {held.get("name"),
-                         *(packages[key].get("name") for key in npm_own(packages))}
+                         *(key.rpartition("node_modules/")[2]
+                           for key, entry in packages.items()
+                           if entry.get("link") and entry.get("resolved") in members)}
             else:
                 names = (pnpm_own(yaml.safe_load(text) or {}) if name == PNPM_LOCK
                          else uv_own(tomllib.loads(text)))
