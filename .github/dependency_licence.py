@@ -733,7 +733,7 @@ def main(against):
         new, broken = added(fork.strip(), path, reader, registries)
         faults.append(broken)
         # @req> REQ-74764438@bCSbzP3GubQo ni3zne
-        if reader == "manifest":
+        if reader == "manifest" and new:
             own = owned() if own is None else own
             new = {one for one in new if one[:2] not in own}
         for registry, name, version, how in sorted(new):
