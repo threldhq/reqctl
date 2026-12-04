@@ -267,20 +267,27 @@ def npm_locked(registry, name, version, fetched):
     return registry, name, version, "exact" if exact else "unreadable"
 
 
+def npm_own(packages):
+    members = (packages.get("") or {}).get("workspaces") or []
+    members = members.get("packages") or [] if isinstance(members, dict) else members
+    return {key for key in packages
+            if key == "" or "node_modules" not in key.split("/")
+            and any(PurePosixPath(key).full_match(member) for member in members)}
+
+
 def package_lock(held, registry):
     packages = held.get("packages")
     if not isinstance(packages, dict):
         return set(package_lock_v1(held.get("dependencies"), registry))
-    members = (packages.get("") or {}).get("workspaces") or []
-    members = members.get("packages") or [] if isinstance(members, dict) else members
+    # @req> REQ-74764438@bCSbzP3GubQo mb37rl
+    own = npm_own(packages)
     found = set()
     for key, entry in packages.items():
-        # @req+ REQ-74764438@bCSbzP3GubQo 6cauyx
+        # @req+ REQ-74764438@bCSbzP3GubQo 6547z5
         installed = "node_modules" in key.split("/")
-        if (key == "" or entry.get("link") or not installed
-                and any(PurePosixPath(key).full_match(member) for member in members)):
+        if key in own or entry.get("link"):
             continue
-        # @req- 6cauyx
+        # @req- 6547z5
         # @req+ REQ-23313790@F3CL9DgNsFJ3 5lc7ls
         resolved = entry.get("resolved")
         found.add(npm_locked(
@@ -335,15 +342,38 @@ def pnpm_lock(held, registry):
     return found
 
 
+# @req> REQ-74764438@bCSbzP3GubQo guybhl
+def pnpm_own(held):
+    importers = held.get("importers") or {}
+    own = set()
+    for path, importer in importers.items():
+        for section in NPM_SECTIONS:
+            for name, spec in ((importer or {}).get(section) or {}).items():
+                version = str(spec.get("version") if isinstance(spec, dict) else spec)
+                if version.startswith("link:") and posixpath.normpath(posixpath.join(
+                        path, version.removeprefix("link:"))) in importers:
+                    own.add(name)
+    return own
+
+
+def uv_own(held):
+    own = {normalised(str(one))
+           for one in (held.get("manifest") or {}).get("members") or []}
+    for entry in held.get("package") or []:
+        source = entry.get("source") or {}
+        if "." in (source.get("editable"), source.get("virtual")):
+            own.add(normalised(str(entry.get("name", ""))))
+    return own
+
+
 def python_lock(held, uv, registry):
-    members = {normalised(str(one))
-               for one in (held.get("manifest") or {}).get("members") or []}
+    # @req> REQ-74764438@bCSbzP3GubQo kxfojw
+    own = uv_own(held) if uv else set()
     found = set()
     for entry in held.get("package") or []:
         name, source = normalised(str(entry.get("name", ""))), entry.get("source") or {}
-        # @req> REQ-74764438@bCSbzP3GubQo fzioep
-        if uv and (name in members
-                   or "." in (source.get("editable"), source.get("virtual"))):
+        # @req> REQ-74764438@bCSbzP3GubQo 3lt2ct
+        if name in own:
             continue
         # @req+ REQ-23313790@F3CL9DgNsFJ3 ab4u5e
         index = source.get("registry") if uv else source.get("url", PYPI_INDEX)
@@ -417,6 +447,29 @@ def held_at(ref, path, reader, registries):
         return named_in(path, text, reader, registries)[0]
     except UNREADABLE:
         return set()
+
+
+def owned():
+    _, listed, _ = git("ls-tree", "-r", "-z", "--name-only", "HEAD")
+    own = set()
+    for path in listed.split("\0"):
+        name = posixpath.basename(path)
+        if name not in (PACKAGE_LOCK, PNPM_LOCK, UV_LOCK):
+            continue
+        _, text, _ = git("show", f"HEAD:{path}")
+        try:
+            if name == PACKAGE_LOCK:
+                held = json.loads(text)
+                packages = held.get("packages") or {}
+                names = {held.get("name"),
+                         *(packages[key].get("name") for key in npm_own(packages))}
+            else:
+                names = (pnpm_own(yaml.safe_load(text) or {}) if name == PNPM_LOCK
+                         else uv_own(tomllib.loads(text)))
+        except UNREADABLE:
+            continue
+        own |= {(dict(LOCKFILES)[name][0], one) for one in names}
+    return own
 
 
 # @req> REQ-22906462@4l5aSIPqllRj uhs5jw
@@ -673,12 +726,16 @@ def main(against):
               "this pull request, or name its dependencies in a "
               f"{', '.join(shown(named) for named, _ in READ)} file instead"
               for path, (reader, _) in changed if reader == "unread"]
-    known, exempt, fonts, judged = None, None, None, set()
+    known, exempt, fonts, own, judged = None, None, None, None, set()
     for path, (reader, registries) in changed:
         if reader == "unread":
             continue
         new, broken = added(fork.strip(), path, reader, registries)
         faults.append(broken)
+        # @req> REQ-74764438@bCSbzP3GubQo ni3zne
+        if reader == "manifest":
+            own = owned() if own is None else own
+            new = {one for one in new if one[:2] not in own}
         for registry, name, version, how in sorted(new):
             # @req+ REQ-55660385@lTS0LAAgGprP g6cmow
             exempt = exempted() if exempt is None else exempt

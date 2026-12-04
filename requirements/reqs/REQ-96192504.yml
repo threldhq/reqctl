@@ -14,7 +14,7 @@ assessed:
   unread_manifests: Z-PHCI7nWifdLpjsKQ4FnqwbQbbsIGsVPNtX-bLN7uY
   unread_manifests.*: RTl57LPo8Kv1poEp4HAhz3rd63gGyqcienOMvj-NzoM
 citations:
-  n7y4gm: 6FrFSfu_QuuQH2snrqxbmmFin4Sn3D4GskghOzBHJvw
+  n7y4gm: b2i2z-f2E8nvQHLoJgfMDvZ82MdK70xT9g8vZq2QTGU
 priority: medium
 relations:
   REQ-26876750: constrains
