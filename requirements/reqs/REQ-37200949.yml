@@ -1,0 +1,22 @@
+acceptance_criteria: []
+assessed:
+  REQ-38288492: 4l6tMNjp19tHWkQ-hdjWGsk1nF7xt13STtYleHnWmkg
+  REQ-69173794: fzaCORJxLXi5ux43n4OwUA8H9FBxko59Z0DMgJjwzLk
+  item: FvNNWi7MdIeN5TLzARp-qIvYrE3_lw78ZJz-adXgK-M
+  item_statuses: xbImwnVNph8oDoVyL_WQNbefRBCZJAvzjKX8zLZAh44
+  item_statuses.approved: U04fplTCExhgmCg5E_0fPgaoaL9TmoOaatibKGFQPHw
+  relation_kinds: bTOW4XZ6Utp6c5lN5WvqgC8w33gFOPQabTDrYhkxdko
+  relation_kinds.constrains: uqW2WPM2raQVx9q73peHuhTNxVEt6VcWfaP2HMaBuEQ
+  searching_reader: NtIQrINtdWd7ufvfaFL0LLir-8Qv_uuHHpMTJ3Epm7w
+priority: medium
+relations:
+  REQ-38288492: depends_on
+  REQ-69173794: depends_on
+status: approved
+text: The product shall tell a [searching reader](searching_reader) to take behaviour
+  of the code it reads that an ${item_statuses.approved} [item](item) recording a
+  ${relation_kinds.constrains} relation toward the [item](item) the [searching reader](searching_reader)
+  is spawned for states as satisfying the [item](item) the [searching reader](searching_reader)
+  is spawned for.
+type: functional
+verification: inspection

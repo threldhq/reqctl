@@ -24,6 +24,10 @@ acceptance_criteria:
   then: the prompt differs from the prompt built before the change
   when: the prompt of the [reading agent](reading_agent) of the [item](item) is built
     again
+- given: an [item](item) that two approved [items](item) constrain
+  then: the prompt holds the text and acceptance criteria of each of the two as reqctl
+    context prints them
+  when: the prompt of its [reading agent](reading_agent) is built
 assessed:
   REQ-38288492: 4l6tMNjp19tHWkQ-hdjWGsk1nF7xt13STtYleHnWmkg
   REQ-85663008: z5Y4x8rasoxcmdHc4a1nln2qbuoe0VyqzDAHdU56IRg
@@ -32,9 +36,13 @@ assessed:
   data_item: R2a_21pAMA2Qfr2iFrbxGloDOODxv2ewkvL0QizPwqo
   entry: cJzXnTSmNBnh6OxDVmTrX2445NU0y49PucCEKi5FWf0
   item: FvNNWi7MdIeN5TLzARp-qIvYrE3_lw78ZJz-adXgK-M
+  item_statuses: xbImwnVNph8oDoVyL_WQNbefRBCZJAvzjKX8zLZAh44
+  item_statuses.approved: U04fplTCExhgmCg5E_0fPgaoaL9TmoOaatibKGFQPHw
   plugin_components: s2dyMv0bqBLikol-bQSG8IugVKPeykK_j4LeT8CL0Js
   plugin_components.pre_pr_skill: SWg1vHvY_pJtM0SDIkMQKTDAvtr1N6ywBauzHbON7gI
   reading_agent: bmpUd0mf1EBlgv0bsmZbAEFjFEJrGJYOmVh_84iUCAg
+  relation_kinds: bTOW4XZ6Utp6c5lN5WvqgC8w33gFOPQabTDrYhkxdko
+  relation_kinds.constrains: uqW2WPM2raQVx9q73peHuhTNxVEt6VcWfaP2HMaBuEQ
   statement_citation: APYD4GmY1GSiHqi1bntb5y7Hs2Xco_NU6OX_CZiAZzs
   whole_file_citation: J5ZlUEB5u9Rx2CAHW4Sh2ecGjgZwH4RyHyVKM9CkB3Q
 citations:
@@ -56,11 +64,13 @@ status: approved
 text: When the ${plugin_components.pre_pr_skill} spawns a [reading agent](reading_agent)
   for an [item](item), the product shall build the prompt of the [reading agent](reading_agent)
   by a script from the text, acceptance criteria, value and [entries](entry) that
-  reqctl context prints for the [item](item), the value of each parameter and [data
-  item](data_item) and the definition of each term that reqctl context prints as named
-  by the [item](item), the code that the [citation digest](citation_digest) of each
-  [statement citation](statement_citation) of the [item](item) takes in, whether or
-  not the branch touches the [statement citation](statement_citation), and each file
-  that a [whole-file citation](whole_file_citation) of the [item](item) holds.
+  reqctl context prints for the [item](item) and for each ${item_statuses.approved}
+  [item](item) that records a ${relation_kinds.constrains} relation toward the [item](item),
+  the value of each parameter and [data item](data_item) and the definition of each
+  term that reqctl context prints as named by the [item](item), the code that the
+  [citation digest](citation_digest) of each [statement citation](statement_citation)
+  of the [item](item) takes in, whether or not the branch touches the [statement citation](statement_citation),
+  and each file that a [whole-file citation](whole_file_citation) of the [item](item)
+  holds.
 type: functional
 verification: inspection
