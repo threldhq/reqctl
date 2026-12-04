@@ -450,7 +450,7 @@ def held_at(ref, path, reader, registries):
 
 
 def owned():
-    _, listed, _ = git("ls-tree", "-r", "-z", "--name-only", "HEAD")
+    _, listed, _ = git("ls-tree", "-r", "-z", "--full-tree", "--name-only", "HEAD")
     own = set()
     for path in listed.split("\0"):
         name = posixpath.basename(path)
