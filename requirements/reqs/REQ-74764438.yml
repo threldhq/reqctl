@@ -9,6 +9,10 @@ assessed:
   corpus_gates.dependency_licence: A7Ki6jsHb4aHeVwuyvmTU8J0KVZnStrp2sWUv8hhayI
   dependency_lockfiles: 8jsuHtzBcD8ecZDd9z9rNIgzdAtFuFlK29QgOxs_1TI
   dependency_lockfiles.*: GHR7mjD12ydwG5zm-Yipx1q4d0PDgKfgXank9zjtC9Y
+citations:
+  6cauyx: agI6dC5lQnmXKUDt4dwxClYq-Sb1AP_N_Exl6AxAJ5s
+  fzioep: dWi-yU1L6dUaTiErciPOmoaADACKexs2_jRWRpcPu-o
+  uotgyb: T_DtBAR8_eO2Fd_mCT5RGrtu0G8JdD6kJDmaOwJsb2o
 priority: medium
 relations:
   REQ-22906462: constrains

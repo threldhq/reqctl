@@ -5,6 +5,12 @@ assessed:
   package_registries.jsr: kprQLMWJaotMA0vUBwYs8lxcTRpg9yoU_t8aAHABYZE
   package_registries.npm: bNxwe3uiwuVDt6FVwZRPoTRdSx50sjJJJ_fQpvxbhls
   package_registries.pypi: -0Gay8hTiPwSektXlB8OpOiy0hauueN6Hfa1-DV00SM
+citations:
+  5exfq6: 1G_P8_Q8PPn5tY_Vft7UQ9uRP7uiaLmDlI2w8ScWAFw
+  5rb7cu: wMMGFq0Eg2NIqkCLI1yIXuo5DwFwvp8ZD_wVQ7ZW6z0
+  anbdbb: reG0zBhBO_vPa8XGTtBCUZshR9mQ1RerUelqFTJEHfs
+  bulbaf: Cb6lYBOtj8K26iwRZRYvambRnD3IWWqq_fGrnSw0Iug
+  rzv3xm: 6R2sLqKuY_mC8R6lBm76VWCrPbUoRKNNNWFYbNOjaD0
 entries:
   compiled_requirements_txt:
     definition: a file of the ${dependency_manifests.requirements_txt} kind holding,

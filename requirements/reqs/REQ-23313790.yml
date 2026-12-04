@@ -13,6 +13,12 @@ assessed:
   dependency_lockfiles.*: GHR7mjD12ydwG5zm-Yipx1q4d0PDgKfgXank9zjtC9Y
   package_registries: cqwwetP02B2u1vyS0feKR5-mjFZhcF3q_fiXYAeLJN4
   package_registries.*: XMKayUqijmF_BsUvgIu4g_KVpSoFsSxsj3o5OEFE2q0
+citations:
+  5lc7ls: HK4Z38CGYqBUVMooihfGvziYVHQNLJ4R5Q0QSjwdzXU
+  ab4u5e: rGbP152N3oAKECdQkeG7BazLP_b3mWBd32wEnTcp26k
+  ir6qmw: Wc_k7MxwT3AH_WdiDAGYaghhk_4xqOi0WZ10ameFKyc
+  lxj3h4: zvG4XhVNmMnGEnPAMOmLnZtn0p9rHh38R00X9zRGyqE
+  vunp57: njGuaI46b2YeCVEexU_5OfV-tv7YfKd2nFGtP73zTpI
 priority: medium
 relations:
   REQ-16667247: constrains

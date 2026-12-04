@@ -20,6 +20,13 @@ assessed:
   package_specifiers.*: 33TuIqS-gy4epE_whZAFR3znTI9f8AuC1iDXLZfA040
   specifier_files: SUUboT3lhG2heDg--0W-WxOK8A56VkrlKJ0iSixE5W4
   specifier_files.*: ZtZLhiRYZXLqeyMj9n1tuNCY35REsX6EPo-r7iGye6s
+citations:
+  2s2m6c: aatePiUzThMwh7FSmyZ9w5jYJQwG97K_lfkGT7QJsVc
+  52mvpy: 2gYBOD9Ofee6kS6p2rYsF5WVnGsUevJnQE9TudrnIpo
+  b5f5z4: 20kgEdV_8wQy71zW9DanAYqqUOHS3lF_RLrAVBwYFWM
+  et3nfl: WuOaVI4MSts2htPIkbeiIcFitTBriJu7Y9HjpKGoEj4
+  lwn6mc: pytBG_kxNrssdnvoYMWrzrBacRCHh_I9kyeE8rrRPlI
+  nmrdsh: ovEMpRBdWwimwlycoEr34ngP1qY_h8L3iB6fTI9hov4
 priority: medium
 relations:
   REQ-36851513: constrains

@@ -14,7 +14,8 @@ assessed:
   dependency_manifests: QrwTZ1WIzyuqrELlkmr25otdQzURKVHZIOFtMZIIfYE
   dependency_manifests.requirements_txt: htEvbeDPo47YXu4bgmnCyUvvKby4uWAWUFYkdhw7iK4
 citations:
-  hhtisg: 6yv4LX5jCQAAg8mS_LXOdA5ZyFr2hUnJ4t-yvCF3AMQ
+  4ltxjb: Q21gMQpDbh2VgVXGm5Zw9YpNECSHBgh-D6HN6ztY7so
+  kwbcrt: pmWdqB5XgcpusqqYQO_3Kjdmg1tJdXjPrJMKxMLFWUI
 priority: medium
 relations:
   REQ-16667247: constrains
