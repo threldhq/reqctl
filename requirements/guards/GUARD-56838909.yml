@@ -17,5 +17,5 @@ text: The build shall refuse a Claude Code plugin whose version differs from the
   of the [reqctl wheel](reqctl_wheel).
 whole_file_citations:
   reqctl/pyproject.toml:
-    digest: I6RAOJ43O9hB_G7vuGKjYdBDRPlx_fEe7qqIZGB9XaU
+    digest: Lvq8cPsAo2-tNPorQIDLcT22CuQqHibVxO48YRp6UJs
     pinned: xIKhRXKhnYS1
