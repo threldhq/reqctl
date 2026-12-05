@@ -402,7 +402,8 @@ def locked(name, text, registries):
     if name == PACKAGE_LOCK:
         return package_lock(json.loads(text), registries[0])
     if name == PNPM_LOCK:
-        return pnpm_lock(yaml.safe_load(text) or {}, registries[0])
+        return set().union(*(pnpm_lock(held or {}, registries[0])
+                             for held in yaml.safe_load_all(text)))
     if name == DENO_LOCK:
         return deno_lock(json.loads(text), registries)
     return python_lock(tomllib.loads(text), name == UV_LOCK, registries[0])
@@ -467,8 +468,9 @@ def owned():
                            for key, entry in packages.items()
                            if entry.get("link") and entry.get("resolved") in members)}
             else:
-                names = (pnpm_own(yaml.safe_load(text) or {}) if name == PNPM_LOCK
-                         else uv_own(tomllib.loads(text)))
+                names = (set().union(*(pnpm_own(held or {})
+                                       for held in yaml.safe_load_all(text)))
+                         if name == PNPM_LOCK else uv_own(tomllib.loads(text)))
         except UNREADABLE:
             continue
         own |= {(dict(LOCKFILES)[name][0], one) for one in names}
