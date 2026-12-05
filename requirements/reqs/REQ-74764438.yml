@@ -4,6 +4,8 @@ acceptance_criteria:
   when: the gate runs
 assessed:
   REQ-22906462: 4l5aSIPqllRj35bF89C0YZRxI-IJXaJxanDnK-mWD5Y
+  REQ-36851513: 1OptO4udNoIPgmP2__2TgrpdjPr9jVo3CyS_4iJlMfk
+  REQ-43266463: Ea4ulHYAmCfNS_lk5e11_15v6yFE1HE6NwR8Aeuis28
   REQ-55080362: QYn8lh5TqL2CCeAPbOsb_VWMX6nOOPpT5DP2Zp7RI7E
   corpus_gates: WW6Bi7ZQedjTCFPaxmTq96gHXL9M5EGUpkGFjdcq2xc
   corpus_gates.dependency_licence: A7Ki6jsHb4aHeVwuyvmTU8J0KVZnStrp2sWUv8hhayI
@@ -20,6 +22,8 @@ citations:
 priority: medium
 relations:
   REQ-22906462: constrains
+  REQ-36851513: constrains
+  REQ-43266463: constrains
   REQ-55080362: constrains
 status: approved
 text: If a file of one of the ${dependency_lockfiles} records a package it holds as
