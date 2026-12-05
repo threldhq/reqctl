@@ -8,16 +8,16 @@ from .reach import Reach
 
 # @req> reading_verdicts@HpeJsZ_Iw3sd 6k34lr
 VERDICTS: dict[str, dict] = {"satisfied": {}, "not_satisfied": {}, "cannot_tell": {}}
-# @req> REQ-18193596@I26mta6oEsfZ pbcpee
+# @req> REQ-18193596@THnImlY0w48n pbcpee
 OWN = re.compile(r"(text|acceptance criteria|value|entries)\s{2,}")
-# @req> REQ-18193596@I26mta6oEsfZ vibeld
+# @req> REQ-18193596@THnImlY0w48n vibeld
 NAMED = ("parameters", "concepts")
 FOLDER = Path(".reqctl") / "readings"
 RECORD = Path(".reqctl") / "readings.json"
 PASS = Path(".reqctl") / "pass.json"
 
 
-# @req> REQ-18193596@I26mta6oEsfZ ctq62o
+# @req> REQ-18193596@THnImlY0w48n ctq62o
 def printed(uid):
     try:
         done = subprocess.run(["reqctl", "context", uid], capture_output=True,
@@ -33,7 +33,7 @@ def printed(uid):
     return done.stdout
 
 
-# @req> REQ-18193596@I26mta6oEsfZ iiyl4x
+# @req> REQ-18193596@THnImlY0w48n iiyl4x
 def stated(uid):
     head, *blocks = printed(uid).split("\n\n")
     lines = [line for line in head.split("\n") if OWN.match(line)]
@@ -49,7 +49,18 @@ def stated(uid):
     return lines
 
 
-# @req> REQ-18193596@I26mta6oEsfZ tkgt6p
+def constraining(store, uid):
+    lines = []
+    for other in sorted(item.uid for item in corpus.items(store)
+                        if item.data.get("status") == "approved"
+                        and corpus.mapping(item.data, "relations").get(uid) == "constrains"):
+        head = printed(other).split("\n\n")[0]
+        lines += ["", f"CONSTRAINED BY {other}",
+                  *(line for line in head.split("\n") if OWN.match(line))]
+    return lines
+
+
+# @req> REQ-18193596@THnImlY0w48n tkgt6p
 def taken(uid, citations, reach):
     wanted = {}
     for held in citations.values():
@@ -64,7 +75,7 @@ def taken(uid, citations, reach):
             for path, lines in wanted.items()}
 
 
-# @req> REQ-18193596@I26mta6oEsfZ wr2xfv
+# @req> REQ-18193596@THnImlY0w48n wr2xfv
 def code(root, uid, files, citations, reach, texts):
     lines = []
     for path, numbers in sorted(taken(uid, citations, reach).items()):
@@ -84,15 +95,15 @@ def code(root, uid, files, citations, reach, texts):
     return lines
 
 
-# @req> REQ-18193596@I26mta6oEsfZ 3qt2h3
-# @req> REQ-18762283@KHBhiDTwKW9T p3h6ie
+# @req> REQ-18193596@THnImlY0w48n 3qt2h3
+# @req> REQ-18762283@JMVlwOCqG93J p3h6ie
 # @req> REQ-13632010@magDohgvXtNz mkchz3
-def prompt(root, uid, files, citations, reach, texts):
+def prompt(store, root, uid, files, citations, reach, texts):
     held = code(root, uid, files, citations, reach, texts)
     mark = corpus.digest("\n".join(held))
     return "\n".join([
-        f"ITEM {uid}", *stated(uid), "", f"CODE STARTS {mark}", *held,
-        f"CODE ENDS {mark}", "", "RETURN",
+        f"ITEM {uid}", *stated(uid), *constraining(store, uid), "",
+        f"CODE STARTS {mark}", *held, f"CODE ENDS {mark}", "", "RETURN",
         (f"Write your reply to {(FOLDER / uid).as_posix()}.json, in the shape "
          f"your definition states, with verdict one of {', '.join(VERDICTS)}."),
         ""])
@@ -189,7 +200,7 @@ def prompts(store, root, ref):
     citations = {held["id"]: held for held in cite.read(root)[0]}
     texts = dict(cite._sources(root))
     reach = Reach(texts)
-    return {uid: prompt(root, uid,
+    return {uid: prompt(store, root, uid,
                         corpus.mapping(corpus.find(store, uid).data, corpus.WHOLE_FILES),
                         citations, reach, texts)
             for uid in compared["touches"]}

@@ -8,6 +8,8 @@ assessed:
   reading_agent: bmpUd0mf1EBlgv0bsmZbAEFjFEJrGJYOmVh_84iUCAg
   relation_kinds: bTOW4XZ6Utp6c5lN5WvqgC8w33gFOPQabTDrYhkxdko
   relation_kinds.constrains: uqW2WPM2raQVx9q73peHuhTNxVEt6VcWfaP2HMaBuEQ
+citations:
+  7m5ppk: jJCZn1mcs5_gnkNhxeTalxAjv7R-bJfBq15UdTCnJio
 priority: medium
 relations:
   REQ-18193596: depends_on

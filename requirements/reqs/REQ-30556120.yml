@@ -16,5 +16,5 @@ type: functional
 verification: inspection
 whole_file_citations:
   .claude-plugin/marketplace.json:
-    digest: wZ5kphxPx41fMKwQqcChBuTAzTdX3led186luEI94c4
+    digest: hqB2gFcjO_4Y5NrKWm4qkOWR0m4uNw6jgAXA10rhvVs
     pinned: XH-t8i6eMs-_
