@@ -9,7 +9,7 @@ assessed:
   unread_manifests: Z-PHCI7nWifdLpjsKQ4FnqwbQbbsIGsVPNtX-bLN7uY
   unread_manifests.*: RTl57LPo8Kv1poEp4HAhz3rd63gGyqcienOMvj-NzoM
 citations:
-  7zuphr: EdBBIA8YOvU8-40QxyOmxBGP6zX8-q5KCCGZJL8njsQ
+  7zuphr: Rr7aQPaK3Bl2TpVAQcbOTEdx0LfL6qc8lofVe_GxT2A
 priority: medium
 relations:
   REQ-26876750: depends_on
