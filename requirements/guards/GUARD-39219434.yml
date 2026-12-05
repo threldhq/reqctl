@@ -28,8 +28,8 @@ text: If reqctl/requirements-dev-lock.txt does not hold each package that reqctl
   refuse the change.
 whole_file_citations:
   reqctl/requirements-dev-lock.txt:
-    digest: TioRqFTMLFPPmxjtdnRwVK_g-F9HPK_Ii_v6DPY8QIg
+    digest: Tt-hY-yA0sV57Iz-yDtipk_UIC7mv3F5SpQ9tikD8ok
     pinned: QVmE7MsFwn8t
   reqctl/requirements-dev.in:
-    digest: FYCe8nCuwpP8FvL_Q_HXQao80ZPWj83_ux8OJVW6P78
+    digest: X6i0fUtoUmtNk2u9M84VKCe5bw5iW-1c0pYec2hlpVQ
     pinned: QVmE7MsFwn8t
