@@ -8,7 +8,7 @@ acceptance_criteria:
   then: the acceptance counts for the [item](item)
   when: the product is asked to record a pass
 assessed:
-  REQ-18193596: I26mta6oEsfZ-5xMrNAMApccy2nhsU-mhFsQEIgafAY
+  REQ-18193596: THnImlY0w48nf8aUAiwIuVN_BuSN9JyNQrxw3JJE1WI
   REQ-56883985: Uk2MFr8R8HUr3TIngS4jgHRdfZakpDIuAc7mUznxe04
   item: FvNNWi7MdIeN5TLzARp-qIvYrE3_lw78ZJz-adXgK-M
   reading_agent: bmpUd0mf1EBlgv0bsmZbAEFjFEJrGJYOmVh_84iUCAg

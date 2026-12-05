@@ -1,12 +1,26 @@
-acceptance_criteria: []
+acceptance_criteria:
+- given: an [item](item) that a deprecated [item](item), a superseded [item](item)
+    and a draft [item](item) each constrain
+  then: the prompt holds nothing of any of the three
+  when: the prompt of its [reading agent](reading_agent) is built
+- given: an [item](item) that derives from one [item](item) and depends on another
+  then: the prompt holds nothing of either
+  when: the prompt of its [reading agent](reading_agent) is built
+- given: an [item](item) that constrains another [item](item)
+  then: the prompt holds nothing of the [item](item) it constrains
+  when: the prompt of its [reading agent](reading_agent) is built
 assessed:
-  REQ-18193596: I26mta6oEsfZ-5xMrNAMApccy2nhsU-mhFsQEIgafAY
+  REQ-18193596: THnImlY0w48nf8aUAiwIuVN_BuSN9JyNQrxw3JJE1WI
   citation_digest: z5BRKV4RmOb-2dZOlekouuNooD3w_jc8YbCgDoSAYy0
   code_base: y1cf7eHuIAHXRld-3oBf5Rp5TuF2gDR6VPrYyzRjeGw
   data_item: R2a_21pAMA2Qfr2iFrbxGloDOODxv2ewkvL0QizPwqo
   entry: cJzXnTSmNBnh6OxDVmTrX2445NU0y49PucCEKi5FWf0
   item: FvNNWi7MdIeN5TLzARp-qIvYrE3_lw78ZJz-adXgK-M
+  item_statuses: xbImwnVNph8oDoVyL_WQNbefRBCZJAvzjKX8zLZAh44
+  item_statuses.approved: U04fplTCExhgmCg5E_0fPgaoaL9TmoOaatibKGFQPHw
   reading_agent: bmpUd0mf1EBlgv0bsmZbAEFjFEJrGJYOmVh_84iUCAg
+  relation_kinds: bTOW4XZ6Utp6c5lN5WvqgC8w33gFOPQabTDrYhkxdko
+  relation_kinds.constrains: uqW2WPM2raQVx9q73peHuhTNxVEt6VcWfaP2HMaBuEQ
   statement_citation: APYD4GmY1GSiHqi1bntb5y7Hs2Xco_NU6OX_CZiAZzs
   whole_file_citation: J5ZlUEB5u9Rx2CAHW4Sh2ecGjgZwH4RyHyVKM9CkB3Q
 citations:
@@ -18,11 +32,14 @@ status: approved
 text: The product shall hold in the prompt of a [reading agent](reading_agent) no
   part of the corpus or of the [code base](code_base) other than the text, acceptance
   criteria, value and [entries](entry) that reqctl context prints for the [item](item)
-  the [reading agent](reading_agent) is spawned for, the value of each parameter and
-  [data item](data_item) and the definition of each term that reqctl context prints
-  as named by the [item](item), the code that the [citation digest](citation_digest)
-  of each [statement citation](statement_citation) of the [item](item) takes in, whether
-  or not the branch touches the [statement citation](statement_citation), and each
-  file that a [whole-file citation](whole_file_citation) of the [item](item) holds.
+  the [reading agent](reading_agent) is spawned for and for each ${item_statuses.approved}
+  [item](item) that records a ${relation_kinds.constrains} relation toward that [item](item),
+  the value of each parameter and [data item](data_item) and the definition of each
+  term that reqctl context prints as named by the [item](item) the [reading agent](reading_agent)
+  is spawned for, the code that the [citation digest](citation_digest) of each [statement
+  citation](statement_citation) of the [item](item) the [reading agent](reading_agent)
+  is spawned for takes in, whether or not the branch touches the [statement citation](statement_citation),
+  and each file that a [whole-file citation](whole_file_citation) of the [item](item)
+  the [reading agent](reading_agent) is spawned for holds.
 type: functional
 verification: inspection
