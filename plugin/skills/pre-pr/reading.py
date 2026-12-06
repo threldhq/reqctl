@@ -199,7 +199,7 @@ def found(root, criteria, reply, text):
         return None
     met = reply["verdict"] == "satisfied"
     # @req+ REQ-87568267@JmZEPF8Ng69z yuhiou
-    each = reply.get("criteria", []) if met else []
+    each = reply.get("criteria", []) if met and criteria else []
     if not isinstance(each, list) or len(each) != criteria * met:
         return None
     # @req- yuhiou
