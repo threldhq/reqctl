@@ -101,10 +101,12 @@ def code(root, uid, files, citations, reach, texts):
 def prompt(store, root, uid, files, citations, reach, texts):
     held = code(root, uid, files, citations, reach, texts)
     mark = corpus.digest("\n".join(held))
+    # @req> REQ-18882967@W34Ole45XgJE mvuxix
+    reply = (root / FOLDER / f"{uid}.json").as_posix()
     return "\n".join([
         f"ITEM {uid}", *stated(uid), *constraining(store, uid), "",
         f"CODE STARTS {mark}", *held, f"CODE ENDS {mark}", "", "RETURN",
-        (f"Write your reply to {(FOLDER / uid).as_posix()}.json, in the shape "
+        (f"Write your reply to {reply}, in the shape "
          f"your definition states, with verdict one of {', '.join(VERDICTS)}."),
         ""])
 
