@@ -8,11 +8,11 @@ from .reach import Reach
 
 # @req> reading_verdicts@HpeJsZ_Iw3sd 6k34lr
 VERDICTS: dict[str, dict] = {"satisfied": {}, "not_satisfied": {}, "cannot_tell": {}}
-# @req> REQ-18193596@THnImlY0w48n pbcpee
+# @req> REQ-18193596@UopUXdRz5j8F pbcpee
 OWN = re.compile(r"(text|acceptance criteria|value|entries)\s{2,}")
 MEASURE = re.compile(r"(unit|value type)\s{2,}")
 PARAMETER = re.compile(r"kind\s{2,}parameter")
-# @req> REQ-18193596@THnImlY0w48n vibeld
+# @req> REQ-18193596@UopUXdRz5j8F vibeld
 NAMED = ("parameters", "concepts")
 ROW = re.compile(r"  \S+  (?!MISSING -- )")
 WARNING = re.compile(r"(   [A-Z]+ -- not approved)?(   SUSPECT -- reread, .*)?$")
@@ -21,7 +21,7 @@ RECORD = Path(".reqctl") / "readings.json"
 PASS = Path(".reqctl") / "pass.json"
 
 
-# @req> REQ-18193596@THnImlY0w48n ctq62o
+# @req> REQ-18193596@UopUXdRz5j8F ctq62o
 def printed(uid):
     try:
         done = subprocess.run(["reqctl", "context", uid], capture_output=True,
@@ -37,7 +37,7 @@ def printed(uid):
     return done.stdout
 
 
-# @req> REQ-18193596@THnImlY0w48n iiyl4x
+# @req> REQ-18193596@UopUXdRz5j8F iiyl4x
 def stated(uid):
     head, *blocks = printed(uid).split("\n\n")
     rows = head.split("\n")
@@ -67,7 +67,7 @@ def constraining(store, uid):
     return lines
 
 
-# @req> REQ-18193596@THnImlY0w48n tkgt6p
+# @req> REQ-18193596@UopUXdRz5j8F tkgt6p
 def taken(uid, citations, reach):
     wanted = {}
     for held in citations.values():
@@ -82,7 +82,7 @@ def taken(uid, citations, reach):
             for path, lines in wanted.items()}
 
 
-# @req> REQ-18193596@THnImlY0w48n wr2xfv
+# @req> REQ-18193596@UopUXdRz5j8F wr2xfv
 def code(root, uid, files, citations, reach, texts):
     lines = []
     for path, numbers in sorted(taken(uid, citations, reach).items()):
@@ -102,8 +102,8 @@ def code(root, uid, files, citations, reach, texts):
     return lines
 
 
-# @req> REQ-18193596@THnImlY0w48n 3qt2h3
-# @req> REQ-18762283@JMVlwOCqG93J p3h6ie
+# @req> REQ-18193596@UopUXdRz5j8F 3qt2h3
+# @req> REQ-18762283@MfOlbmhWaLtZ p3h6ie
 # @req> REQ-13632010@magDohgvXtNz mkchz3
 def prompt(store, root, uid, files, citations, reach, texts):
     held = code(root, uid, files, citations, reach, texts)
