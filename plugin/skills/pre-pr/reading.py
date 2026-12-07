@@ -106,7 +106,7 @@ def workflows(needed, agent, spawned):
 
 
 # @req> REQ-85663008@z5Y4x8rasoxc ajo3rv
-# @req> REQ-18193596@THnImlY0w48n dt63ke
+# @req> REQ-18193596@UopUXdRz5j8F dt63ke
 def build(args):
     store, root = corpus.load()
     ref = args.base or baseline._default_ref(root)
@@ -326,7 +326,7 @@ def reported(_):
     return 0
 
 
-# @req> REQ-18193596@THnImlY0w48n rswytl
+# @req> REQ-18193596@UopUXdRz5j8F rswytl
 def main(argv=None):
     # @req> REQ-66969682@cz1F6um1nDLN igabum
     release.compare()

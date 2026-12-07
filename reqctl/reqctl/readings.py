@@ -8,16 +8,19 @@ from .reach import Reach
 
 # @req> reading_verdicts@HpeJsZ_Iw3sd 6k34lr
 VERDICTS: dict[str, dict] = {"satisfied": {}, "not_satisfied": {}, "cannot_tell": {}}
-# @req> REQ-18193596@THnImlY0w48n pbcpee
+# @req> REQ-18193596@UopUXdRz5j8F pbcpee
 OWN = re.compile(r"(text|acceptance criteria|value|entries)\s{2,}")
-# @req> REQ-18193596@THnImlY0w48n vibeld
+MEASURE = re.compile(r"(unit|value type)\s{2,}")
+# @req> REQ-18193596@UopUXdRz5j8F vibeld
 NAMED = ("parameters", "concepts")
+ROW = re.compile(r"(  \S+  .*?)(   [A-Z]+ -- not approved)?"
+                 r"(   SUSPECT -- reread, then revise \S+ --ack \S+)?")
 FOLDER = Path(".reqctl") / "readings"
 RECORD = Path(".reqctl") / "readings.json"
 PASS = Path(".reqctl") / "pass.json"
 
 
-# @req> REQ-18193596@THnImlY0w48n ctq62o
+# @req> REQ-18193596@UopUXdRz5j8F ctq62o
 def printed(uid):
     try:
         done = subprocess.run(["reqctl", "context", uid], capture_output=True,
@@ -33,10 +36,10 @@ def printed(uid):
     return done.stdout
 
 
-# @req> REQ-18193596@THnImlY0w48n iiyl4x
+# @req> REQ-18193596@UopUXdRz5j8F iiyl4x
 def stated(uid):
     head, *blocks = printed(uid).split("\n\n")
-    lines = [line for line in head.split("\n") if OWN.match(line)]
+    lines = [line for line in head.split("\n") if OWN.match(line) or MEASURE.match(line)]
     if not lines:
         # @req> REQ-92715984@izHQzbW23L0y p2ylmq
         raise corpus.ReqctlError(f"reqctl context {uid} printed no text, acceptance "
@@ -44,8 +47,10 @@ def stated(uid):
                                  "release this plugin ships with")
     for block in blocks:
         title, _, body = block.strip("\n").partition("\n")
-        if title in NAMED and body:
-            lines += ["", title, body]
+        named = title in NAMED and [kept[1] for row in body.split("\n")
+                                    if (kept := ROW.fullmatch(row))]
+        if named:
+            lines += ["", title, *named]
     return lines
 
 
@@ -60,7 +65,7 @@ def constraining(store, uid):
     return lines
 
 
-# @req> REQ-18193596@THnImlY0w48n tkgt6p
+# @req> REQ-18193596@UopUXdRz5j8F tkgt6p
 def taken(uid, citations, reach):
     wanted = {}
     for held in citations.values():
@@ -75,7 +80,7 @@ def taken(uid, citations, reach):
             for path, lines in wanted.items()}
 
 
-# @req> REQ-18193596@THnImlY0w48n wr2xfv
+# @req> REQ-18193596@UopUXdRz5j8F wr2xfv
 def code(root, uid, files, citations, reach, texts):
     lines = []
     for path, numbers in sorted(taken(uid, citations, reach).items()):
@@ -95,8 +100,8 @@ def code(root, uid, files, citations, reach, texts):
     return lines
 
 
-# @req> REQ-18193596@THnImlY0w48n 3qt2h3
-# @req> REQ-18762283@JMVlwOCqG93J p3h6ie
+# @req> REQ-18193596@UopUXdRz5j8F 3qt2h3
+# @req> REQ-18762283@MfOlbmhWaLtZ p3h6ie
 # @req> REQ-13632010@magDohgvXtNz mkchz3
 def prompt(store, root, uid, files, citations, reach, texts):
     held = code(root, uid, files, citations, reach, texts)
