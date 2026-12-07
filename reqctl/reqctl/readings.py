@@ -13,8 +13,8 @@ OWN = re.compile(r"(text|acceptance criteria|value|entries)\s{2,}")
 MEASURE = re.compile(r"(unit|value type)\s{2,}")
 # @req> REQ-18193596@UopUXdRz5j8F vibeld
 NAMED = ("parameters", "concepts")
-ROW = re.compile(r"  \S+  (?!MISSING -- )")
-WARNING = re.compile(r"   [A-Z]+ -- (not approved|reread, ).*")
+ROW = re.compile(r"(  \S+  (?!MISSING -- ).*?)(   [A-Z]+ -- not approved)?"
+                 r"(   SUSPECT -- reread, then revise \S+ --ack \S+)?")
 FOLDER = Path(".reqctl") / "readings"
 RECORD = Path(".reqctl") / "readings.json"
 PASS = Path(".reqctl") / "pass.json"
@@ -47,8 +47,8 @@ def stated(uid):
                                  "release this plugin ships with")
     for block in blocks:
         title, _, body = block.strip("\n").partition("\n")
-        named = title in NAMED and [WARNING.sub("", row) for row in body.split("\n")
-                                    if ROW.match(row)]
+        named = title in NAMED and [kept[1] for row in body.split("\n")
+                                    if (kept := ROW.fullmatch(row))]
         if named:
             lines += ["", title, *named]
     return lines
