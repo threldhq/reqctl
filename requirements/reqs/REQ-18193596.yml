@@ -70,7 +70,8 @@ text: When the ${plugin_components.pre_pr_skill} spawns a [reading agent](readin
   term that reqctl context prints as named by the [item](item), the code that the
   [citation digest](citation_digest) of each [statement citation](statement_citation)
   of the [item](item) takes in, whether or not the branch touches the [statement citation](statement_citation),
-  and each file that a [whole-file citation](whole_file_citation) of the [item](item)
-  holds.
+  each file that a [whole-file citation](whole_file_citation) of the [item](item)
+  holds, and, where the [item](item) is a parameter, the unit and the value type that
+  reqctl context prints for the [item](item), placed beside its value.
 type: functional
 verification: inspection

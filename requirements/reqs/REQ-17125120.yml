@@ -4,7 +4,7 @@ acceptance_criteria:
     the model and the effort of the reading [entry](entry) of pre_pr_agents
   when: the script has written its [reading workflow](reading_workflow)
 assessed:
-  REQ-18193596: THnImlY0w48nf8aUAiwIuVN_BuSN9JyNQrxw3JJE1WI
+  REQ-18193596: UopUXdRz5j8F4TrNJ48v9Grp78j2_xrl10UUnMppcFA
   REQ-38288492: 4l6tMNjp19tHWkQ-hdjWGsk1nF7xt13STtYleHnWmkg
   REQ-85663008: z5Y4x8rasoxcmdHc4a1nln2qbuoe0VyqzDAHdU56IRg
   entry: cJzXnTSmNBnh6OxDVmTrX2445NU0y49PucCEKi5FWf0

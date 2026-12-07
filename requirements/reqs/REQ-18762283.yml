@@ -9,8 +9,11 @@ acceptance_criteria:
 - given: an [item](item) that constrains another [item](item)
   then: the prompt holds nothing of the [item](item) it constrains
   when: the prompt of its [reading agent](reading_agent) is built
+- given: a requirement whose statement names a parameter
+  then: the prompt holds no value type of the parameter
+  when: the prompt of its [reading agent](reading_agent) is built
 assessed:
-  REQ-18193596: THnImlY0w48nf8aUAiwIuVN_BuSN9JyNQrxw3JJE1WI
+  REQ-18193596: UopUXdRz5j8F4TrNJ48v9Grp78j2_xrl10UUnMppcFA
   citation_digest: z5BRKV4RmOb-2dZOlekouuNooD3w_jc8YbCgDoSAYy0
   code_base: y1cf7eHuIAHXRld-3oBf5Rp5TuF2gDR6VPrYyzRjeGw
   data_item: R2a_21pAMA2Qfr2iFrbxGloDOODxv2ewkvL0QizPwqo
@@ -39,7 +42,9 @@ text: The product shall hold in the prompt of a [reading agent](reading_agent) n
   is spawned for, the code that the [citation digest](citation_digest) of each [statement
   citation](statement_citation) of the [item](item) the [reading agent](reading_agent)
   is spawned for takes in, whether or not the branch touches the [statement citation](statement_citation),
-  and each file that a [whole-file citation](whole_file_citation) of the [item](item)
-  the [reading agent](reading_agent) is spawned for holds.
+  each file that a [whole-file citation](whole_file_citation) of the [item](item)
+  the [reading agent](reading_agent) is spawned for holds, and, where the [item](item)
+  the [reading agent](reading_agent) is spawned for is a parameter, the unit and the
+  value type that reqctl context prints for that [item](item).
 type: functional
 verification: inspection
