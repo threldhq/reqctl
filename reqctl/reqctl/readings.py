@@ -13,7 +13,7 @@ OWN = re.compile(r"(text|acceptance criteria|value|entries)\s{2,}")
 MEASURE = re.compile(r"(unit|value type)\s{2,}")
 # @req> REQ-18193596@UopUXdRz5j8F vibeld
 NAMED = ("parameters", "concepts")
-ROW = re.compile(r"(  \S+  (?!MISSING -- ).*?)(   [A-Z]+ -- not approved)?"
+ROW = re.compile(r"(  \S+  .*?)(   [A-Z]+ -- not approved)?"
                  r"(   SUSPECT -- reread, then revise \S+ --ack \S+)?")
 FOLDER = Path(".reqctl") / "readings"
 RECORD = Path(".reqctl") / "readings.json"
