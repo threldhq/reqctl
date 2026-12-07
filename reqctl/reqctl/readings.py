@@ -10,8 +10,12 @@ from .reach import Reach
 VERDICTS: dict[str, dict] = {"satisfied": {}, "not_satisfied": {}, "cannot_tell": {}}
 # @req> REQ-18193596@THnImlY0w48n pbcpee
 OWN = re.compile(r"(text|acceptance criteria|value|entries)\s{2,}")
+MEASURE = re.compile(r"(unit|value type)\s{2,}")
+PARAMETER = re.compile(r"kind\s{2,}parameter")
 # @req> REQ-18193596@THnImlY0w48n vibeld
 NAMED = ("parameters", "concepts")
+ROW = re.compile(r"  \S+  (?!MISSING -- )")
+WARNING = re.compile(r"(   [A-Z]+ -- not approved)?(   SUSPECT -- reread, .*)?$")
 FOLDER = Path(".reqctl") / "readings"
 RECORD = Path(".reqctl") / "readings.json"
 PASS = Path(".reqctl") / "pass.json"
@@ -36,7 +40,9 @@ def printed(uid):
 # @req> REQ-18193596@THnImlY0w48n iiyl4x
 def stated(uid):
     head, *blocks = printed(uid).split("\n\n")
-    lines = [line for line in head.split("\n") if OWN.match(line)]
+    rows = head.split("\n")
+    parameter = any(PARAMETER.fullmatch(row) for row in rows)
+    lines = [row for row in rows if OWN.match(row) or parameter and MEASURE.match(row)]
     if not lines:
         # @req> REQ-92715984@izHQzbW23L0y p2ylmq
         raise corpus.ReqctlError(f"reqctl context {uid} printed no text, acceptance "
@@ -44,8 +50,9 @@ def stated(uid):
                                  "release this plugin ships with")
     for block in blocks:
         title, _, body = block.strip("\n").partition("\n")
-        if title in NAMED and body:
-            lines += ["", title, body]
+        named = [WARNING.sub("", row, count=1) for row in body.split("\n") if ROW.match(row)]
+        if title in NAMED and named:
+            lines += ["", title, *named]
     return lines
 
 
