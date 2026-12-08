@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -161,11 +162,11 @@ def digested(root, name):
 
 
 def of_corpus(root, name):
+    folder = corpus.folder_for(root, "requirement").parent
     try:
-        return (root / name).resolve().is_relative_to(
-            corpus.folder_for(root.resolve(), "requirement").parent)
+        return (root / name).resolve().is_relative_to(folder.resolve())
     except (OSError, ValueError):
-        return False
+        return Path(os.path.normpath(root / name)).is_relative_to(os.path.normpath(folder))
 
 
 def unchanged(root, files):
