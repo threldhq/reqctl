@@ -147,17 +147,25 @@ def standing(root, held, text):
     return None
 
 
-# @req> REQ-18418155@kQKuNMnvZhlx o753d5
+# @req> REQ-18418155@I0bvaPGAYbZa o753d5
 def digested(root, name):
     try:
         place, top = (root / name).resolve(), root.resolve()
         if (not place.is_relative_to(top) or place.is_relative_to(top / FOLDER.parent)
-                or place.is_relative_to(corpus.folder_for(top, "requirement").parent)):
+                or of_corpus(root, name)):
             return None, None
         text = corpus.read_text(place)
     except (corpus.ReqctlError, OSError, ValueError):
         return None, None
     return text, corpus.digest(text)
+
+
+def of_corpus(root, name):
+    try:
+        return (root / name).resolve().is_relative_to(
+            corpus.folder_for(root.resolve(), "requirement").parent)
+    except (OSError, ValueError):
+        return False
 
 
 def unchanged(root, files):
