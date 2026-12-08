@@ -153,7 +153,7 @@ def digested(root, name):
     try:
         place, top = (root / name).resolve(), root.resolve()
         if (not place.is_relative_to(top) or place.is_relative_to(top / FOLDER.parent)
-                or of_corpus(root, name)):
+                or place.is_relative_to(corpus.folder_for(top, "requirement").parent)):
             return None, None
         text = corpus.read_text(place)
     except (corpus.ReqctlError, OSError, ValueError):
