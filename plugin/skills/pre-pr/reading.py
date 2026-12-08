@@ -228,7 +228,7 @@ def found(root, criteria, reply, text):
             return None
     # @req- tjrhg2
     # @req+ REQ-63695714@XMk9dqWRPFJw uk33jt
-    groups = standing_lines or groups
+    groups = standing_lines if met else groups
     return {"verdict": reply["verdict"], "lines": groups[0], "files": files,
             **({"criteria": groups[1:]} if met else {}), **issue}
     # @req- uk33jt
