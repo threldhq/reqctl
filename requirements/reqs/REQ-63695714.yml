@@ -1,0 +1,27 @@
+acceptance_criteria:
+- given: a satisfied return one of whose two lines for an acceptance criterion stands
+    neither in the prompt nor in the file outside the corpus it names, every other
+    line standing in the file it names
+  then: the [item](item) has the verdict satisfied from the [searching reader](searching_reader),
+    recorded with every line but that one
+  when: the return is read
+assessed:
+  REQ-18486982: ovAUIy1DmRVvn6lbZorbECuNxyFkOkl2-JZXBS0fedg
+  REQ-31024279: Xe1Bgz6PBXqGgRdX6P2sElsGTnCBC0VA1hyva4_J6zw
+  REQ-63323162: -dWXL3C-LaxX-mXI_xRJwjEcIwzMWAauD3OQQI-rvGw
+  item: FvNNWi7MdIeN5TLzARp-qIvYrE3_lw78ZJz-adXgK-M
+  reading_verdicts: zONb2w_VInrYqQMCITQ7KD1J3Z9GgzKa42WWoqMcIxo
+  reading_verdicts.satisfied: T65qoRHnttI2IUCN7onWnt5mGz1iftD3iQsjZEVCkeo
+  searching_reader: NtIQrINtdWd7ufvfaFL0LLir-8Qv_uuHHpMTJ3Epm7w
+priority: medium
+relations:
+  REQ-18486982: derives_from
+  REQ-31024279: depends_on
+  REQ-63323162: constrains
+status: approved
+text: When the product records the verdict of a [searching reader](searching_reader)
+  that returned ${reading_verdicts.satisfied} for an [item](item), the product shall
+  record with the verdict only the lines of the [searching reader](searching_reader)
+  that the product did not set aside.
+type: functional
+verification: inspection
