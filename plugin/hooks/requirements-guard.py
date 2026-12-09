@@ -1487,8 +1487,9 @@ def git_sees(args, place):
         here, options, settings = place
         # @req+ REQ-51296881@8h-e1bOYkZtT sidcfn
         moved = [value for flag, value in itertools.pairwise(options) if flag == "-C"]
-        made = all(map(os.path.exists, itertools.accumulate([here, *moved], os.path.join)))
-        deny((UNREADABLE if made else UNMADE_FOLDER).format(what="the repository of " + " ".join(
+        unmade = os.path.exists(here) and not all(
+            map(os.path.exists, itertools.accumulate(moved, os.path.join, initial=here)))
+        deny((UNMADE_FOLDER if unmade else UNREADABLE).format(what="the repository of " + " ".join(
             [*(f"{name}={value}" for name, value in settings.items()), "git -C", here, *options])))
         # @req- sidcfn
     return said
@@ -2543,9 +2544,10 @@ def absolute_corpus(text):
 def judge_run(raw, file, module, here):
     spelled = os.path.expanduser(file)
     # @req> REQ-51296881@8h-e1bOYkZtT uriskw
-    if "$" in file or "`" in file:
+    if EXPANSION.search(file) and "$(" not in file and "`" not in file:
         deny(UNSPELLED_RUN.format(what=f"which file {raw} runs"))
-    if spelled.startswith("~") or not here and not os.path.isabs(spelled):
+    if ("$" in file or "`" in file or spelled.startswith("~")
+            or not here and not os.path.isabs(spelled)):
         deny(UNREADABLE.format(what=f"which file {raw} runs"))
     path = os.path.realpath(os.path.join(here, spelled))
     package = module or os.path.isdir(path)
