@@ -189,10 +189,15 @@ and names each item that has no verdict.
 <!-- @req- yccjrf -->
 
 <!-- @req+ REQ-87568267@JmZEPF8Ng69z 7l6dgd -->
-<!-- @req+ REQ-18418155@kQKuNMnvZhlx n3xbym -->
-A searching reader's satisfied verdict is taken only where it gives lines for
-each acceptance criterion of the item and each line stands in the prompt or in
-the file named for it, outside the corpus; otherwise the item has no verdict.
+<!-- @req+ REQ-18418155@I0bvaPGAYbZa n3xbym -->
+<!-- @req+ REQ-31024279@Xe1Bgz6PBXqG larhvh -->
+A searching reader's satisfied verdict sets aside each line that stands neither
+in the prompt nor in the file named for it.
+<!-- @req- larhvh -->
+<!-- @req> REQ-63695714@XMk9dqWRPFJw rghzcq -->
+The verdict is taken with the lines that remain.
+The item has no verdict where a line names a file of the corpus, or where no
+line remains for the verdict or for an acceptance criterion.
 <!-- @req- n3xbym -->
 <!-- @req- 7l6dgd -->
 

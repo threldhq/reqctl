@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -147,7 +148,7 @@ def standing(root, held, text):
     return None
 
 
-# @req> REQ-18418155@kQKuNMnvZhlx o753d5
+# @req> REQ-18418155@I0bvaPGAYbZa o753d5
 def digested(root, name):
     try:
         place, top = (root / name).resolve(), root.resolve()
@@ -158,6 +159,14 @@ def digested(root, name):
     except (corpus.ReqctlError, OSError, ValueError):
         return None, None
     return text, corpus.digest(text)
+
+
+def of_corpus(root, name):
+    folder = corpus.folder_for(root, "requirement").parent
+    try:
+        return (root / name).resolve().is_relative_to(folder.resolve())
+    except (OSError, ValueError):
+        return Path(os.path.normpath(root / name)).is_relative_to(os.path.normpath(folder))
 
 
 def unchanged(root, files):

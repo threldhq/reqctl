@@ -17,6 +17,7 @@ from reqctl.readings import (
     at_issue,
     digested,
     kept,
+    of_corpus,
     prompts,
     records,
     sound,
@@ -189,7 +190,7 @@ def take(_):
 
 
 # @req> REQ-18486982@ovAUIy1DmRVv t5ajde
-# @req> REQ-18418155@kQKuNMnvZhlx 6tr2fk
+# @req> REQ-18418155@I0bvaPGAYbZa 6tr2fk
 # @req> REQ-18264143@WAQF00ATdLzX hbbevv
 # @req> REQ-75334157@N992YetUABCQ 4ennyj
 def found(root, criteria, reply, text):
@@ -210,15 +211,27 @@ def found(root, criteria, reply, text):
             and one["line"].strip() and isinstance(one.get("file"), str)
             for one in lines) for lines in groups):
         return None
-    files = {}
-    for one in [one for lines in groups for one in lines] if met else []:
-        said, held = (text, None) if one["file"] == "prompt" else digested(root, one["file"])
-        if said is None or one["line"].strip() not in map(str.strip, said.split("\n")):
+    if met and any(one["file"] != "prompt" and of_corpus(root, one["file"])
+                   for lines in groups for one in lines):
+        return None
+    # @req+ REQ-31024279@Xe1Bgz6PBXqG tjrhg2
+    files, standing_lines = {}, []
+    for lines in groups if met else []:
+        standing_lines.append([])
+        for one in lines:
+            said, held = (text, None) if one["file"] == "prompt" else digested(root, one["file"])
+            if held:
+                files[one["file"]] = held
+            if said is not None and one["line"].strip() in map(str.strip, said.split("\n")):
+                standing_lines[-1].append(one)
+        if not standing_lines[-1]:
             return None
-        if held:
-            files[one["file"]] = held
+    # @req- tjrhg2
+    # @req+ REQ-63695714@XMk9dqWRPFJw uk33jt
+    groups = standing_lines if met else groups
     return {"verdict": reply["verdict"], "lines": groups[0], "files": files,
-            **({"criteria": each} if met else {}), **issue}
+            **({"criteria": groups[1:]} if met else {}), **issue}
+    # @req- uk33jt
 
 
 # @req> REQ-18486982@ovAUIy1DmRVv bjxgnk
