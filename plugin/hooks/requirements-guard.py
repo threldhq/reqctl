@@ -429,6 +429,7 @@ ORIGIN_REF_FILE = re.compile(
     r"(?<![\w.-])refs/+remotes(?:/*(?=$|[\s'\";|&)<>])|/+origin(?![\w.-])|/+[^\s/]*[*?[])")
 LEADING = re.compile(rf"(?:\s*(?:\((?=[^;&|()]*\)\s*$)|(?:LANG|LANGUAGE|LC_[A-Z]+)=\S*\s"
                      rf"|(?:timeout\s+\d[\d.]*[smhd]?|{'|'.join(WRAPPERS)})\s))*")
+PLAIN = re.compile(r"(?:[\w \t\n.,:/=+%@!{}();|&\"'\[\]-]|\$(?:[A-Za-z_]\w*|\{[A-Za-z_]\w*\}))*")
 UNRESOLVED_REMOTE = (
     "{what} blocked: neither its text nor the repository's git configuration determines "
     "the remote it fetches from.\nName the remote outright."
@@ -1983,21 +1984,25 @@ def reads_behind(said, pattern):
         map(inert_text, CALL_TEXT["said"]))
 
 
+# @req+ REQ-75564975@kR-BIGM3krAM 3ijgew
+# @req+ REQ-30003727@hxeWJAbWlac7 q4l5au
 @functools.cache
 def inert_text(text):
-    return not (SUBSHELL.search(text) or STDIN_ARGUMENTS.search(text) or re.search(r"\$\{[\s|]", text)
-                or re.search(r"&>|>&(?![ \t]*(?:[0-9]+-?|-)(?![^\s;&|<>()]))", masked(text))) and all(
-        inert(part) for pipeline in scan(AMP_REDIRECT.sub(" ", flatten(unescaped(text)))) for part in pipeline)
+    return bool(PLAIN.fullmatch(text)) and not STDIN_ARGUMENTS.search(text) and all(
+        inert(part) for pipeline in scan(text) for part in pipeline)
+# @req- q4l5au
+# @req- 3ijgew
 
 
 def inert(part):
-    if ">" in masked(part):
-        return False
     said = heading(part)
     hidden = masked(said)
     if header := FOR_HEADER.fullmatch(hidden):
         return header[1].islower()
-    led = said[LEADING.match(hidden, COMPOUND.match(hidden).end()).end():]
+    lead = LEADING.match(hidden, COMPOUND.match(hidden).end()).end()
+    if ")" in hidden[:lead]:
+        return False
+    led = said[lead:]
     words = argv(led)[0]
     if found := READ.search(led):
         return found[1] not in ("less", "file", "tree", "rg", "reqctl", "printf")
