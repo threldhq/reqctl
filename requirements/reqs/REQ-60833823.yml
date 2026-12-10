@@ -15,7 +15,7 @@ type: functional
 verification: inspection
 whole_file_citations:
   reqctl/pyproject.toml:
-    digest: m3Qe9fEPJEJeHG4SRXFdQfMFPaseEkifZXMNwIoe1SE
+    digest: 1azlq9X56YB0qc6VM2iTaJtbyNa5EhhQOYtUYjZv11g
     pinned: pdX0Xr4bVNDt
   reqctl/requirements-lock.txt:
     digest: aFrK6SeiIkmsFmwst1oB4nNxfqgIdeEbc_8xiXpWIok

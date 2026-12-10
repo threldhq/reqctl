@@ -427,6 +427,9 @@ MOVES_ORIGIN_REF = (
 )
 ORIGIN_REF_FILE = re.compile(
     r"(?<![\w.-])refs/+remotes(?:/*(?=$|[\s'\";|&)<>])|/+origin(?![\w.-])|/+[^\s/]*[*?[])")
+LEADING = re.compile(r"(?:\s*(?:\((?=[^;&|()]*\)\s*$)|(?:LANG|LANGUAGE|LC_[A-Z]+)=\S*\s"
+                     rf"|(?:timeout\s+\d[\d.]*[smhd]?|{'|'.join(WRAPPERS)})\s))*")
+PLAIN = re.compile(r"(?:[\w \t\n.,:/=+%@!{}();|&\"'\[\]-]|\$(?:[A-Za-z_]|\{[A-Za-z_]\w*\}))*")
 UNRESOLVED_REMOTE = (
     "{what} blocked: neither its text nor the repository's git configuration determines "
     "the remote it fetches from.\nName the remote outright."
@@ -1962,14 +1965,54 @@ def writes_origin_head(said, plain, here, pattern=ORIGIN_HEAD_FILE):
     paths = [os.path.normpath(os.path.join(here, os.path.expanduser(alt.lstrip("<>&|0123456789"))))
              for word in tokens_of(said) for alt in bounded(word)]
     if pattern.search(flatten(said)) or any(map(pattern.search, paths)):
-        return True
+        return not reads_behind(said, pattern)
     if not any(set("*?[") & set(path) for path in paths):
         return False
     common = git_reads(["rev-parse", "--path-format=absolute", "--git-common-dir"], (here, [], {}))
     targets = [os.path.join(os.path.realpath(common.strip()), name)
                for name in ("refs/remotes/origin/HEAD", "packed-refs")] if common else []
     return any(fnmatch.fnmatchcase(target, os.path.realpath(path))
-               for target in targets for path in paths)
+               for target in targets for path in paths) and not reads_behind(said, pattern)
+
+
+# @req> REQ-75564975@kR-BIGM3krAM 4jtv5p
+# @req> REQ-30003727@hxeWJAbWlac7 bshah5
+def reads_behind(said, pattern):
+    hidden = masked(said)
+    lead = LEADING.match(hidden, COMPOUND.match(hidden).end()).end()
+    return lead and not pattern.search(flatten(said[:lead])) and inert(said) and all(
+        map(inert_text, CALL_TEXT["said"]))
+
+
+# @req+ REQ-75564975@kR-BIGM3krAM 3ijgew
+# @req+ REQ-30003727@hxeWJAbWlac7 q4l5au
+@functools.cache
+def inert_text(text):
+    return PLAIN.fullmatch(text) and not STDIN_ARGUMENTS.search(text) and all(
+        inert(part) for pipeline in scan(text) for part in pipeline)
+# @req- q4l5au
+# @req- 3ijgew
+
+
+def inert(part):
+    said = heading(part)
+    hidden = masked(said)
+    if header := FOR_HEADER.fullmatch(hidden):
+        return header[1].islower()
+    lead = LEADING.match(hidden, COMPOUND.match(hidden).end()).end()
+    if ")" in hidden[:lead]:
+        return False
+    led = said[lead:]
+    if found := READ.search(led):
+        return found[1] not in ("less", "file", "tree", "rg", "reqctl", "printf")
+    words = argv(led)[0]
+    if "read" in words[:1]:
+        return all(word.startswith("-") or word.islower() for word in words[1:])
+    return TEST.match(led) or not words or words[0] in (
+        "true", "false", ":", "break", "continue", "done", "fi", "esac", "}") or (
+        words[1:2] and words[0] == "git" and words[1] in ("show", "log", "diff", "rev-parse", "for-each-ref")
+        and not any("$" in word or GLOB_CHAR.search(word)
+                    or word.startswith("--o") and "--output".startswith(word.partition("=")[0]) for word in words))
 
 
 def opens_pull_request(called, here):
