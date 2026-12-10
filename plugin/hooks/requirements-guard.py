@@ -1985,8 +1985,8 @@ def reads_behind(said, pattern):
 
 @functools.cache
 def inert_text(text):
-    return not (SUBSHELL.search(text) or STDIN_ARGUMENTS.search(text)
-                or re.search(r"&>|>&(?![ \t]*[0-9-])", masked(text))) and all(
+    return not (SUBSHELL.search(text) or STDIN_ARGUMENTS.search(text) or re.search(r"\$\{[\s|]", text)
+                or re.search(r"&>|>&(?![ \t]*(?:[0-9]+-?|-)(?![^\s;&|<>()]))", masked(text))) and all(
         inert(part) for pipeline in scan(AMP_REDIRECT.sub(" ", flatten(unescaped(text)))) for part in pipeline)
 
 
