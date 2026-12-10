@@ -342,6 +342,13 @@ INEXACT = (
 # @req- etn3fq
 # @req- jzjikg
 
+# @req+ REQ-51296881@8h-e1bOYkZtT wojed2
+TELL_OWNER = "Tell the owner if this repeats."
+UNWRITTEN_SCRIPT = UNREADABLE.replace(TELL_OWNER, "Write the script in a call of its own, then run it.")
+UNSPELLED_RUN = UNREADABLE.replace(TELL_OWNER, "Spell each run out, naming the file it runs outright.")
+UNMADE_FOLDER = UNREADABLE.replace(TELL_OWNER, "Clone or create the folder in a call of its own first.")
+# @req- wojed2
+
 WHOLE_TREE: list[str] = []
 FORCE = ("-f", "--force", "--discard-changes")
 # @req> worktree_commands@EtNKXLNk8TvY 3qwrc6
@@ -435,9 +442,12 @@ MERGE_VALUED = ("-m", "-s", "--strategy", "-X", "--strategy-option", "-F", "--fi
                 "--negotiation-tip", "--refmap")
 
 # @req> REQ-75038049@zv2WExRPUXOy g3ql3s
+# @req> REQ-51296881@8h-e1bOYkZtT eifscp
 UNHELD_SCRIPT = (
     "Running {file} blocked: it names the requirements corpus ({found}), and the "
-    "default branch of origin does not hold it unchanged at its path.\n" + USE_REQCTL
+    "default branch of origin does not hold it unchanged at its path.\n"
+    "Run it from a clone outside the project's working tree: change directory into the "
+    "clone in the same command, then run the file.\n" + USE_REQCTL
 )
 OUTSIDE_SCRIPT = (
     "Running {file} blocked: it names the requirements corpus ({found}), and it would run "
@@ -1475,8 +1485,13 @@ def git_sees(args, place):
     said = git_reads(args, place)
     if said is None:
         here, options, settings = place
-        deny(UNREADABLE.format(what="the repository of " + " ".join(
+        # @req+ REQ-51296881@8h-e1bOYkZtT sidcfn
+        moved = [value for flag, value in itertools.pairwise(options) if flag == "-C"]
+        unmade = os.path.exists(here) and not all(
+            map(os.path.exists, itertools.accumulate(moved, os.path.join, initial=here)))
+        deny((UNMADE_FOLDER if unmade else UNREADABLE).format(what="the repository of " + " ".join(
             [*(f"{name}={value}" for name, value in settings.items()), "git -C", here, *options])))
+        # @req- sidcfn
     return said
 
 
@@ -2419,7 +2434,8 @@ def refuse_unheld_script(words, here, fed=()):
             if bases:
                 judge_run(word, os.path.join(bases[0], os.path.expanduser(word)), False, here)
             elif word.endswith(".py"):
-                deny(UNREADABLE.format(what=f"{word}, which does not exist yet"))
+                # @req> REQ-51296881@8h-e1bOYkZtT 7ar5bm
+                deny(UNWRITTEN_SCRIPT.format(what=f"{word}, which does not exist yet"))
             if runner(word) in (*RUNNERS, *SCRIPT_RUNNERS) or not (
                     at and rest[at - 1].startswith("-") and "=" not in rest[at - 1]):
                 refuse_unheld_script(rest[at:], cwd, fed)
@@ -2527,6 +2543,9 @@ def absolute_corpus(text):
 # @req> REQ-75038049@zv2WExRPUXOy yu277l
 def judge_run(raw, file, module, here):
     spelled = os.path.expanduser(file)
+    # @req> REQ-51296881@8h-e1bOYkZtT uriskw
+    if EXPANSION.search(file) and "$(" not in file and "`" not in file:
+        deny(UNSPELLED_RUN.format(what=f"which file {raw} runs"))
     if ("$" in file or "`" in file or spelled.startswith("~")
             or not here and not os.path.isabs(spelled)):
         deny(UNREADABLE.format(what=f"which file {raw} runs"))
@@ -2551,7 +2570,8 @@ def judge_run(raw, file, module, here):
     if not os.path.isfile(path):
         if package or not reaches:
             return
-        deny(UNREADABLE.format(what=f"{file}, which does not exist yet"))
+        # @req> REQ-51296881@8h-e1bOYkZtT sjnsuk
+        deny(UNWRITTEN_SCRIPT.format(what=f"{file}, which does not exist yet"))
     try:
         data = Path(path).read_bytes()
     except OSError:
