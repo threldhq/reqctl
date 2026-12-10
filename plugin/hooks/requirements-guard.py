@@ -427,7 +427,7 @@ MOVES_ORIGIN_REF = (
 )
 ORIGIN_REF_FILE = re.compile(
     r"(?<![\w.-])refs/+remotes(?:/*(?=$|[\s'\";|&)<>])|/+origin(?![\w.-])|/+[^\s/]*[*?[])")
-LEADING = re.compile(rf"(?:\s*(?:\((?=[^;&|()]*\)\s*$)|(?:LANG|LANGUAGE|LC_[A-Z]+)=\S*\s"
+LEADING = re.compile(r"(?:\s*(?:\((?=[^;&|()]*\)\s*$)|(?:LANG|LANGUAGE|LC_[A-Z]+)=\S*\s"
                      rf"|(?:timeout\s+\d[\d.]*[smhd]?|{'|'.join(WRAPPERS)})\s))*")
 PLAIN = re.compile(r"(?:[\w \t\n.,:/=+%@!{}();|&\"'\[\]-]|\$(?:[A-Za-z_]\w*|\{[A-Za-z_]\w*\}))*")
 UNRESOLVED_REMOTE = (
@@ -1980,7 +1980,7 @@ def writes_origin_head(said, plain, here, pattern=ORIGIN_HEAD_FILE):
 def reads_behind(said, pattern):
     hidden = masked(said)
     lead = LEADING.match(hidden, COMPOUND.match(hidden).end()).end()
-    return bool(lead) and not pattern.search(flatten(said[:lead])) and inert(said) and all(
+    return lead and not pattern.search(flatten(said[:lead])) and inert(said) and all(
         map(inert_text, CALL_TEXT["said"]))
 
 
@@ -1988,7 +1988,7 @@ def reads_behind(said, pattern):
 # @req+ REQ-30003727@hxeWJAbWlac7 q4l5au
 @functools.cache
 def inert_text(text):
-    return bool(PLAIN.fullmatch(text)) and not STDIN_ARGUMENTS.search(text) and all(
+    return PLAIN.fullmatch(text) and not STDIN_ARGUMENTS.search(text) and all(
         inert(part) for pipeline in scan(text) for part in pipeline)
 # @req- q4l5au
 # @req- 3ijgew
