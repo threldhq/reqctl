@@ -2010,7 +2010,7 @@ def inert(part):
         return all(word.startswith("-") or word.islower() for word in words[1:])
     return TEST.match(led) or not words or words[0] in (
         "true", "false", ":", "break", "continue", "done", "fi", "esac", "}") or (
-        len(words) > 1 and words[0] == "git" and words[1] in ("show", "log", "diff", "rev-parse", "for-each-ref")
+        words[1:2] and words[0] == "git" and words[1] in ("show", "log", "diff", "rev-parse", "for-each-ref")
         and not any("$" in word or GLOB_CHAR.search(word)
                     or word.startswith("--o") and "--output".startswith(word.partition("=")[0]) for word in words))
 
