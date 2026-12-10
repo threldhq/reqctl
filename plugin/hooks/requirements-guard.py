@@ -429,7 +429,7 @@ ORIGIN_REF_FILE = re.compile(
     r"(?<![\w.-])refs/+remotes(?:/*(?=$|[\s'\";|&)<>])|/+origin(?![\w.-])|/+[^\s/]*[*?[])")
 LEADING = re.compile(r"(?:\s*(?:\((?=[^;&|()]*\)\s*$)|(?:LANG|LANGUAGE|LC_[A-Z]+)=\S*\s"
                      rf"|(?:timeout\s+\d[\d.]*[smhd]?|{'|'.join(WRAPPERS)})\s))*")
-PLAIN = re.compile(r"(?:[\w \t\n.,:/=+%@!{}();|&\"'\[\]-]|\$(?:[A-Za-z_]\w*|\{[A-Za-z_]\w*\}))*")
+PLAIN = re.compile(r"(?:[\w \t\n.,:/=+%@!{}();|&\"'\[\]-]|\$(?:[A-Za-z_]|\{[A-Za-z_]\w*\}))*")
 UNRESOLVED_REMOTE = (
     "{what} blocked: neither its text nor the repository's git configuration determines "
     "the remote it fetches from.\nName the remote outright."
@@ -2006,7 +2006,7 @@ def inert(part):
     if found := READ.search(led):
         return found[1] not in ("less", "file", "tree", "rg", "reqctl", "printf")
     words = argv(led)[0]
-    if words[:1] == ["read"]:
+    if "read" in words[:1]:
         return all(word.startswith("-") or word.islower() for word in words[1:])
     return TEST.match(led) or not words or words[0] in (
         "true", "false", ":", "break", "continue", "done", "fi", "esac", "}") or (
