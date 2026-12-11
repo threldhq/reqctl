@@ -5,6 +5,10 @@ acceptance_criteria:
 assessed:
   REQ-85731550: GpdDXMWGeLgCU2XJE1TMiAt9-AR6VMpZMiw2vyonZfU
   spawn_manifest: LeqZRL9C1nI_-1gFS7vV0swbkClsManYXpNbwBAobyM
+citations:
+  gudgvx: YYPhJKrFL9DlcdnMXSRrE1uZNI8eVI55RF1Na3iKynk
+  oqkdvi: yIlDsRjJEGxB5txUjSaUzW5eOYNkgorQsjI116xhQuA
+  yompim: 4tOYLghOLzTl1wyMBY13VtunihfM8jrTxQryFTQ12tI
 priority: medium
 relations:
   REQ-85731550: constrains

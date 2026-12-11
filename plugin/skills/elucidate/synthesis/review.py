@@ -887,7 +887,9 @@ def main(argv=None):
     made = sub.add_parser("build")
     made.add_argument("--run", required=True, metavar="DIR")
     made.add_argument("--field", metavar="TEXT")
-    made.set_defaults(handler=lambda args: build(Path(args.run), args.field))
+    # @req> REQ-70960829@t2wcN18Ddn6L r7l6mv
+    # @req> REQ-60589151@reSBTQnNfdLR llne74
+    made.set_defaults(handler=lambda args: build(Path(args.run).resolve(), args.field))
     read = sub.add_parser("check")
     read.add_argument("--run", required=True, metavar="DIR")
     read.set_defaults(handler=lambda args: check(Path(args.run)))
@@ -897,7 +899,10 @@ def main(argv=None):
     asked_of = sub.add_parser("weigh")
     asked_of.add_argument("--run", required=True, metavar="DIR")
     asked_of.add_argument("--code", required=True, metavar="TEXT")
-    asked_of.set_defaults(handler=lambda args: weigh(Path(args.run), args.code))
+    # @req> REQ-70960829@t2wcN18Ddn6L ggjd63
+    # @req> REQ-73542374@B2olcPpLAzhi 2g3rsv
+    asked_of.set_defaults(handler=lambda args: weigh(Path(args.run).resolve(),
+                                                     args.code))
     passed = sub.add_parser("weighed")
     passed.add_argument("--run", required=True, metavar="DIR")
     passed.set_defaults(handler=lambda args: weighed(Path(args.run)))

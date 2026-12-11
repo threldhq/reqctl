@@ -1816,14 +1816,20 @@ def main(argv=None):
     made.add_argument("--chars", type=int, default=SHARD_CHARS)
     made.add_argument("--items", type=int, default=SHARD_ITEMS)
     made.add_argument("--lines", type=int, default=PROMPT_LINES)
-    made.set_defaults(handler=lambda args: build(Path(args.run), args.chars,
-                                                 args.items, args.lines))
+    # @req> REQ-70960829@t2wcN18Ddn6L ngvkjj
+    # @req> REQ-65995621@d_KmHAnjYG3G yompim
+    # @req> REQ-60589151@reSBTQnNfdLR u7cpbh
+    made.set_defaults(handler=lambda args: build(Path(args.run).resolve(),
+                                                 args.chars, args.items, args.lines))
     for name, handler in (("judge", judge), ("final", final),
                           ("describe", describe)):
         step = sub.add_parser(name)
         step.add_argument("--run", required=True, metavar="DIR")
+        # @req> REQ-70960829@t2wcN18Ddn6L 2ivx5s
+        # @req> REQ-65995621@d_KmHAnjYG3G oqkdvi
+        # @req> REQ-60589151@reSBTQnNfdLR cwbakc
         step.set_defaults(handler=lambda args, handler=handler: handler(
-            Path(args.run)))
+            Path(args.run).resolve()))
 
     args = parsed.parse_args(argv)
     return args.handler(args)
