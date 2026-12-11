@@ -1,0 +1,15 @@
+acceptance_criteria:
+- given: an elucidate script given a relative folder or file, such as --run .elucidate/<run>
+  then: each prompt path the manifest lists is an absolute path
+  when: it writes a [spawn manifest](spawn_manifest)
+assessed:
+  REQ-85731550: GpdDXMWGeLgCU2XJE1TMiAt9-AR6VMpZMiw2vyonZfU
+  spawn_manifest: LeqZRL9C1nI_-1gFS7vV0swbkClsManYXpNbwBAobyM
+priority: medium
+relations:
+  REQ-85731550: constrains
+status: approved
+text: When the product writes a [spawn manifest](spawn_manifest), the product shall
+  state each prompt path the manifest lists as an absolute path.
+type: functional
+verification: inspection

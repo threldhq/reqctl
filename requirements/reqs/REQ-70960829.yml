@@ -1,0 +1,17 @@
+acceptance_criteria:
+- given: an elucidate script given a relative folder or file, such as --run .elucidate/<run>
+  then: the prompt states the return path of the agent as an absolute path
+  when: it builds the prompt of a best-in-class, recall, judge, group judge, final
+    judge or coverage agent, or of the agent making a [best-in-class check](best_in_class_check)
+assessed:
+  best_in_class_check: 5uvEIMbMjVamiN7SJiJ-kZv8Y43ldlmsX727oHLggWc
+  elucidate_agents: y2Sr2QodpAyI8vbYZQU7o4XzYpU4fUprt5dPxAV7ccE
+  elucidate_agents.*: pPPDqP4DWFzJR2_R8b053n0dw-vUsMwzdhs7I61ub2U
+priority: medium
+relations: {}
+status: approved
+text: When the product builds the prompt of an agent named in ${elucidate_agents},
+  the product shall state in the prompt the return path of the agent as an absolute
+  path.
+type: functional
+verification: inspection
