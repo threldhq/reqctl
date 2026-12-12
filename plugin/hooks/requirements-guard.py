@@ -1077,6 +1077,10 @@ def nested(part):
     return [part[at:], *groups(part[:at])]
 
 
+def paired(scripts, told):
+    return zip(scripts, told if len(told) == len(scripts) else scripts)
+
+
 def tokens_of(part):
     words, buf, quote, seen, escaped, dollars, i = [], [], None, False, False, 0, 0
     while i < len(part):
@@ -2826,8 +2830,7 @@ def judge_command(said, here, stdin=(), fed=(), passed=""):
         if sequenced := next((word for word in unquoted[len(words) - len(called) + 1:]
                               if BASH_SEQUENCE.search(word)), None):
             deny(UNREADABLE.format(what=f"which words {sequenced} expands to"))
-        judge_shell(shlex.join(alt for word in words for alts in [bounded(word)]
-                               for alt in alts if alt or len(alts) == 1), here, stdin)
+        judge_shell(brace_expanded(words), here, stdin, passed=brace_expanded(argv(passed)[0]))
     # @req> REQ-60587913@64oissmU4Xo2 4qdiqf
     if "xargs" in map(os.path.basename, words[:len(words) - len(called)]) and (
             plain in SHELLS or plain == "git" and subcommand in (None, *JUDGED_GIT)):
@@ -2913,9 +2916,13 @@ def judge_command(said, here, stdin=(), fed=(), passed=""):
     # @req> REQ-38681394@OH393HQiAa22 ty4woi
     refuse_unheld_script(words, here, fed)
     refuse_discarding_work(words, here)
+    # @req+ REQ-59919160@eEBU6tuB77Dq 3oiu7h
+    sent = argv(passed)[0]
     # @req> REQ-38681394@OH393HQiAa22 aimxum
-    for script in scripts_within(words, here):
-        judge_shell(script, here, stdin, fed=fed)
+    for script, told in paired(scripts_within(words, here), scripts_within(sent, here) if plain in (
+            *SHELLS, "eval") and invoked(sent)[:1] == [plain] else []):
+        judge_shell(script, here, stdin, fed=fed, passed=told)
+    # @req- 3oiu7h
     # @req> REQ-59919160@eEBU6tuB77Dq fwdndw
     for at in sed_calls(words, called):
         for script in sed_runs(words, argv(passed)[0], at, here):
@@ -3478,6 +3485,11 @@ def bounded(word):
     return found
 
 
+def brace_expanded(words):
+    return shlex.join(alt for word in words for alts in [bounded(word)]
+                      for alt in alts if alt or len(alts) == 1)
+
+
 def search_operands(words):
     called = invoked(words)
     tool = called[0] if called else ""
@@ -3624,15 +3636,15 @@ def refuse_searching(said, operands, excluded, cwd, tool):
 
 
 @functools.cache
-def judge_shell(raw, cwd, stdin=(), parents=True, inherited=None, fed=()):
+def judge_shell(raw, cwd, stdin=(), parents=True, inherited=None, fed=(), passed=None):
     # @req+ REQ-22704490@u7IClIQOfStA ak47k7
     # @req> REQ-60587913@64oissmU4Xo2 tfgxej
     # @req> REQ-36282702@FNMFiPoGZnDK qf6nfk
     CALL_TEXT["said"].setdefault(raw)
     if (spelled := ansi_c(raw)) != raw:
-        judge_shell(spelled, cwd, stdin, True, inherited, fed)
+        judge_shell(spelled, cwd, stdin, True, inherited, fed, passed and ansi_c(passed))
     if parents and PARENT.search(unescaped(raw)):
-        judge_shell(raw, cwd, stdin, False, inherited, fed)
+        judge_shell(raw, cwd, stdin, False, inherited, fed, passed)
     cmd = flatten(unescaped(raw), parents)
     joins = []
     pipelines = scan(AMP_REDIRECT.sub(" ", cmd), joins)
@@ -3666,8 +3678,10 @@ def judge_shell(raw, cwd, stdin=(), parents=True, inherited=None, fed=()):
     if list(map(len, written)) != list(map(len, pipelines)):
         running = running or heading(raw).strip()
         written = pipelines
+    sent = written if passed is None else scan(AMP_REDIRECT.sub(" ", unescaped(passed)))
+    sent = sent if list(map(len, sent)) == list(map(len, pipelines)) else pipelines
     judge_plugin_writes(pipelines, places, unquoted, cwd, running, bound)
-    for pipeline, heres, passed in zip(pipelines, places, written):
+    for pipeline, heres, given in zip(pipelines, places, sent):
         for (at, part), here in itertools.product(enumerate(pipeline), heres):
             left()
             # @req> REQ-38681394@OH393HQiAa22 3aixwf
@@ -3683,7 +3697,7 @@ def judge_shell(raw, cwd, stdin=(), parents=True, inherited=None, fed=()):
                 for word in tokens_of(invocation)
                 for alternatives in [list(itertools.islice(braced(word), 257))])
             judge_command(part if spanning else invocation, here, piped(stdin, pipeline, at), files,
-                          passed[at] if spanning else heading(passed[at]))
+                          given[at] if spanning else heading(given[at]))
             # @req> REQ-54260750@MTrWbA9_HZWY 37auve
             if CONTENT_READ.search(invocation) and names_corpus(invocation, here, at > 0):
                 deny(DIRECT_READ.format(target=invocation.strip()))
@@ -3706,12 +3720,12 @@ def judge_shell(raw, cwd, stdin=(), parents=True, inherited=None, fed=()):
                     sink[1] == "sort" and any(map(SORT_OUTPUT.match, tokens_of(part)[1:])))):
                 continue
             deny(NOT_A_KNOWN_READ.format(target=heading(part).strip()))
-    for pipeline, heres in zip(pipelines, places):
+    for pipeline, heres, given in zip(pipelines, places, sent):
         for (at, part), here in itertools.product(enumerate(pipeline), heres):
-            for script in nested(part):
+            for script, told in paired(nested(part), nested(given[at])):
                 left()
                 judge_shell(script, here, piped(stdin, pipeline, at), True, bound[:3], (
-                    *fed, *piped_files(pipeline, at, here), *stdin_files(heading(part))))
+                    *fed, *piped_files(pipeline, at, here), *stdin_files(heading(part))), told)
     # @req- ak47k7
 
 
