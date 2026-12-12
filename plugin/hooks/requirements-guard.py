@@ -3243,7 +3243,7 @@ def sed_calls(words, called):
 
 
 def sed_runs(words, passed, at, here):
-    passed = passed if len(passed) == len(words) else words
+    passed = passed if list(map(flatten, passed)) == list(map(flatten, words)) else words
     what = shlex.join(passed)
     parses, sent = ([sed_sources(given[at + 1:], posix) for posix in (False, True)]
                     for given in (words, passed))
