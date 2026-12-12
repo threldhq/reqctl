@@ -2925,7 +2925,7 @@ def judge_command(said, here, stdin=(), fed=(), passed=""):
     # @req- 3oiu7h
     # @req> REQ-59919160@eEBU6tuB77Dq fwdndw
     for at in sed_calls(words, called):
-        for script in sed_runs(words, argv(passed)[0], at, here):
+        for script in sed_runs(words, sent, at, here):
             judge_shell(script, here, stdin)
     if plain in SHELLS and not short_flagged(itertools.takewhile(
             lambda word: word != "--" and word.startswith(("-", "+")), operands), "c"):
