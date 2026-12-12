@@ -5,6 +5,11 @@ acceptance_criteria:
 assessed:
   REQ-73144852: yU84_78bOmur3hVG8gqtAJzScInMA_QHx7jW8f_W78k
   spawn_manifest: LeqZRL9C1nI_-1gFS7vV0swbkClsManYXpNbwBAobyM
+citations:
+  5apkeg: YYPhJKrFL9DlcdnMXSRrE1uZNI8eVI55RF1Na3iKynk
+  cwbakc: yIlDsRjJEGxB5txUjSaUzW5eOYNkgorQsjI116xhQuA
+  llne74: Jfve4hm13qqxCSgumewxIKoB2j83Rmz4clxmDgbzi6U
+  u7cpbh: 4tOYLghOLzTl1wyMBY13VtunihfM8jrTxQryFTQ12tI
 priority: medium
 relations:
   REQ-73144852: constrains

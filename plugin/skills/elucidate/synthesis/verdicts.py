@@ -141,7 +141,9 @@ def main(argv=None):
     parsed = argparse.ArgumentParser()
     parsed.add_argument("--run", required=True, metavar="DIR")
     args = parsed.parse_args(argv)
-    run = Path(args.run)
+    # @req> REQ-65995621@d_KmHAnjYG3G gudgvx
+    # @req> REQ-60589151@reSBTQnNfdLR 5apkeg
+    run = Path(args.run).resolve()
     state_held = plan.state(run)
     # @req> REQ-32019340@Ce9zMv1R_f5m 7v53qm
     if not state_held["judge"]:
