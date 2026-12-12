@@ -2763,7 +2763,7 @@ def sweeping(targets, here, bare):
             return w
 
 
-def judge_command(said, here, stdin=(), fed=()):
+def judge_command(said, here, stdin=(), fed=(), passed=""):
     words, unquoted = argv(said)
     # @req+ REQ-28910142@_orXQgdTjhXN ls7bvt
     at = next((at for at, word in enumerate(words) if not ASSIGNMENT.match(word)), len(words))
@@ -2918,7 +2918,7 @@ def judge_command(said, here, stdin=(), fed=()):
         judge_shell(script, here, stdin, fed=fed)
     # @req> REQ-59919160@eEBU6tuB77Dq fwdndw
     for at in sed_calls(words, called):
-        for script in sed_runs(words, words[at + 1:], here):
+        for script in sed_runs(words, argv(passed)[0], at, here):
             judge_shell(script, here, stdin)
     if plain in SHELLS and not short_flagged(itertools.takewhile(
             lambda word: word != "--" and word.startswith(("-", "+")), operands), "c"):
@@ -3242,14 +3242,16 @@ def sed_calls(words, called):
     return [at for at, word in enumerate(words[:len(words) - len(called) + 1]) if os.path.basename(word) == "sed"]
 
 
-def sed_runs(words, rest, here):
-    what = shlex.join(words)
-    parses = [sed_sources(rest, posix) for posix in (False, True)]
-    if None in parses:
+def sed_runs(words, passed, at, here):
+    passed = passed if list(map(flatten, passed)) == list(map(flatten, words)) else words
+    what = shlex.join(passed)
+    parses, sent = ([sed_sources(given[at + 1:], posix) for posix in (False, True)]
+                    for given in (words, passed))
+    if None in parses + sent:
         deny(SED_UNJUDGED.format(what=what, why="its options do not parse"))
     files = {name for _, named in parses for name in named}
     found = [shlex.join(["sed", "-n", "-e", sed_script_file(name, here, what)]) for name in files]
-    for script in {script for scripts, _ in parses for script in scripts}:
+    for script in {script for scripts, _ in sent for script in scripts}:
         commands = sed_commands(script)
         if commands is None:
             deny(SED_UNJUDGED.format(what=what, why="its script does not parse"))
@@ -3663,8 +3665,9 @@ def judge_shell(raw, cwd, stdin=(), parents=True, inherited=None, fed=()):
                     if lists_files(words) or sink_runs(words)), None)
     if list(map(len, written)) != list(map(len, pipelines)):
         running = running or heading(raw).strip()
+        written = pipelines
     judge_plugin_writes(pipelines, places, unquoted, cwd, running, bound)
-    for pipeline, heres in zip(pipelines, places):
+    for pipeline, heres, passed in zip(pipelines, places, written):
         for (at, part), here in itertools.product(enumerate(pipeline), heres):
             left()
             # @req> REQ-38681394@OH393HQiAa22 3aixwf
@@ -3675,11 +3678,12 @@ def judge_shell(raw, cwd, stdin=(), parents=True, inherited=None, fed=()):
             # @req> REQ-70178381@2GE_TPwGTZKU vzfqst
             for spelled in resolved(invocation, assigned):
                 judge_command(spelled, here, piped(stdin, pipeline, at), files)
-            judge_command(part if any(
+            spanning = any(
                 len(alternatives) > 256 or any(map(STDIN_ARGUMENTS.search, alternatives))
                 for word in tokens_of(invocation)
-                for alternatives in [list(itertools.islice(braced(word), 257))]) else invocation,
-                here, piped(stdin, pipeline, at), files)
+                for alternatives in [list(itertools.islice(braced(word), 257))])
+            judge_command(part if spanning else invocation, here, piped(stdin, pipeline, at), files,
+                          passed[at] if spanning else heading(passed[at]))
             # @req> REQ-54260750@MTrWbA9_HZWY 37auve
             if CONTENT_READ.search(invocation) and names_corpus(invocation, here, at > 0):
                 deny(DIRECT_READ.format(target=invocation.strip()))
