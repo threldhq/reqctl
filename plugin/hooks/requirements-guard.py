@@ -3678,12 +3678,12 @@ def judge_shell(raw, cwd, stdin=(), parents=True, inherited=None, fed=()):
             # @req> REQ-70178381@2GE_TPwGTZKU vzfqst
             for spelled in resolved(invocation, assigned):
                 judge_command(spelled, here, piped(stdin, pipeline, at), files)
-            whole = any(
+            spanning = any(
                 len(alternatives) > 256 or any(map(STDIN_ARGUMENTS.search, alternatives))
                 for word in tokens_of(invocation)
                 for alternatives in [list(itertools.islice(braced(word), 257))])
-            judge_command(part if whole else invocation, here, piped(stdin, pipeline, at), files,
-                          passed[at] if whole else heading(passed[at]))
+            judge_command(part if spanning else invocation, here, piped(stdin, pipeline, at), files,
+                          passed[at] if spanning else heading(passed[at]))
             # @req> REQ-54260750@MTrWbA9_HZWY 37auve
             if CONTENT_READ.search(invocation) and names_corpus(invocation, here, at > 0):
                 deny(DIRECT_READ.format(target=invocation.strip()))
