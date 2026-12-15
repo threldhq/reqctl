@@ -3725,17 +3725,14 @@ def judge_shell(raw, cwd, stdin=(), parents=True, inherited=None, fed=(), passed
                 left()
                 judge_shell(script, here, piped(stdin, pipeline, at), True, bound[:3], (
                     *fed, *piped_files(pipeline, at, here), *stdin_files(heading(part))), told)
-    # @req- ak47k7
-    # @req> REQ-30013664@ijHTWP75cTcK vbtnld
-    # @req> REQ-30003727@hxeWJAbWlac7 ob3t25
-    # @req> REQ-75564975@kR-BIGM3krAM vww4km
-    # @req> REQ-38681394@OH393HQiAa22 nolpij
-    # @req> REQ-59919160@eEBU6tuB77Dq 5emevg
-    for pipeline, heres in zip(pipelines, places):
-        for at, here in itertools.product(range(len(pipeline)), heres):
+            # @req> REQ-30013664@ijHTWP75cTcK drgnxz
+            # @req> REQ-30003727@hxeWJAbWlac7 bmfk7x
+            # @req> REQ-75564975@kR-BIGM3krAM durtvu
+            # @req> REQ-38681394@OH393HQiAa22 zu5oul
+            # @req> REQ-59919160@eEBU6tuB77Dq 42sb2r
             for script in printf_scripts(pipeline, at):
-                left()
                 judge_shell(script, here)
+    # @req- ak47k7
 
 
 def assignments(pipelines):
@@ -3848,7 +3845,7 @@ def piped(stdin, pipeline, at):
 def feeds(part):
     said = heading(part)
     words, bare = tokens_of(said), tokens_of(masked(said))
-    echoed = invoked(argv(said[COMPOUND.match(masked(said)).end():])[0])
+    echoed = called_in(part)
     texts = [part[len(said):]]
     if echoed[:1] == ["echo"]:
         texts.append(" ".join(itertools.dropwhile(ECHO_FLAGS.fullmatch, echoed[1:])))
