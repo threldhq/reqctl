@@ -3890,9 +3890,12 @@ def printf_output(called):
         return None
     operands, taken = rest[1:], pieces[1::2].count("s")
     queue = iter(operands)
-    return "".join(piece if at % 2 == 0 else "%" if piece == "%" else next(queue, "")
+    text = "".join(piece if at % 2 == 0 else "%" if piece == "%" else next(queue, "")
                    for _ in range(-(-len(operands) // taken) if taken and operands else 1)
                    for at, piece in enumerate(pieces))
+    if len(text) > INPUT_LIMIT:
+        deny(UNREADABLE.format(what=f"the script printf writes, past {INPUT_LIMIT} characters"))
+    return text
 # @req- 3vzgg4
 # @req- a4fsqa
 # @req- 5chuse
