@@ -278,8 +278,8 @@ def accept(args):
                                  "branch that touches it")
     at = corpus.digest(corpus.read_text(where))
     was = held.get(at) if isinstance(held.get(at), dict) else {}
-    named = was.get("files") if isinstance(was.get("files"), dict) else {}
-    rests = {name: digested(root, name)[1] for name in named if rested(root, name)}
+    files = was.get("files") if isinstance(was.get("files"), dict) else {}
+    rests = {name: digested(root, name)[1] for name in files if rested(root, name)}
     held[at] = {"uid": uid, "verdict": None, "lines": [], **was, "accepted": True,
                 "reason": reason, "rests": rests}
     corpus.atomic_write(root / RECORD, json.dumps(held, indent=1, sort_keys=True) + "\n")

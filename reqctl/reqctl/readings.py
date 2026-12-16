@@ -173,7 +173,7 @@ def rested(root, name):
     try:
         place, top = (root / name).resolve(), root.resolve()
     except (OSError, ValueError):
-        return False
+        return True
     return (place.is_relative_to(top) and not place.is_relative_to(top / FOLDER.parent)
             and not of_corpus(root, name))
 
@@ -186,9 +186,8 @@ def unchanged(root, files):
 # @req> REQ-85663008@aLQ2O3iMghLv rb3uzl
 # @req> REQ-42425794@U_yD6OqILiVF hnwtj2
 def kept(root, held, text):
-    was = held.get(corpus.digest(text))
-    rests = was.get("rests") if isinstance(was, dict) else None
-    return bool(accepted(was)) and isinstance(rests, dict) and all(
+    rests = accepted(held.get(corpus.digest(text))).get("rests")
+    return isinstance(rests, dict) and all(
         digested(root, name)[1] == then for name, then in rests.items())
 
 
