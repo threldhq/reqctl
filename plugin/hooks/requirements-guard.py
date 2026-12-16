@@ -3845,7 +3845,7 @@ def piped(stdin, pipeline, at):
 def feeds(part):
     said = heading(part)
     words, bare = tokens_of(said), tokens_of(masked(said))
-    echoed = called_in(part)
+    echoed = invoked(argv(said[COMPOUND.match(masked(said)).end():])[0])
     texts = [part[len(said):]]
     if echoed[:1] == ["echo"]:
         texts.append(" ".join(itertools.dropwhile(ECHO_FLAGS.fullmatch, echoed[1:])))
