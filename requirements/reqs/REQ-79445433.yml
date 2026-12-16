@@ -1,0 +1,17 @@
+acceptance_criteria:
+- given: a file the reply of the [searching reader](searching_reader) names that was
+    deleted since that reading
+  then: the product names the file and records the acceptance
+  when: the owner's acceptance is recorded
+assessed:
+  REQ-42425794: U_yD6OqILiVFlaTSwnnzuevJRocHqvHKuP2sN1ZCD74
+  searching_reader: NtIQrINtdWd7ufvfaFL0LLir-8Qv_uuHHpMTJ3Epm7w
+priority: medium
+relations:
+  REQ-42425794: derives_from
+status: approved
+text: If a file the product records an owner's acceptance against cannot be read when
+  the acceptance is given, then the product shall name the file as one that cannot
+  be read when it records the acceptance.
+type: functional
+verification: inspection

@@ -30,7 +30,7 @@ acceptance_criteria:
   when: the prompt of its [reading agent](reading_agent) is built
 assessed:
   REQ-38288492: 4l6tMNjp19tHWkQ-hdjWGsk1nF7xt13STtYleHnWmkg
-  REQ-85663008: z5Y4x8rasoxcmdHc4a1nln2qbuoe0VyqzDAHdU56IRg
+  REQ-85663008: aLQ2O3iMghLvnMMW6GuKcGAavp45ZriMfh7atU5EEoI
   citation_digest: z5BRKV4RmOb-2dZOlekouuNooD3w_jc8YbCgDoSAYy0
   code_base: y1cf7eHuIAHXRld-3oBf5Rp5TuF2gDR6VPrYyzRjeGw
   data_item: R2a_21pAMA2Qfr2iFrbxGloDOODxv2ewkvL0QizPwqo

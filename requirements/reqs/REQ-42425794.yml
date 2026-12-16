@@ -4,14 +4,38 @@ acceptance_criteria:
   then: the acceptance does not count for the [item](item)
   when: the product is asked to record a pass
 - given: an acceptance recorded for an [item](item) whose prompt, as the script builds
-    it, is unchanged after a later commit
+    it, is unchanged after a later commit, and every file the acceptance was recorded
+    against unchanged since the acceptance was given
   then: the acceptance counts for the [item](item)
+  when: the product is asked to record a pass
+- given: an acceptance recorded for an [item](item), and a file the acceptance was
+    recorded against changed since the acceptance was given
+  then: the acceptance does not count for the [item](item)
+  when: the product is asked to record a pass
+- given: a file the reply of the [searching reader](searching_reader) of an [item](item)
+    names, changed after that reading and before the owner accepts the code, and unchanged
+    since the acceptance
+  then: the acceptance counts for the [item](item)
+  when: the product is asked to record a pass
+- given: an acceptance recorded while a file the reply of the [searching reader](searching_reader)
+    names could not be read, and the file still cannot be read
+  then: the acceptance counts for the [item](item)
+  when: the product is asked to record a pass
+- given: an acceptance recorded while a file the reply of the [searching reader](searching_reader)
+    names could not be read, and the file can be read since
+  then: the acceptance does not count for the [item](item)
+  when: the product is asked to record a pass
+- given: an acceptance that no longer counts because a file it was recorded against
+    changed, and a later [searching reader](searching_reader) of the same prompt
+  then: the acceptance does not count for the [item](item)
   when: the product is asked to record a pass
 assessed:
   REQ-18193596: UopUXdRz5j8F4TrNJ48v9Grp78j2_xrl10UUnMppcFA
   REQ-56883985: Uk2MFr8R8HUr3TIngS4jgHRdfZakpDIuAc7mUznxe04
+  code_base: y1cf7eHuIAHXRld-3oBf5Rp5TuF2gDR6VPrYyzRjeGw
   item: FvNNWi7MdIeN5TLzARp-qIvYrE3_lw78ZJz-adXgK-M
   reading_agent: bmpUd0mf1EBlgv0bsmZbAEFjFEJrGJYOmVh_84iUCAg
+  searching_reader: NtIQrINtdWd7ufvfaFL0LLir-8Qv_uuHHpMTJ3Epm7w
 citations:
   2sqtfv: 1P40svaFxojGtjHy9jICtinpcRLdN-hPYxU7Wy6XZ_E
   6br7yh: eExhwRr3Yh-SMqUDiADpPmpO4U0v73V2YLdV8ZLEMm0
@@ -24,8 +48,11 @@ relations:
   REQ-56883985: depends_on
 status: approved
 text: When the product is asked to record that the owner accepts the code as satisfying
-  an [item](item), the product shall record the acceptance against the [item](item)
-  and the prompt that the script built for the [reading agent](reading_agent) of the
-  [item](item).
+  an [item](item), the product shall record the acceptance against the [item](item),
+  the prompt that the script built for the [reading agent](reading_agent) of the [item](item),
+  and each file of the [code base](code_base) outside the corpus and the folder .reqctl
+  that the reply of the last [searching reader](searching_reader) to read the [item](item)
+  against that prompt names, each as it stands when the acceptance is given, a file
+  that cannot then be read included as one that cannot be read.
 type: functional
 verification: inspection
