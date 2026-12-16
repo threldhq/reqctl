@@ -2927,8 +2927,7 @@ def judge_command(said, here, stdin=(), fed=(), passed=""):
     for at in sed_calls(words, called):
         for script in sed_runs(words, sent, at, here):
             judge_shell(script, here, stdin)
-    if plain in SHELLS and not short_flagged(itertools.takewhile(
-            lambda word: word != "--" and word.startswith(("-", "+")), operands), "c"):
+    if reads_script(called):
         for script in stdin:
             judge_shell(script, here)
 
@@ -3726,6 +3725,13 @@ def judge_shell(raw, cwd, stdin=(), parents=True, inherited=None, fed=(), passed
                 left()
                 judge_shell(script, here, piped(stdin, pipeline, at), True, bound[:3], (
                     *fed, *piped_files(pipeline, at, here), *stdin_files(heading(part))), told)
+            # @req> REQ-30013664@ijHTWP75cTcK drgnxz
+            # @req> REQ-30003727@hxeWJAbWlac7 bmfk7x
+            # @req> REQ-75564975@kR-BIGM3krAM durtvu
+            # @req> REQ-38681394@OH393HQiAa22 zu5oul
+            # @req> REQ-59919160@eEBU6tuB77Dq 42sb2r
+            for script in printf_scripts(pipeline, at):
+                judge_shell(script, here)
     # @req- ak47k7
 
 
@@ -3848,6 +3854,53 @@ def feeds(part):
             texts.append(word[found.end():] or following)
     return tuple(dict.fromkeys(alt for text in texts if text
                                for alt in (text, re.sub(r"\\([\\`$])", r"\1", text))))
+
+
+# @req+ REQ-30013664@ijHTWP75cTcK f4nimu
+# @req+ REQ-30003727@hxeWJAbWlac7 s43eix
+# @req+ REQ-75564975@kR-BIGM3krAM 5chuse
+# @req+ REQ-38681394@OH393HQiAa22 a4fsqa
+# @req+ REQ-59919160@eEBU6tuB77Dq 3vzgg4
+def printf_scripts(pipeline, at):
+    if not reads_script(called_in(pipeline[at])):
+        return []
+    return [text for part in pipeline[:at] if (text := printf_output(called_in(part))) is not None]
+
+
+def called_in(part):
+    said = heading(part)
+    return invoked(argv(said[COMPOUND.match(masked(said)).end():])[0])
+
+
+def reads_script(called):
+    return bool(called) and called[0] in SHELLS and not short_flagged(itertools.takewhile(
+        lambda word: word != "--" and word.startswith(("-", "+")), called[1:]), "c")
+
+
+def printf_output(called):
+    tool, *rest = called or [""]
+    ended = rest[:1] == ["--"]
+    rest = rest[ended:]
+    if (tool != "printf" or not rest or not ended and rest[0].startswith("-")
+            or any(char in word for word in rest for char in "$`")
+            or "\\" in rest[0].replace("\\n", "")):
+        return None
+    pieces = re.split(r"%(.?)", rest[0].replace("\\n", "\n"))
+    if set(pieces[1::2]) - {"s", "%"}:
+        return None
+    operands, taken = rest[1:], pieces[1::2].count("s")
+    queue = iter(operands)
+    text = "".join(piece if at % 2 == 0 else "%" if piece == "%" else next(queue, "")
+                   for _ in range(-(-len(operands) // taken) if taken and operands else 1)
+                   for at, piece in enumerate(pieces))
+    if len(text) > INPUT_LIMIT:
+        deny(UNREADABLE.format(what=f"the script printf writes, past {INPUT_LIMIT} characters"))
+    return text
+# @req- 3vzgg4
+# @req- a4fsqa
+# @req- 5chuse
+# @req- s43eix
+# @req- f4nimu
 
 
 def cwds(pipelines, joins, cwd):
