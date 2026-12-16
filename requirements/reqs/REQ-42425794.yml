@@ -37,11 +37,12 @@ assessed:
   reading_agent: bmpUd0mf1EBlgv0bsmZbAEFjFEJrGJYOmVh_84iUCAg
   searching_reader: NtIQrINtdWd7ufvfaFL0LLir-8Qv_uuHHpMTJ3Epm7w
 citations:
-  2sqtfv: 1P40svaFxojGtjHy9jICtinpcRLdN-hPYxU7Wy6XZ_E
-  6br7yh: eExhwRr3Yh-SMqUDiADpPmpO4U0v73V2YLdV8ZLEMm0
-  7sis6y: rYvvnx74APCzEL5Mb0gMQl5wveDVSha05Hleh027fsw
+  2sqtfv: adjAz58eXbPZnohp1xhIvhsbU5bQXF1EeLjrLqSvQAs
+  6br7yh: MJex1wvwy3I12fbSIsax_wEbGvgPVti77nCNg-Om5WM
+  hnwtj2: wD7eFyu3EZORH8Usf1CYsh83EjhamPJSW4hYKy_A7ho
   upu453: oXkNffK7dN16MffvLvNDgozJl3mjtxQfp46KVxZQKAA
-  xcukbw: 3UufWY9YVksq5U9DUoYxX5R7xFGfH7aarzG-2r5hrbA
+  vbzmow: pdO8b0ttA_nJif8-Tquhe4BEUlZy_gwUaOR7dUpOda0
+  xcukbw: dAgmnq4NTnBLJVDnjqQXXn5o9Qml7qtOVTNVYcggkUw
 priority: medium
 relations:
   REQ-18193596: depends_on

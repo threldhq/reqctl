@@ -132,13 +132,13 @@ each requirement, guard, parameter and data item the branch touches, and names
 each item that needs a reading.
 <!-- @req- 5k4yld -->
 
-<!-- @req+ REQ-85663008@z5Y4x8rasoxc vyfku6 -->
+<!-- @req+ REQ-85663008@aLQ2O3iMghLv vyfku6 -->
 The reading workflows it writes hold one reading agent for each item it names
 as needing a reading, and none for an item read before as satisfied from an
 identical prompt: by a reading agent, or by a searching reader while every file
 its reply named is unchanged. They hold none either for an item whose code the
-owner accepted against an identical prompt while, where a searching reader read
-the item, every file its reply named is unchanged.
+owner accepted against an identical prompt while every file the acceptance was
+recorded against is unchanged since the acceptance was given.
 <!-- @req- vyfku6 -->
 
 <!-- @req+ REQ-17805226@pdUrFTsMz_Wx ryz5cx -->
@@ -246,11 +246,14 @@ State in that question, with a verdict of not satisfied or cannot tell, the
 sentence `take` or `searched` printed as at issue with the verdict.
 <!-- @req- 2tealp -->
 
-<!-- @req+ REQ-42425794@haYtnGYRwgcG 6br7yh -->
+<!-- @req+ REQ-42425794@U_yD6OqILiVF 6br7yh -->
 Where the owner accepts the code as satisfying an item, run
 `python3 ${CLAUDE_SKILL_DIR}/reading.py accept UID`: it records the acceptance
-against the item and the prompt built for the item's reading agent, so the
-acceptance counts only while that prompt is unchanged.
+against the item, the prompt built for the item's reading agent, and each file
+outside the corpus and the folder .reqctl that the last searching reader of
+that prompt named, as each stands then. The acceptance counts only while that
+prompt and each of those files are unchanged since it was given, and a later
+reading never makes a lapsed one count again: accept again.
 <!-- @req- 6br7yh -->
 
 <!-- @req+ REQ-58972279@TE27xoNYxoQq nmtp3f -->

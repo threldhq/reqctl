@@ -20,6 +20,7 @@ from reqctl.readings import (
     of_corpus,
     prompts,
     records,
+    rested,
     sound,
     standing,
     unchanged,
@@ -51,7 +52,7 @@ return {
 # @req- km2e6r
 
 
-# @req> REQ-85663008@z5Y4x8rasoxc ypzsnn
+# @req> REQ-85663008@aLQ2O3iMghLv ypzsnn
 def named(root, reply):
     if not isinstance(reply, dict):
         return {}
@@ -106,7 +107,7 @@ def workflows(needed, agent, spawned):
     return [SCRIPT % ",\n".join(pack) for pack in packs]
 
 
-# @req> REQ-85663008@z5Y4x8rasoxc ajo3rv
+# @req> REQ-85663008@aLQ2O3iMghLv ajo3rv
 # @req> REQ-18193596@UopUXdRz5j8F dt63ke
 def build(args):
     store, root = corpus.load()
@@ -168,9 +169,12 @@ def take(_):
         reply, at = where.with_suffix(".json"), corpus.digest(text)
         # @req> REQ-77379732@dFXrgstPkXaL m6bum7
         read = returned(reply, text)
-        # @req> REQ-42425794@haYtnGYRwgcG 7sis6y
+        # @req+ REQ-42425794@U_yD6OqILiVF vbzmow
+        was = held.get(at) if isinstance(held.get(at), dict) else {}
         held[at] = {"uid": uid, **(read or {"verdict": None, "lines": []}),
-                    **accepted(held.get(at))}
+                    **({"files": was["files"]} if "files" in was else {}),
+                    **accepted(was)}
+        # @req- vbzmow
         print("\n".join(shown(uid, read)) if read else f"{uid}: no verdict")
         # @req> REQ-77379732@dFXrgstPkXaL jpe7lr
         # @req> REQ-69173794@fzaCORJxLXi5 em6cjx
@@ -257,7 +261,7 @@ def searched(_):
     return 0
 
 
-# @req> REQ-42425794@haYtnGYRwgcG xcukbw
+# @req> REQ-42425794@U_yD6OqILiVF xcukbw
 # @req> REQ-58972279@TE27xoNYxoQq 7322wn
 def accept(args):
     store, root = corpus.load()
@@ -273,12 +277,17 @@ def accept(args):
         raise corpus.ReqctlError(f"no prompt is built for {uid} -- run build on a "
                                  "branch that touches it")
     at = corpus.digest(corpus.read_text(where))
-    was = held.get(at)
-    held[at] = {"uid": uid, "verdict": None, "lines": [],
-                **(was if isinstance(was, dict) else {}), "accepted": True,
-                "reason": reason}
+    was = held.get(at) if isinstance(held.get(at), dict) else {}
+    named = was.get("files") if isinstance(was.get("files"), dict) else {}
+    rests = {name: digested(root, name)[1] for name in named if rested(root, name)}
+    held[at] = {"uid": uid, "verdict": None, "lines": [], **was, "accepted": True,
+                "reason": reason, "rests": rests}
     corpus.atomic_write(root / RECORD, json.dumps(held, indent=1, sort_keys=True) + "\n")
     print(f"{uid}: accepted by the owner as satisfying the item: {reason}")
+    # @req> REQ-79445433@ylMYuvfyLJov npsq7s
+    for name in sorted(name for name, then in rests.items() if then is None):
+        print(f"{uid}: {name} cannot be read -- the acceptance rests on it as a file "
+              "that cannot be read")
     return 0
 
 
@@ -348,7 +357,7 @@ def main(argv=None):
     steps.add_parser("build").add_argument("--base", metavar="REF")
     steps.add_parser("take")
     steps.add_parser("searched")
-    # @req> REQ-42425794@haYtnGYRwgcG upu453
+    # @req> REQ-42425794@U_yD6OqILiVF upu453
     accepting = steps.add_parser("accept")
     accepting.add_argument("uid")
     # @req> REQ-58972279@TE27xoNYxoQq fpnznd

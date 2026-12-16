@@ -117,7 +117,7 @@ def prompt(store, root, uid, files, citations, reach, texts):
         ""])
 
 
-# @req> REQ-85663008@z5Y4x8rasoxc feayaa
+# @req> REQ-85663008@aLQ2O3iMghLv feayaa
 def records(root):
     where = root / RECORD
     if not where.exists():
@@ -135,7 +135,7 @@ def records(root):
     return held
 
 
-# @req> REQ-85663008@z5Y4x8rasoxc uuafux
+# @req> REQ-85663008@aLQ2O3iMghLv uuafux
 def standing(root, held, text):
     was = held.get(corpus.digest(text))
     read = sound(was, text)
@@ -169,15 +169,27 @@ def of_corpus(root, name):
         return Path(os.path.normpath(root / name)).is_relative_to(os.path.normpath(folder))
 
 
+def rested(root, name):
+    try:
+        place, top = (root / name).resolve(), root.resolve()
+    except (OSError, ValueError):
+        return False
+    return (place.is_relative_to(top) and not place.is_relative_to(top / FOLDER.parent)
+            and not of_corpus(root, name))
+
+
 def unchanged(root, files):
     return isinstance(files, dict) and all(
         was and digested(root, name)[1] == was for name, was in files.items())
 
 
-# @req> REQ-85663008@z5Y4x8rasoxc rb3uzl
+# @req> REQ-85663008@aLQ2O3iMghLv rb3uzl
+# @req> REQ-42425794@U_yD6OqILiVF hnwtj2
 def kept(root, held, text):
     was = held.get(corpus.digest(text))
-    return accepted(was) and unchanged(root, was.get("files", {}))
+    rests = was.get("rests") if isinstance(was, dict) else None
+    return bool(accepted(was)) and isinstance(rests, dict) and all(
+        digested(root, name)[1] == then for name, then in rests.items())
 
 
 # @req> REQ-18882967@W34Ole45XgJE vlryx4
@@ -204,11 +216,11 @@ def at_issue(reply):
     return {"issue": said.strip()}
 
 
-# @req> REQ-42425794@haYtnGYRwgcG 2sqtfv
+# @req> REQ-42425794@U_yD6OqILiVF 2sqtfv
 def accepted(was):
     if not (isinstance(was, dict) and was.get("accepted") is True):
         return {}
-    return {key: was[key] for key in ("accepted", "reason", "files") if key in was}
+    return {key: was[key] for key in ("accepted", "reason", "rests") if key in was}
 
 
 def prompts(store, root, ref):
