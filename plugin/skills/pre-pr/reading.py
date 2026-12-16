@@ -257,6 +257,10 @@ def searched(_):
                      reply, text)
         was["searching"], was["files"] = read, named(root, reply)
         print("\n".join(shown(uid, read)) if read else f"{uid}: no verdict")
+        # @req> REQ-42425794@U_yD6OqILiVF ctdim4
+        if accepted(was):
+            print(f"{uid}: the owner's acceptance does not count, and this reading does "
+                  "not make it count -- accept again")
     corpus.atomic_write(root / RECORD, json.dumps(held, indent=1, sort_keys=True) + "\n")
     return 0
 
