@@ -16,8 +16,8 @@ acceptance_criteria:
   when: the steps of the skill are read
 assessed:
   REQ-38288492: 4l6tMNjp19tHWkQ-hdjWGsk1nF7xt13STtYleHnWmkg
-  REQ-56906371: wq3BL0IRTLVVKuOe3drLtf2CYn6JfDGY337Kk20tmfM
-  REQ-70581878: Oua6NaKONA27_UcWUpc-jxwmw5loMiWe6K19E8Qg-O8
+  REQ-56906371: MY8qqza1NAlvWQXv1Y3zwABxWfPZE96aYQkpm1QKuYc
+  REQ-70581878: YlGwxzLyhlfRRxvEehiX9LbGZ7gKSBv5jhNOr-fkFUs
   data_item: R2a_21pAMA2Qfr2iFrbxGloDOODxv2ewkvL0QizPwqo
   entry: cJzXnTSmNBnh6OxDVmTrX2445NU0y49PucCEKi5FWf0
   item: FvNNWi7MdIeN5TLzARp-qIvYrE3_lw78ZJz-adXgK-M
