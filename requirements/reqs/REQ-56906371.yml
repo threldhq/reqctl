@@ -8,20 +8,36 @@ acceptance_criteria:
     the default branch both carry holds and the code does not
   then: the product states that the [citation](statement_citation) was deleted
   when: the product compares the code against that state
+- given: a branch whose one change to the code is to re-pin a [statement citation](statement_citation)
+    to another [stamp](stamp)
+  then: the product states that the [citation](statement_citation) was re-pinned and
+    does not state that the covered lines changed
+  when: the product compares the code against the newest state the branch and the
+    default branch both carry
+- given: a [statement citation](statement_citation) the branch re-pinned to another
+    [stamp](stamp), whose covered lines the branch also changed
+  then: the product states that the [citation](statement_citation) was re-pinned and
+    that the covered lines changed
+  when: the product compares the code against the newest state the branch and the
+    default branch both carry
 assessed:
+  REQ-18833394: iNDqEsjKcVn-2n76AyyXLdzOWVuzvMwUQgaNAp4ISWQ
+  stamp: FYb0WF5d184xbqnB3zNnFBdXkgsSPy3TRv4iv6zgdw8
   statement_citation: APYD4GmY1GSiHqi1bntb5y7Hs2Xco_NU6OX_CZiAZzs
 citations:
   bicxbc: a60u3UrBnnVHVNUjphhHFouFAvvN7mY7uciCyM4PdUY
   q45z6w: VhOtYOFaqNBhqZ0upq9tvdGZiZUXNrXhbEqAk-svPUU
   vvu3g7: -CDg96SNNy7UZoIt5wc5ZIbPP4cjnmPxDkt4SArm8ps
 priority: medium
-relations: {}
+relations:
+  REQ-18833394: depends_on
 status: approved
 text: When the product compares the code against the newest state the branch and the
   default branch both carry, the product shall state of every [statement citation](statement_citation)
   that the code or that state carries whether the [citation](statement_citation) was
   added, whether the [citation](statement_citation) was deleted, and, where the code
-  and that state both carry the [citation](statement_citation), whether the lines
-  the [citation](statement_citation) covers moved and whether the covered lines changed.
+  and that state both carry the [citation](statement_citation), whether the [citation](statement_citation)
+  was re-pinned to another [stamp](stamp), whether the lines the [citation](statement_citation)
+  covers moved and whether the covered lines changed.
 type: functional
 verification: inspection

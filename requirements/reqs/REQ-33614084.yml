@@ -12,11 +12,16 @@ acceptance_criteria:
     or from which it removes one
   then: the product names that [item](item)
   when: the product states what the change touches
+- given: an [item](item) whose [whole-file citation](whole_file_citation) a change
+    re-pins to another [stamp](stamp), the file unchanged
+  then: the product names that [item](item)
+  when: the product states what the change touches
 assessed:
   REQ-40478019: _dwqsOpSOQXApZibMHwg6RcRIjoNhjzsWbckDoVO2sI
-  REQ-70581878: Oua6NaKONA27_UcWUpc-jxwmw5loMiWe6K19E8Qg-O8
+  REQ-70581878: YlGwxzLyhlfRRxvEehiX9LbGZ7gKSBv5jhNOr-fkFUs
   code_token: RKSwa_7GLOrcUd7V_FstnVgDVX3CvlQnuD650a2b5qs
   item: FvNNWi7MdIeN5TLzARp-qIvYrE3_lw78ZJz-adXgK-M
+  stamp: FYb0WF5d184xbqnB3zNnFBdXkgsSPy3TRv4iv6zgdw8
   whole_file_citation: J5ZlUEB5u9Rx2CAHW4Sh2ecGjgZwH4RyHyVKM9CkB3Q
 citations:
   53mrze: abpPnD8_hcU1kZOGm_KoqlB7bgFi3y9jFMDfRnIQNFs
@@ -29,6 +34,6 @@ relations:
 status: approved
 text: When the product states what a change touches, the product shall name every
   [item](item) holding a [whole-file citation](whole_file_citation) that the change
-  adds, removes, or changes the digest of.
+  adds, removes, re-pins to another [stamp](stamp), or changes the digest of.
 type: functional
 verification: inspection

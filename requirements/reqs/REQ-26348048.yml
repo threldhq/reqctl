@@ -6,12 +6,24 @@ acceptance_criteria:
   then: the [evidence block](evidence_block) holds no line stating a conclusion drawn
     from the facts it states
   when: the [evidence block](evidence_block) is asked for
+- given: an [item](item) whose [whole-file citation](whole_file_citation) the branch
+    re-pinned to another [stamp](stamp), the file unchanged
+  then: the [evidence block](evidence_block) states that the [whole-file citation](whole_file_citation)
+    was re-pinned and does not state that the file changed
+  when: the [evidence block](evidence_block) is asked for
+- given: an [item](item) whose [whole-file citation](whole_file_citation) the branch
+    re-pinned to another [stamp](stamp), the file also changed by the branch
+  then: the [evidence block](evidence_block) states that the [whole-file citation](whole_file_citation)
+    was re-pinned and that the file changed
+  when: the [evidence block](evidence_block) is asked for
 assessed:
-  REQ-56906371: wq3BL0IRTLVVKuOe3drLtf2CYn6JfDGY337Kk20tmfM
-  REQ-70581878: Oua6NaKONA27_UcWUpc-jxwmw5loMiWe6K19E8Qg-O8
+  REQ-33614084: 7wYo-hqos3MZ-BN6CMoE8N31NJmNePODQ1scS35GgS8
+  REQ-56906371: MY8qqza1NAlvWQXv1Y3zwABxWfPZE96aYQkpm1QKuYc
+  REQ-70581878: YlGwxzLyhlfRRxvEehiX9LbGZ7gKSBv5jhNOr-fkFUs
   data_item: R2a_21pAMA2Qfr2iFrbxGloDOODxv2ewkvL0QizPwqo
   evidence_block: CF0Bn1IB-xBLrvZkVZi6iuiMkQ-ko9FF4rg2idf8IKo
   item: FvNNWi7MdIeN5TLzARp-qIvYrE3_lw78ZJz-adXgK-M
+  stamp: FYb0WF5d184xbqnB3zNnFBdXkgsSPy3TRv4iv6zgdw8
   statement_citation: APYD4GmY1GSiHqi1bntb5y7Hs2Xco_NU6OX_CZiAZzs
   whole_file_citation: J5ZlUEB5u9Rx2CAHW4Sh2ecGjgZwH4RyHyVKM9CkB3Q
 citations:
@@ -21,6 +33,7 @@ citations:
   sp63uo: A7df75IOjnn76K3nC1DW_5y1Dj3OLEiSsN-PELMd6LI
 priority: medium
 relations:
+  REQ-33614084: depends_on
   REQ-56906371: depends_on
   REQ-70581878: depends_on
 status: approved
@@ -28,7 +41,11 @@ text: When the product is asked for the [evidence block](evidence_block) of a br
   the product shall print as markdown every requirement, guard, parameter and [data
   item](data_item) the product names as touched by the branch, each with the [statement
   citations](statement_citation) of the [item](item) that the branch added, deleted,
-  moved or changed and, for an [item](item) touched through a [whole-file citation](whole_file_citation),
-  the file and that the file changed.
+  moved, changed or re-pinned to another [stamp](stamp) and every one of these that
+  the branch did to each, and, for each [whole-file citation](whole_file_citation)
+  through which the [item](item) is touched, the file, whether the [whole-file citation](whole_file_citation)
+  was added, whether the [whole-file citation](whole_file_citation) was removed and,
+  where it was neither, whether the [whole-file citation](whole_file_citation) was
+  re-pinned to another [stamp](stamp) and whether the file changed.
 type: functional
 verification: inspection

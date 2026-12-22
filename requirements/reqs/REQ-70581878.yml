@@ -7,16 +7,24 @@ acceptance_criteria:
     guard, a parameter or a [data item](data_item)
   then: the product names the guard, the parameter or the [data item](data_item)
   when: the product states what the change touches
+- given: a change that re-pins to another [stamp](stamp) a [statement citation](statement_citation)
+    naming a requirement, a guard, a parameter or a [data item](data_item), the code
+    the [citation](statement_citation) covers unchanged
+  then: the product names the requirement, the guard, the parameter or the [data item](data_item)
+  when: the product states what the change touches
 assessed:
+  REQ-56906371: MY8qqza1NAlvWQXv1Y3zwABxWfPZE96aYQkpm1QKuYc
   data_item: R2a_21pAMA2Qfr2iFrbxGloDOODxv2ewkvL0QizPwqo
+  stamp: FYb0WF5d184xbqnB3zNnFBdXkgsSPy3TRv4iv6zgdw8
   statement_citation: APYD4GmY1GSiHqi1bntb5y7Hs2Xco_NU6OX_CZiAZzs
 citations:
   w6qryd: MRF1F6xL_5iDl9H_uhFNXRVogwpqYrwvi8gWIFfhqOY
 priority: medium
-relations: {}
+relations:
+  REQ-56906371: depends_on
 status: approved
 text: When the product states what a change touches, the product shall name every
   requirement, guard, parameter and [data item](data_item) any [statement citation](statement_citation)
-  of which the product states as changed, as added or as deleted.
+  of which the product states as changed, as added, as deleted or as re-pinned.
 type: functional
 verification: inspection

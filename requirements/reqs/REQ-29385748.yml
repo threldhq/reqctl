@@ -22,7 +22,7 @@ acceptance_criteria:
   then: the [evidence block](evidence_block) states nothing about uncommitted changes
   when: the [evidence block](evidence_block) is asked for
 assessed:
-  REQ-26348048: aTcCvMjFCdmROvnFFxplTuNkuqHfRzWmRqxROjyu3l0
+  REQ-26348048: dO_Gl0jDkIUEm2skCQewij18rHx06WPU7dEVq-j7rWk
   evidence_block: CF0Bn1IB-xBLrvZkVZi6iuiMkQ-ko9FF4rg2idf8IKo
 citations:
   ght24q: rGMX6ny3p-8PKxy5GkUHYRmKVJyu-118FFUIiZFiG6Y
