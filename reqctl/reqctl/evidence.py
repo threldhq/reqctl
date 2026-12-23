@@ -50,7 +50,7 @@ def gates(root):
     # @req- kdw2mt
 
 
-# @req> REQ-26348048@aTcCvMjFCdmR 2a3l36
+# @req> REQ-26348048@dO_Gl0jDkIUE 2a3l36
 def read(tree, root, ref):
     compared = cite.compare(root, ref)
     touches = [{"uid": uid,
@@ -74,7 +74,7 @@ def read(tree, root, ref):
             "head": head, "uncommitted": uncommitted, "gates": gates(root)}
 
 
-# @req> REQ-26348048@aTcCvMjFCdmR ktj6wc
+# @req> REQ-26348048@dO_Gl0jDkIUE ktj6wc
 def _touched(touches):
     if not touches:
         return ["No item was touched."]
@@ -113,7 +113,7 @@ def _uncommitted(stated):
     return ["Tracked files have uncommitted changes.", ""] if stated else []
 
 
-# @req> REQ-26348048@aTcCvMjFCdmR 56k566
+# @req> REQ-26348048@dO_Gl0jDkIUE 56k566
 def block(data):
     lines = ["## Evidence", "", *_uncommitted(data["uncommitted"]),
              "### Items touched", "",

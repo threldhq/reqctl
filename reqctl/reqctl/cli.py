@@ -1098,7 +1098,7 @@ def cmd_compare(args):
     data = cite.compare(root, ref)
     lines = [f"{row['id']}  {row['uid']}  {row['path']}  {', '.join(row['state'])}"
              for row in data["citations"]]
-    # @req> REQ-33614084@XHPdW0ynnY4c kiiwp5
+    # @req> REQ-33614084@7wYo-hqos3MZ kiiwp5
     lines += [f"whole  {row['uid']}  {row['path']}  {', '.join(row['state'])}"
               for row in data["files"]]
     lines.append("touches: " + (", ".join(data["touches"]) or "nothing"))
@@ -1106,7 +1106,7 @@ def cmd_compare(args):
     return EXIT_OK
 
 
-# @req> REQ-26348048@aTcCvMjFCdmR sp63uo
+# @req> REQ-26348048@dO_Gl0jDkIUE sp63uo
 def cmd_evidence(args):
     tree, root = corpus.load()
     ref = args.base or _baseline._default_ref(root)
@@ -1452,9 +1452,9 @@ def build_parser(root, fielded):
     s.set_defaults(func=cmd_unlist)
 
     s = _command(sub, "compare",
-                 "state which citations this branch added, deleted, moved or "
-                 "changed since it left the default branch, and the items "
-                 "they name")
+                 "state which citations this branch added, deleted, "
+                 "re-pinned, moved or changed since it left the default "
+                 "branch, and the items they name")
     s.add_argument("--base")
     s.set_defaults(func=cmd_compare)
 

@@ -1160,7 +1160,7 @@ def _rest(text, citation):
 
 
 def crossed(was, was_text, now, now_text):
-    # @req+ REQ-56906371@wq3BL0IRTLVV vvu3g7
+    # @req+ REQ-56906371@MY8qqza1NAlv vvu3g7
     if was["path"] != now["path"]:
         return True
     old, old_before = _rest(was_text, was)
@@ -1184,7 +1184,7 @@ def _git(root, *args):
 
 
 def _carried(root, commit):
-    # @req> REQ-56906371@wq3BL0IRTLVV q45z6w
+    # @req> REQ-56906371@MY8qqza1NAlv q45z6w
     listed = subprocess.run(
         ["git", "grep", "-l", "-z", "-E", "@req[+>-]([[:space:]]|$)", commit, "--"],
         cwd=root, capture_output=True, text=True, check=False)
@@ -1230,7 +1230,7 @@ def compare(root, ref):
     rows = []
     for identity in sorted(set(before) | set(after)):
         old, new = before.get(identity), after.get(identity)
-        # @req+ REQ-56906371@wq3BL0IRTLVV bicxbc
+        # @req+ REQ-56906371@MY8qqza1NAlv bicxbc
         if old is None or new is None:
             held = new or old
             rows.append({"id": identity, "uid": held["uid"],
@@ -1241,6 +1241,8 @@ def compare(root, ref):
                 and was_texts[old["path"]] == now_texts[new["path"]]):
             continue
         state = []
+        if old["pinned"] != new["pinned"]:
+            state.append("re-pinned")
         if crossed(old, was_texts[old["path"]], new, now_texts[new["path"]]):
             state.append("moved")
         if (digest(old["path"], was_texts[old["path"]], old["lines"], was_reach)
@@ -1250,9 +1252,9 @@ def compare(root, ref):
             rows.append({"id": identity, "uid": new["uid"], "path": new["path"],
                          "state": state})
         # @req- bicxbc
-    # @req> REQ-33614084@XHPdW0ynnY4c ily3i7
+    # @req> REQ-33614084@7wYo-hqos3MZ ily3i7
     files = _whole_rows(root, commit)
-    # @req> REQ-70581878@Oua6NaKONA27 w6qryd
+    # @req> REQ-70581878@YlGwxzLyhlfR w6qryd
     touched = sorted({row["uid"] for row in rows if row["state"] != ["moved"]}
                      | {row["uid"] for row in files})
     return {"base": commit, "citations": rows, "files": files, "touches": touched}
@@ -1286,7 +1288,7 @@ def _whole_digest(relative, text):
 
 
 def _whole_rows(root, commit):
-    # @req+ REQ-33614084@XHPdW0ynnY4c 53mrze
+    # @req+ REQ-33614084@7wYo-hqos3MZ 53mrze
     store, _ = corpus.load(root)
     renamed_to = {old: item.uid for item in corpus.items(store)
                   for old in corpus.carried_of(item.uid, item.data)}
@@ -1298,6 +1300,7 @@ def _whole_rows(root, commit):
     for uid in sorted(set(was) | set(now)):
         held, holds = was.get(uid, {}), now.get(uid, {})
         for relative in sorted(set(held) | set(holds)):
+            # @req+ REQ-26348048@dO_Gl0jDkIUE prfza6
             if relative not in held or relative not in holds:
                 rows.append({"uid": uid, "path": relative,
                              "state": ["added" if relative in holds else "deleted"]})
@@ -1305,9 +1308,16 @@ def _whole_rows(root, commit):
             target = Path(root) / relative
             after = (target.read_bytes().decode().removeprefix(BOM)
                      if target.is_file() else None)
-            if (held[relative] != holds[relative]
-                    or _whole_digest(relative, _whole_text(root, commit, relative))
+            state = []
+            if (corpus.mapping(held, relative).get("pinned")
+                    != corpus.mapping(holds, relative).get("pinned")):
+                state.append("re-pinned")
+            if (_whole_digest(relative, _whole_text(root, commit, relative))
                     != _whole_digest(relative, after)):
-                rows.append({"uid": uid, "path": relative, "state": ["changed"]})
+                state.append("changed")
+            if state or held[relative] != holds[relative]:
+                rows.append({"uid": uid, "path": relative,
+                             "state": state or ["unchanged"]})
+            # @req- prfza6
     return rows
     # @req- 53mrze
