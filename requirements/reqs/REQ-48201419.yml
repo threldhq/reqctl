@@ -1,0 +1,43 @@
+acceptance_criteria:
+- given: a reading whose verdict and lines meet these conditions and whose sentence
+    differs from the accepted one
+  then: the acceptance counts for the [item](item)
+  when: the product is asked to record a pass
+- given: an [item](item) whose acceptance criteria changed since the acceptance
+  then: the acceptance does not count for the [item](item)
+  when: the [item](item) is read again
+- given: a line of the accepted reading that no longer stands in the file it was taken
+    from
+  then: the acceptance does not count for the [item](item)
+  when: the [item](item) is read again
+- given: a commit of the branch other than a merge of origin's default branch that
+    changed, since the acceptance, the cited code of the [item](item) or a file the
+    acceptance was recorded against
+  then: the acceptance does not count for the [item](item)
+  when: the [item](item) is read again
+- given: a merge of origin's default branch that met a conflict in the cited code
+    of the [item](item) or in a file the acceptance was recorded against, or whose
+    result there is not the one git makes of the two sides
+  then: the acceptance does not count for the [item](item)
+  when: the [item](item) is read again
+assessed:
+  REQ-42425794: kH6UyKxI05JqZJg4bdHzoHX0tZtN3xW_L3NhARAAyuY
+  REQ-56883985: rqfysDa6zJsO0DBvs5g6uXZefCkWd5KWw1yS-2sJuqk
+  REQ-80759914: A_Llut5fJxHtu1OVNBxxtfo3VQdKdeSccgtcDaJLOlQ
+  REQ-85663008: aLQ2O3iMghLvnMMW6GuKcGAavp45ZriMfh7atU5EEoI
+  item: FvNNWi7MdIeN5TLzARp-qIvYrE3_lw78ZJz-adXgK-M
+priority: medium
+relations:
+  REQ-42425794: constrains
+  REQ-56883985: constrains
+  REQ-80759914: depends_on
+  REQ-85663008: depends_on
+status: approved
+text: When an [item](item) is read again after a merge of origin's default branch
+  changed what an acceptance by the owner of its code was recorded against, and the
+  text and acceptance criteria of the [item](item) are unchanged since the acceptance,
+  the verdict is the one the owner accepted, and the text of every line the accepted
+  reading gave still stands in the file or the prompt that reading took it from, the
+  product shall count the acceptance for the [item](item).
+type: functional
+verification: inspection

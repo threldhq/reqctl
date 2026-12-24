@@ -1,0 +1,21 @@
+acceptance_criteria: []
+assessed:
+  REQ-38288492: 4l6tMNjp19tHWkQ-hdjWGsk1nF7xt13STtYleHnWmkg
+  REQ-99974398: ynwxQzgZrn1-E0JzhVvNrzF4TeIRjQ3UlbzhXHgOOH8
+  plugin_components: s2dyMv0bqBLikol-bQSG8IugVKPeykK_j4LeT8CL0Js
+  plugin_components.elucidate_skill: X5RIsuQd3qQulxV0myNqEsW9uz3oK8Mp7O6R1vyoukw
+  plugin_components.implement_skill: 5hkrbYkTWWxIYISzmXI8yAAHPAqgg1ySzemSatgXU-0
+  plugin_components.pre_pr_skill: SWg1vHvY_pJtM0SDIkMQKTDAvtr1N6ywBauzHbON7gI
+  pull_request_output: Ex_oB1pcseDM0YuxJVXxoCxenzXBDjwVAl4p3wz6fpY
+priority: medium
+relations:
+  REQ-38288492: depends_on
+  REQ-99974398: depends_on
+status: approved
+text: The product shall state, in the ${plugin_components.elucidate_skill}, the ${plugin_components.implement_skill}
+  and the ${plugin_components.pre_pr_skill}, that the session posts each part the
+  product prints of a [pull request output](pull_request_output) as a comment of its
+  own on the pull request, unchanged and in the order of the parts, other than a part
+  that replaces the text of a comment holding an earlier print of the output.
+type: functional
+verification: inspection

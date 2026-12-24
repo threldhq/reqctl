@@ -1,23 +1,26 @@
 acceptance_criteria:
 - given: an [item](item) whose [reading agent](reading_agent) returned no verdict
     and whose code the owner accepted
-  then: the body states that no verdict was returned and that the owner accepted the
-    code
+  then: the readings state that no verdict was returned and that the owner accepted
+    the code
   when: the pull request is prepared
 - given: an [item](item) whose [reading agent](reading_agent) returned cannot tell
     and whose [searching reader](searching_reader) returned satisfied
-  then: the body states both verdicts and the lines the [searching reader](searching_reader)
+  then: the readings state both verdicts and the lines the [searching reader](searching_reader)
     gave for each acceptance criterion
   when: the pull request is prepared
 - given: an [item](item) whose code the owner accepted on an earlier pass and for
     which this pass spawned no [reading agent](reading_agent)
-  then: the body states the acceptance
+  then: the readings state the acceptance
+  when: the pull request is prepared
+- given: an acceptance over which the product would refuse to record a pass
+  then: the readings do not state it as an acceptance that counts
   when: the pull request is prepared
 assessed:
   REQ-18486982: ovAUIy1DmRVvn6lbZorbECuNxyFkOkl2-JZXBS0fedg
   REQ-18882967: W34Ole45XgJEtF5epRLjcWdo5ANNNULWQTmbsNyRwxU
-  REQ-42425794: U_yD6OqILiVFlaTSwnnzuevJRocHqvHKuP2sN1ZCD74
-  REQ-51001407: CLFQHU6-XTzdaf6D58L1bXwp6PCYgfrsInvCbsS96OI
+  REQ-42425794: kH6UyKxI05JqZJg4bdHzoHX0tZtN3xW_L3NhARAAyuY
+  REQ-51001407: GvpZAKZF85jic3rX_UY48yJlTOSb5PcJLCI-1jkMgZE
   REQ-70581878: YlGwxzLyhlfRRxvEehiX9LbGZ7gKSBv5jhNOr-fkFUs
   REQ-77379732: dFXrgstPkXaLHM1VlbQU0iyrLEQAn5XKp8cz41Q_IfE
   REQ-85663008: aLQ2O3iMghLvnMMW6GuKcGAavp45ZriMfh7atU5EEoI
@@ -42,11 +45,12 @@ relations:
   REQ-85663008: depends_on
 status: approved
 text: When the pre-pr skill prepares a pull request, the product shall state in the
-  pull request body, for every requirement, guard, parameter and [data item](data_item)
-  the product names as touched by the branch, the verdict of the [reading agent](reading_agent)
-  spawned for the [item](item) and the lines that show the verdict, where a [searching
-  reader](searching_reader) was spawned for the [item](item), the verdict of the [searching
-  reader](searching_reader) and the lines that show the verdict, and, where the owner
-  accepted the code as satisfying the [item](item), the acceptance.
+  readings it prints for the comments of the pull request, for every requirement,
+  guard, parameter and [data item](data_item) the product names as touched by the
+  branch, the verdict of the [reading agent](reading_agent) spawned for the [item](item)
+  and the lines that show the verdict, where a [searching reader](searching_reader)
+  was spawned for the [item](item), the verdict of the [searching reader](searching_reader)
+  and the lines that show the verdict, and, where the owner accepted the code as satisfying
+  the [item](item) and the acceptance counts, the acceptance.
 type: functional
 verification: inspection

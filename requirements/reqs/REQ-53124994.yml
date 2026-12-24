@@ -1,0 +1,19 @@
+acceptance_criteria: []
+assessed:
+  REQ-48201419: XQdqCiZAh7Az7-lnI3v_a-pj7QGGEEIXkZxJI0h1oto
+  REQ-53932218: nwrt4YZooIcDCk9dhz1aa5ma5rCpRF4SgblO3jy2Ajc
+  REQ-63323162: oqZWbBwgcGlACRH3CVEf3qoGZRZKyR6P12IHYv2UmEo
+  REQ-80759914: A_Llut5fJxHtu1OVNBxxtfo3VQdKdeSccgtcDaJLOlQ
+priority: medium
+relations:
+  REQ-48201419: depends_on
+  REQ-53932218: depends_on
+  REQ-63323162: derives_from
+  REQ-80759914: depends_on
+status: approved
+text: When the product states in the readings an acceptance by the owner that counts
+  again after a merge of origin's default branch, the product shall state that the
+  acceptance was carried, the commit recorded with the acceptance and, beside the
+  sentence at issue of the accepted reading, that of the new reading.
+type: functional
+verification: inspection

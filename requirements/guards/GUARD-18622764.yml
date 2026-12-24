@@ -1,0 +1,13 @@
+acceptance_criteria:
+- given: a line that states no commit
+  then: the build refuses the pull request
+  when: the build checks the pull request
+assessed:
+  GUARD-88726011: uDrgICVBJladhgkq1tHqDxNp01yqq7m1FQ_M_QQwtVQ
+  evidence_block: NNko08RAUvAJqcGRAdeATWRx5Y8WVwAV-KnqN8BjJ3U
+relations:
+  GUARD-88726011: depends_on
+status: approved
+text: If the line of a pull request body that links the [evidence block](evidence_block)
+  does not state the head commit of the pull request, then the build shall refuse
+  the pull request.

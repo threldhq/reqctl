@@ -1,0 +1,14 @@
+acceptance_criteria: []
+assessed:
+  REQ-26348048: dO_Gl0jDkIUEm2skCQewij18rHx06WPU7dEVq-j7rWk
+  evidence_block: NNko08RAUvAJqcGRAdeATWRx5Y8WVwAV-KnqN8BjJ3U
+priority: medium
+relations:
+  REQ-26348048: depends_on
+status: approved
+text: When the product prints the [evidence block](evidence_block) of a branch for
+  the comments of a pull request, the product shall print the line of the pull request
+  body for the [evidence block](evidence_block), stating the commit HEAD names and
+  a digest of the [evidence block](evidence_block) as printed.
+type: functional
+verification: inspection

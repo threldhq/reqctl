@@ -1,13 +1,12 @@
 acceptance_criteria:
-- given: a pull request dependabot opened whose body holds no [evidence block](evidence_block)
+- given: a pull request dependabot opened whose body links no [evidence block](evidence_block)
   then: the build does not refuse it on that ground
   when: the build checks it
-- given: a body holding the [evidence block](evidence_block) and, beside it, the verdicts
-    the session added
-  then: the build does not refuse it on that ground
+- given: an [evidence block](evidence_block) held in two linked comments
+  then: the build reads the two in order as one [evidence block](evidence_block)
   when: the build checks it
-- given: a body whose [evidence block](evidence_block) differs from the one reqctl
-    prints for the head commit only in the gate steps it states
+- given: linked comments whose [evidence block](evidence_block) differs from the one
+    reqctl prints for the head commit only in the gate steps it states
   then: the build does not refuse it on that ground
   when: the build checks it
 - given: a pull request changing only files under the [corpus root](corpus_root)
@@ -15,7 +14,7 @@ acceptance_criteria:
   when: the build checks it
 assessed:
   corpus_root: 42bG48UKHE6pEK2n1CytM02Q6UihwojWiCoUcm-gEPw
-  evidence_block: CF0Bn1IB-xBLrvZkVZi6iuiMkQ-ko9FF4rg2idf8IKo
+  evidence_block: NNko08RAUvAJqcGRAdeATWRx5Y8WVwAV-KnqN8BjJ3U
 citations:
   i2kreu: vkLEeBf8VxnzU8HWtrdZD8GoQGgZuhLpFfQzevtqpic
   iiunrh: bl-a0xjf3mvCft-PEuoK4sxjQx7nzCEpkxhm20TM0Tk
@@ -28,7 +27,6 @@ citations:
 relations: {}
 status: approved
 text: If the body of a pull request that dependabot did not open and that changes
-  a file outside the [corpus root](corpus_root) does not hold, other than in the gate
-  steps and the verdicts that the body states, the [evidence block](evidence_block)
-  that reqctl prints for the head commit of the pull request, then the build shall
-  refuse the pull request.
+  a file outside the [corpus root](corpus_root) links no comments that together hold,
+  other than in the gate steps, the [evidence block](evidence_block) that reqctl prints
+  for the head commit of the pull request, then the build shall refuse the pull request.
