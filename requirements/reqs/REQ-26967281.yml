@@ -4,8 +4,8 @@ acceptance_criteria:
     any
   when: the session begins the work
 - given: an implement run that researched and wrote code
-  then: its body names the sources the session read and the example it chose, or states
-    that none could be read
+  then: comments on it name the sources the session read and the example it chose,
+    or state that none could be read
   when: the pull request carrying the code is prepared
 - given: an implement run that writes no code
   then: no research is required of it

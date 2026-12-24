@@ -1,0 +1,26 @@
+acceptance_criteria:
+- given: an output printed again in more parts than before
+  then: the parts beyond the earlier comments are posted as further comments
+  when: the session posts it
+- given: an output printed again in fewer parts than before
+  then: no comment on the pull request still holds a part of the earlier print
+  when: the session posts it
+assessed:
+  REQ-38288492: 4l6tMNjp19tHWkQ-hdjWGsk1nF7xt13STtYleHnWmkg
+  REQ-74018363: ftWnMqNSXbx3ZzozWEIkE1mykeePpstr8FZfGbdlBzk
+  plugin_components: s2dyMv0bqBLikol-bQSG8IugVKPeykK_j4LeT8CL0Js
+  plugin_components.elucidate_skill: X5RIsuQd3qQulxV0myNqEsW9uz3oK8Mp7O6R1vyoukw
+  plugin_components.implement_skill: 5hkrbYkTWWxIYISzmXI8yAAHPAqgg1ySzemSatgXU-0
+  plugin_components.pre_pr_skill: SWg1vHvY_pJtM0SDIkMQKTDAvtr1N6ywBauzHbON7gI
+  pull_request_output: Ex_oB1pcseDM0YuxJVXxoCxenzXBDjwVAl4p3wz6fpY
+priority: medium
+relations:
+  REQ-38288492: depends_on
+  REQ-74018363: depends_on
+status: approved
+text: The product shall state, in the ${plugin_components.elucidate_skill}, the ${plugin_components.implement_skill}
+  and the ${plugin_components.pre_pr_skill}, that the session replaces, when the product
+  prints a [pull request output](pull_request_output) again, the text of the comments
+  on the pull request that hold the earlier print with the parts of the new print.
+type: functional
+verification: inspection

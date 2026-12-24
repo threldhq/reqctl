@@ -1,0 +1,24 @@
+acceptance_criteria:
+- given: an [item](item) that a [searching reader](searching_reader) read after its
+    [reading agent](reading_agent)
+  then: the reading recorded with the acceptance is that of the [searching reader](searching_reader)
+  when: the acceptance is recorded
+assessed:
+  REQ-12678136: 0uDF0n6a2v1jvWcSd1TeSJRZm1h-c3IEg11yj4YQmUY
+  REQ-18264143: WAQF00ATdLzXBFLlxDwJJJV1ORsfpRDi8dwgvXlGHyM
+  REQ-42425794: kH6UyKxI05JqZJg4bdHzoHX0tZtN3xW_L3NhARAAyuY
+  item: FvNNWi7MdIeN5TLzARp-qIvYrE3_lw78ZJz-adXgK-M
+  reading_agent: bmpUd0mf1EBlgv0bsmZbAEFjFEJrGJYOmVh_84iUCAg
+  searching_reader: NtIQrINtdWd7ufvfaFL0LLir-8Qv_uuHHpMTJ3Epm7w
+priority: medium
+relations:
+  REQ-12678136: depends_on
+  REQ-18264143: depends_on
+  REQ-42425794: derives_from
+status: approved
+text: When the product is asked to record that the owner accepts the code as satisfying
+  an [item](item), the product shall record with the acceptance the verdict of the
+  reading the owner accepts, the lines that show the verdict and, where the verdict
+  carries one, the sentence at issue.
+type: functional
+verification: inspection

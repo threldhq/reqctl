@@ -1,0 +1,14 @@
+assessed:
+  best_in_class_check: 5uvEIMbMjVamiN7SJiJ-kZv8Y43ldlmsX727oHLggWc
+  evidence_block: NNko08RAUvAJqcGRAdeATWRx5Y8WVwAV-KnqN8BjJ3U
+entries:
+  pull_request_output:
+    aliases:
+    - pull request outputs
+    definition: 'A text a session puts in comments on a pull request rather than in
+      its body: the readings of a pass of the pre-pr skill, the [evidence block](evidence_block),
+      what each step of that pass changed, the summary of a passed [best-in-class
+      check](best_in_class_check), or the description of a run of the elucidate skill.'
+    word: pull request output
+kind: term
+status: approved

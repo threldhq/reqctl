@@ -1,0 +1,11 @@
+assessed:
+  pull_request_output: Ex_oB1pcseDM0YuxJVXxoCxenzXBDjwVAl4p3wz6fpY
+entries:
+  '60000': {}
+kind: parameter
+name: pull_request_comment_limit
+status: approved
+text: the largest size of one part of a [pull request output](pull_request_output),
+  as posted in a comment
+unit: B
+value_type: size

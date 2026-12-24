@@ -1,0 +1,13 @@
+acceptance_criteria: []
+assessed:
+  REQ-21373303: Y7R6bZxRXU-GUfi7YDWTCC9NAnwgYoSQDZk3NQ9KIJI
+  proposal: ZFrSczFKZ53WD6euGno_lWVYOuCXq4W0HCBEoTY7E50
+priority: medium
+relations:
+  REQ-21373303: depends_on
+status: approved
+text: When a run's pull request description is rendered, the product shall print the
+  line of the pull request body for the description, stating how many [proposals](proposal),
+  how many declined lines and how many questions the description holds.
+type: functional
+verification: inspection

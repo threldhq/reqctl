@@ -1,0 +1,27 @@
+acceptance_criteria:
+- given: an [item](item) whose [reading agent](reading_agent) returned cannot tell
+    and whose [searching reader](searching_reader) returned satisfied
+  then: the line counts the [item](item) as satisfied
+  when: the line is printed
+- given: an [item](item) read as not satisfied whose code the owner accepted
+  then: the line counts the acceptance and names the uid of the [item](item)
+  when: the line is printed
+assessed:
+  REQ-42425794: kH6UyKxI05JqZJg4bdHzoHX0tZtN3xW_L3NhARAAyuY
+  REQ-63323162: oqZWbBwgcGlACRH3CVEf3qoGZRZKyR6P12IHYv2UmEo
+  item: FvNNWi7MdIeN5TLzARp-qIvYrE3_lw78ZJz-adXgK-M
+  reading_agent: bmpUd0mf1EBlgv0bsmZbAEFjFEJrGJYOmVh_84iUCAg
+  reading_verdicts: zONb2w_VInrYqQMCITQ7KD1J3Z9GgzKa42WWoqMcIxo
+  reading_verdicts.satisfied: T65qoRHnttI2IUCN7onWnt5mGz1iftD3iQsjZEVCkeo
+  searching_reader: NtIQrINtdWd7ufvfaFL0LLir-8Qv_uuHHpMTJ3Epm7w
+priority: medium
+relations:
+  REQ-42425794: depends_on
+  REQ-63323162: depends_on
+status: approved
+text: When the product prints the readings of a pass of the pre-pr skill for the comments
+  of a pull request, the product shall print the line of the pull request body for
+  the readings, stating how many [items](item) have each verdict, how many acceptances
+  by the owner count and the uid of each [item](item) whose verdict is not ${reading_verdicts.satisfied}.
+type: functional
+verification: inspection

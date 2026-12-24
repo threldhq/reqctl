@@ -1,0 +1,23 @@
+acceptance_criteria:
+- given: an acceptance recorded against a file that has changed since
+  then: the readings name the file as the cause
+  when: the readings are printed
+- given: an acceptance recorded without the files it rests on
+  then: the readings state that as the cause and that the acceptance is to be recorded
+    again
+  when: the readings are printed
+assessed:
+  REQ-42425794: kH6UyKxI05JqZJg4bdHzoHX0tZtN3xW_L3NhARAAyuY
+  REQ-58972279: TE27xoNYxoQq0KiIdJdYapuaOJKFYR0UyzWEqAIwCTY
+  REQ-63323162: oqZWbBwgcGlACRH3CVEf3qoGZRZKyR6P12IHYv2UmEo
+priority: medium
+relations:
+  REQ-42425794: depends_on
+  REQ-58972279: depends_on
+  REQ-63323162: derives_from
+status: approved
+text: When the product prints the readings of a pass of the pre-pr skill, the product
+  shall state of each acceptance by the owner that no longer counts that it has lapsed,
+  the reason recorded with it and the cause of the lapse.
+type: functional
+verification: inspection

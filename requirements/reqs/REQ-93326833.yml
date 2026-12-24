@@ -3,7 +3,7 @@ acceptance_criteria:
   then: the product records no acceptance for the [item](item)
   when: the product is asked to record the acceptance
 assessed:
-  REQ-42425794: U_yD6OqILiVFlaTSwnnzuevJRocHqvHKuP2sN1ZCD74
+  REQ-42425794: kH6UyKxI05JqZJg4bdHzoHX0tZtN3xW_L3NhARAAyuY
   REQ-58972279: TE27xoNYxoQq0KiIdJdYapuaOJKFYR0UyzWEqAIwCTY
   item: FvNNWi7MdIeN5TLzARp-qIvYrE3_lw78ZJz-adXgK-M
 citations:

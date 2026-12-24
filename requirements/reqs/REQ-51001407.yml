@@ -1,15 +1,15 @@
 acceptance_criteria:
 - given: a branch changing code that a [statement citation](statement_citation) covers
-  then: the body names the requirement, guard, parameter or [data item](data_item)
+  then: the readings name the requirement, guard, parameter or [data item](data_item)
     the [citation](statement_citation) names and the finding of reading the code citing
     the [item](item) against the [item](item)
   when: the pre-pr skill prepares the pull request
 - given: a branch changing code that a [statement citation](statement_citation) of
     one [entry](entry) of a [data item](data_item) covers
-  then: the body names the [data item](data_item)
+  then: the readings name the [data item](data_item)
   when: the pre-pr skill prepares the pull request
 - given: a branch that touches no requirement, guard, parameter or [data item](data_item)
-  then: the body states that none was touched
+  then: the readings state that none was touched
   when: the pre-pr skill prepares the pull request
 - given: the pre-pr skill as shipped
   then: no step re-runs the [tests](test) a branch adds or changes
@@ -32,8 +32,8 @@ relations:
   REQ-70581878: depends_on
 status: approved
 text: When the pre-pr skill prepares a pull request, the product shall list in the
-  pull request body every requirement, guard, parameter and [data item](data_item)
-  the product names as touched by the branch, each with the finding of reading the
-  code citing the [item](item) against the [item](item).
+  readings it prints for the comments of the pull request every requirement, guard,
+  parameter and [data item](data_item) the product names as touched by the branch,
+  each with the finding of reading the code citing the [item](item) against the [item](item).
 type: functional
 verification: inspection

@@ -1,6 +1,10 @@
 acceptance_criteria:
-- given: an acceptance recorded for an [item](item) whose statement, acceptance criteria
-    or cited code then changes
+- given: an acceptance recorded for an [item](item) whose statement or acceptance
+    criteria then change
+  then: the acceptance does not count for the [item](item)
+  when: the product is asked to record a pass
+- given: an acceptance recorded for an [item](item) whose cited code a commit of the
+    branch other than a merge of origin's default branch then changes
   then: the acceptance does not count for the [item](item)
   when: the product is asked to record a pass
 - given: an acceptance recorded for an [item](item) whose prompt, as the script builds
@@ -9,7 +13,13 @@ acceptance_criteria:
   then: the acceptance counts for the [item](item)
   when: the product is asked to record a pass
 - given: an acceptance recorded for an [item](item), and a file the acceptance was
-    recorded against changed since the acceptance was given
+    recorded against that a commit of the branch other than a merge of origin's default
+    branch changed since the acceptance was given
+  then: the acceptance does not count for the [item](item)
+  when: the product is asked to record a pass
+- given: an acceptance recorded for an [item](item) whose cited code, or a file the
+    acceptance was recorded against, a merge of origin's default branch changed since,
+    and the [item](item) not read again since that merge
   then: the acceptance does not count for the [item](item)
   when: the product is asked to record a pass
 - given: a file the reply of the [searching reader](searching_reader) of an [item](item)
@@ -22,16 +32,18 @@ acceptance_criteria:
   then: the acceptance counts for the [item](item)
   when: the product is asked to record a pass
 - given: an acceptance recorded while a file the reply of the [searching reader](searching_reader)
-    names could not be read, and the file can be read since
+    names could not be read, and the file can be read since a commit of the branch
+    other than a merge of origin's default branch
   then: the acceptance does not count for the [item](item)
   when: the product is asked to record a pass
-- given: an acceptance that no longer counts because a file it was recorded against
-    changed, and a later [searching reader](searching_reader) of the same prompt
+- given: an acceptance that no longer counts because a commit of the branch other
+    than a merge of origin's default branch changed a file it was recorded against,
+    and a later [searching reader](searching_reader) of the same prompt
   then: the acceptance does not count for the [item](item)
   when: the product is asked to record a pass
 assessed:
   REQ-18193596: UopUXdRz5j8F4TrNJ48v9Grp78j2_xrl10UUnMppcFA
-  REQ-56883985: Uk2MFr8R8HUr3TIngS4jgHRdfZakpDIuAc7mUznxe04
+  REQ-56883985: rqfysDa6zJsO0DBvs5g6uXZefCkWd5KWw1yS-2sJuqk
   code_base: y1cf7eHuIAHXRld-3oBf5Rp5TuF2gDR6VPrYyzRjeGw
   item: FvNNWi7MdIeN5TLzARp-qIvYrE3_lw78ZJz-adXgK-M
   reading_agent: bmpUd0mf1EBlgv0bsmZbAEFjFEJrGJYOmVh_84iUCAg

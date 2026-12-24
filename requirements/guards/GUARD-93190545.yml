@@ -1,12 +1,12 @@
 acceptance_criteria: []
 assessed:
-  GUARD-88726011: me5bzLGdPzERHp6-dJfh7_a5z7-o2HgpTL6UP293RTk
-  evidence_block: CF0Bn1IB-xBLrvZkVZi6iuiMkQ-ko9FF4rg2idf8IKo
+  GUARD-88726011: uDrgICVBJladhgkq1tHqDxNp01yqq7m1FQ_M_QQwtVQ
+  evidence_block: NNko08RAUvAJqcGRAdeATWRx5Y8WVwAV-KnqN8BjJ3U
 citations:
   ji65gf: JkZxneUyoxeswkHu5w1tIaPOEjz-jS4n_G3BjfRGcN8
 relations:
   GUARD-88726011: depends_on
 status: approved
 text: When the body of a pull request is edited, the build shall check again whether
-  the body holds the [evidence block](evidence_block) that reqctl prints for the head
-  commit of the pull request.
+  the comments the body links hold the [evidence block](evidence_block) that reqctl
+  prints for the head commit of the pull request.
