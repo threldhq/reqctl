@@ -371,11 +371,11 @@ def sides(text):
     for line in text.splitlines(keepends=True):
         if line.startswith("<<<<<<<"):
             taking = "ours"
-        elif line.startswith("|||||||"):
+        elif taking != "both" and line.startswith("|||||||"):
             taking = "base"
-        elif line.startswith("======="):
+        elif taking != "both" and line.startswith("======="):
             taking = "theirs"
-        elif line.startswith(">>>>>>>"):
+        elif taking != "both" and line.startswith(">>>>>>>"):
             taking = "both"
         else:
             if taking in ("both", "ours"):

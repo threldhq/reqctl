@@ -26,6 +26,15 @@ assessed:
   REQ-80759914: A_Llut5fJxHtu1OVNBxxtfo3VQdKdeSccgtcDaJLOlQ
   REQ-85663008: aLQ2O3iMghLvnMMW6GuKcGAavp45ZriMfh7atU5EEoI
   item: FvNNWi7MdIeN5TLzARp-qIvYrE3_lw78ZJz-adXgK-M
+citations:
+  6e66ym: yLiMHoSXi2C2b3sBvHoM-FrBm7hcir6GOKr6rSJihhw
+  bbrihz: JRuVDFgVFCRae2U4Hsopm346x48hu2mLzZ79wcb8En4
+  blgze4: MQWajA_c1A2J3TookGP4W6rY6nYFUPTMgPEvhq5dN6k
+  d745aq: uzTDY759pJyv60PW4OpuCQnngISQDuoDrgvEbbDcJMY
+  fsrccc: bAy0QjdzuCdZfNDIsGTNYosVJ6CkNqrkL2tsZxiJlXU
+  kuhrnn: pNU3pb172muAq8d7mLFJnKqb5WP79Fxz8dIPDmWxPjA
+  s5mxoz: 8NJCv08Jwi4oAuLS9dHsP5nriMl4OO2U3Tk9RYvxIPk
+  ss3aiw: hgnZTjhFsidJi74f8_sqTH8d-hoHyX6t0scs2RUWuoc
 priority: medium
 relations:
   REQ-42425794: constrains

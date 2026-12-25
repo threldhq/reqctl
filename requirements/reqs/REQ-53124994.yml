@@ -4,6 +4,8 @@ assessed:
   REQ-53932218: nwrt4YZooIcDCk9dhz1aa5ma5rCpRF4SgblO3jy2Ajc
   REQ-63323162: oqZWbBwgcGlACRH3CVEf3qoGZRZKyR6P12IHYv2UmEo
   REQ-80759914: A_Llut5fJxHtu1OVNBxxtfo3VQdKdeSccgtcDaJLOlQ
+citations:
+  6n7nbe: gy7zYrfUpglJS6x90m2u9I_DCRmbf1YRbrLAbv9ldw4
 priority: medium
 relations:
   REQ-48201419: depends_on

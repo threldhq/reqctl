@@ -209,23 +209,23 @@ step is clean once every finding it made is fixed.
 <!-- @req> REQ-89729325@YaLqg2PAK0fr bti6bz -->
 Run the pass again after any commit made on the branch once the pass has run.
 
-<!-- @req> REQ-90962130@o5kc67OEz0fP kh3pdd -->
-State in the pull request what each step of the pass changed.
+<!-- @req> REQ-90962130@dkMem9rhmwuI kh3pdd -->
+State in comments on the pull request what each step of the pass changed.
 
 <!-- @req+ REQ-30003319@t1NWLDK_ppH5 n6qbmv -->
 State in the pull request, of a step of the pass that found nothing, that it
 ran.
 <!-- @req- n6qbmv -->
 
-<!-- @req+ REQ-51001407@CLFQHU6-XTzd hbi4d7 -->
-List in the pull request every requirement, guard, parameter and data item
-`reqctl compare` names -- the data item for a citation of one of its entries --
-each with what reading the code citing it against the item found; where it
-names none, say that none was touched.
+<!-- @req+ REQ-51001407@GvpZAKZF85ji hbi4d7 -->
+The readings `reading.py stated` prints list every requirement, guard,
+parameter and data item `reqctl compare` names -- the data item for a citation
+of one of its entries -- each with what reading the code citing it against the
+item found; where it names none, they say that none was touched.
 <!-- @req- hbi4d7 -->
 
 <!-- @req+ REQ-16376491@pLH6qM9Dx4wh zvf5ke -->
-<!-- @req+ REQ-56883985@Uk2MFr8R8HUr oyxth4 -->
+<!-- @req+ REQ-56883985@rqfysDa6zJsO oyxth4 -->
 Where a reading agent returns not satisfied for an item, or the item's searching
 reader returns not satisfied, cannot tell or no verdict -- a satisfied reply
 that `searched` did not take is no verdict -- put a question for the owner:
@@ -234,7 +234,9 @@ Write no pull request body before the owner answers. Ask nothing about an item
 whose reading agent returned cannot tell or no verdict before its searching
 reader returns, and nothing about an item whose searching reader returned
 satisfied. Ask nothing about an item the pass spawned no reading agent for:
-`build` names it as read before or as accepted by the owner.
+`build` names it as read before or as accepted by the owner. Ask nothing again
+about an item for which `take` or `searched` prints that the owner's acceptance
+counts again: the owner has answered it.
 <!-- @req- oyxth4 -->
 
 Where the item a statement citation names is deprecated, ask nothing, and
@@ -246,15 +248,25 @@ State in that question, with a verdict of not satisfied or cannot tell, the
 sentence `take` or `searched` printed as at issue with the verdict.
 <!-- @req- 2tealp -->
 
-<!-- @req+ REQ-42425794@U_yD6OqILiVF 6br7yh -->
+<!-- @req+ REQ-42425794@kH6UyKxI05Jq 6br7yh -->
 Where the owner accepts the code as satisfying an item, run
 `python3 ${CLAUDE_SKILL_DIR}/reading.py accept UID`: it records the acceptance
 against the item, the prompt built for the item's reading agent, and each file
 outside the corpus and the folder .reqctl that the last searching reader of
-that prompt named, as each stands then. The acceptance counts only while that
-prompt and each of those files are unchanged since it was given, and a later
-reading never makes a lapsed one count again: accept again.
+that prompt named, as each stands then. The acceptance counts while that prompt
+and each of those files are unchanged since it was given. Where a commit of the
+branch other than a merge of origin's default branch changed the code or one of
+those files, no later reading makes it count again: accept again.
 <!-- @req- 6br7yh -->
+
+<!-- @req+ REQ-48201419@XQdqCiZAh7Az ss3aiw -->
+Where a merge of origin's default branch changed that prompt or one of those
+files, the acceptance counts again once the item is read again after the merge,
+its statement and acceptance criteria unchanged, with the verdict the owner
+accepted and every line of the accepted reading still standing where it was
+taken from. It does not where the merge met a conflict in the code or in one of
+those files, or holds there another result than git makes of the two sides.
+<!-- @req- ss3aiw -->
 
 <!-- @req+ REQ-58972279@TE27xoNYxoQq nmtp3f -->
 <!-- @req+ REQ-93326833@RQp2KSyOF_lP fzw5ve -->
@@ -268,23 +280,54 @@ Once every step of the pass is clean, run `reqctl record-pass`: it writes the
 pass record naming the commit HEAD names.
 <!-- @req- o4tp3v -->
 
-<!-- @req+ REQ-63323162@-dWXL3C-LaxX 5k3ohn -->
-Run `python3 ${CLAUDE_SKILL_DIR}/reading.py stated` and put what it prints in
-the pull request body: for each item the branch touches, the reading agent's
-verdict with the lines that show it, the searching reader's where one was
-spawned, with the lines it gave for each acceptance criterion, and the owner's
-acceptance where one is recorded, also for an item this pass did not read
+<!-- @req+ REQ-63323162@oqZWbBwgcGlA 5k3ohn -->
+Run `python3 ${CLAUDE_SKILL_DIR}/reading.py stated > FILE` and put the readings
+it prints in comments on the pull request: for each item the branch touches, the
+reading agent's verdict with the lines that show it, the searching reader's
+where one was spawned, with the lines it gave for each acceptance criterion, and
+the owner's acceptance where one counts, also for an item this pass did not read
 again.
 <!-- @req- 5k3ohn -->
 
-<!-- @req+ REQ-80563826@LhN5BKyOutx2 o43yvd -->
-<!-- @req+ REQ-10332610@PHoJmeAqUqB5 r5jz5i -->
+<!-- @req+ REQ-80563826@fPMxtWt5CJ_u o43yvd -->
+<!-- @req+ REQ-10332610@PasOmU-vFPCg r5jz5i -->
 With each verdict of not satisfied or cannot tell it states the sentence taken
 with the verdict, and with each acceptance the reason recorded with it.
 <!-- @req- r5jz5i -->
 <!-- @req- o43yvd -->
 
-<!-- @req+ REQ-55343532@_Cx35RaHIOyc zdqpjy -->
-Run `reqctl evidence` and put the evidence block in the pull request body as
-it prints it.
+<!-- @req+ REQ-55343532@tS3ARGLmnCyC zdqpjy -->
+Run `reqctl evidence > FILE` and put the evidence block in comments on the pull
+request as it prints it.
 <!-- @req- zdqpjy -->
+
+<!-- @req+ REQ-74018363@ftWnMqNSXbx3 xk2ote -->
+The outputs of the pass are the readings, the evidence block and what each step
+of the pass changed, each in a file.
+
+Post each part `reqctl comments FILE` prints of an output as a comment of its
+own on the pull request, unchanged and in the order of the parts, other than a
+part that replaces the text of a comment holding an earlier print of it:
+
+```bash
+reqctl comments FILE --part 1 | gh api repos/OWNER/REPO/issues/NUMBER/comments -F body=@- --jq .html_url
+```
+<!-- @req- xk2ote -->
+
+<!-- @req+ REQ-42980978@asJGWeXKAjDI 3pipno -->
+State each output in the pull request body as one line alone, beside what else
+the body says, which links each comment that holds a part of the output. It
+begins with the line the command that prints the output prints for the body,
+where it prints one. A kind of output the pull request has none of gets no line.
+<!-- @req- 3pipno -->
+
+<!-- @req+ REQ-25348525@gX8D0H_1l5mm tzowg3 -->
+When an output is printed again, replace the text of the comments that hold the
+earlier print with the parts of the new print. Post each part beyond those
+comments as a further comment, and delete each comment beyond those parts:
+
+```bash
+reqctl comments FILE --part 1 | gh api -X PATCH repos/OWNER/REPO/issues/comments/ID -F body=@-
+gh api -X DELETE repos/OWNER/REPO/issues/comments/ID
+```
+<!-- @req- tzowg3 -->

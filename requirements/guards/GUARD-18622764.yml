@@ -5,6 +5,11 @@ acceptance_criteria:
 assessed:
   GUARD-88726011: uDrgICVBJladhgkq1tHqDxNp01yqq7m1FQ_M_QQwtVQ
   evidence_block: NNko08RAUvAJqcGRAdeATWRx5Y8WVwAV-KnqN8BjJ3U
+citations:
+  5gle2d: swnxsGksdpZOevFoJXhU2DkUplOZX3c_e90DrzY_Kq8
+  n4e2xt: 66_veM1IuwRI6oy7pd-DKJPsthtD2vOJCyJrzRd2bfk
+  spd3aq: IbCRFtURdcXSoNu5iY5r9rD-56_cJijjWFc_6z7boIE
+  tiw2yn: nl-vWg4WFHothTmDvEsadEg8lfRlj5cp4M1Hgyc3qh0
 relations:
   GUARD-88726011: depends_on
 status: approved

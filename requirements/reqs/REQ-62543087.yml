@@ -2,6 +2,12 @@ acceptance_criteria: []
 assessed:
   REQ-21373303: Y7R6bZxRXU-GUfi7YDWTCC9NAnwgYoSQDZk3NQ9KIJI
   proposal: ZFrSczFKZ53WD6euGno_lWVYOuCXq4W0HCBEoTY7E50
+citations:
+  5lqxvb: wzWXlGnoz4Hd7W3JnIYsNJtZ4x-zFYmpE3Oz4LByBAo
+  g4zx5t: 4s_Ah4boBwKFns9shbaYbf8qbO1vIVORmQ6OX-Ltfxw
+  gkeyjt: qCsz8AOPFk0BDYn7dX1C11QX3XNBKmvjml4w4JShKNo
+  pylskx: aYUw0IhRxE7fxw0eYAzI-Zz0COn4tsbTFB6wO-T-zEk
+  uygajh: bgSvTp9enF1ZpfCGdRMSRn6A1YZ-oi2QqAxcIOHqfM0
 priority: medium
 relations:
   REQ-21373303: depends_on

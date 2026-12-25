@@ -5,7 +5,7 @@ assessed:
   plugin_components: s2dyMv0bqBLikol-bQSG8IugVKPeykK_j4LeT8CL0Js
   plugin_components.pre_pr_skill: SWg1vHvY_pJtM0SDIkMQKTDAvtr1N6ywBauzHbON7gI
 citations:
-  kh3pdd: 0ydOwNCfBc0hekbaYDoX1q9sMYxCD5Chh73F83qilZE
+  kh3pdd: E3I4MpM3r4Wxt3UsHamxW2bz6zvL21nd8t-00_S_iK4
 priority: medium
 relations:
   REQ-38288492: depends_on

@@ -9,24 +9,30 @@ from pathlib import Path
 # @req> REQ-66969682@cz1F6um1nDLN elbjdc
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "elucidate" / "synthesis"))
 import release
+from reqctl.merges import Merges
 from reqctl.readings import (
     FOLDER,
     RECORD,
     VERDICTS,
+    acceptances,
     accepted,
     at_issue,
     digested,
     kept,
+    last,
     of_corpus,
     prompts,
     records,
     rested,
     sound,
     standing,
+    stood_now,
     unchanged,
 )
 
-from reqctl import baseline, corpus
+from reqctl import baseline, cite, corpus
+
+HEAD = FOLDER / "head"
 
 # @req> pre_pr_agents.reading@O0Qk99QMNGY1 rvwyy7
 SPAWNED = {"model": "claude-sonnet-5-5", "effort": "high"}
@@ -107,18 +113,35 @@ def workflows(needed, agent, spawned):
     return [SCRIPT % ",\n".join(pack) for pack in packs]
 
 
+def touched(args):
+    store, root = corpus.load()
+    ref = args.base or baseline._default_ref(root)
+    # @req> REQ-92715984@izHQzbW23L0y ad4tbv
+    if ref is None:
+        raise corpus.ReqctlError("no origin to compare against -- name one with --base")
+    return store, root, prompts(store, root, ref)
+
+
+# @req> REQ-56883985@rqfysDa6zJsO ua6x7y
+def counted(store, root, merges, held, uid, text):
+    again = any(cause is None for _, _, cause in
+                acceptances(store, root, merges, held, uid, text))
+    if again:
+        print(f"{uid}: the owner's acceptance counts again after a merge of origin's default "
+              "branch -- ask the owner nothing about it")
+    return again
+
+
 # @req> REQ-85663008@aLQ2O3iMghLv ajo3rv
 # @req> REQ-18193596@UopUXdRz5j8F dt63ke
 def build(args):
-    store, root = corpus.load()
-    ref = args.base or baseline._default_ref(root)
-    # @req> REQ-92715984@izHQzbW23L0y 6l7fzx
-    if ref is None:
-        raise corpus.ReqctlError("no origin to compare against -- name one with --base")
-    built, held, folder = prompts(store, root, ref), records(root), root / FOLDER
+    _, root, built = touched(args)
+    held, folder = records(root), root / FOLDER
     if folder.is_dir():
         for earlier in sorted(folder.iterdir()):
             corpus.remove(earlier)
+    # @req> REQ-42425794@kH6UyKxI05Jq s3j5ne
+    corpus.atomic_write(root / HEAD, cite._git(root, "rev-parse", "HEAD"))
     needed = {}
     for uid, text in built.items():
         corpus.atomic_write(folder / f"{uid}.md", text)
@@ -152,9 +175,11 @@ def returned(where, text):
 
 # @req> REQ-18882967@W34Ole45XgJE woxofe
 def take(_):
-    _, root = corpus.load()
-    held, folder = records(root), root / FOLDER
+    store, root = corpus.load()
+    held, folder, merges = records(root), root / FOLDER, Merges(root)
     built = sorted(folder.glob("*.md")) if folder.is_dir() else []
+    # @req> REQ-42425794@kH6UyKxI05Jq d2nbmi
+    head = corpus.read_text(root / HEAD).strip() if (root / HEAD).is_file() else None
     needed = {}
     for where in built:
         # @req> REQ-69173794@fzaCORJxLXi5 grd57x
@@ -169,17 +194,21 @@ def take(_):
         reply, at = where.with_suffix(".json"), corpus.digest(text)
         # @req> REQ-77379732@dFXrgstPkXaL m6bum7
         read = returned(reply, text)
-        # @req+ REQ-42425794@U_yD6OqILiVF vbzmow
+        # @req+ REQ-42425794@kH6UyKxI05Jq vbzmow
         was = held.get(at) if isinstance(held.get(at), dict) else {}
-        held[at] = {"uid": uid, **(read or {"verdict": None, "lines": []}),
+        held[at] = {"uid": uid, "head": head, **(read or {"verdict": None, "lines": []}),
                     **({"files": was["files"]} if "files" in was else {}),
                     **accepted(was)}
         # @req- vbzmow
         print("\n".join(shown(uid, read)) if read else f"{uid}: no verdict")
         # @req> REQ-77379732@dFXrgstPkXaL jpe7lr
         # @req> REQ-69173794@fzaCORJxLXi5 em6cjx
+        # @req+ REQ-56883985@rqfysDa6zJsO 3vfvlr
         if read is None or read["verdict"] == "cannot_tell":
             needed[uid] = text
+        elif read["verdict"] != "satisfied":
+            counted(store, root, merges, held, uid, text)
+        # @req- 3vfvlr
     # @req> REQ-13095275@W9v3hH4NZDqh m4t2gf
     # @req> REQ-77379732@dFXrgstPkXaL ggdqft
     # @req> REQ-69173794@fzaCORJxLXi5 qqtxgc
@@ -241,7 +270,7 @@ def found(root, criteria, reply, text):
 # @req> REQ-18486982@ovAUIy1DmRVv bjxgnk
 def searched(_):
     store, root = corpus.load()
-    held, folder = records(root), root / FOLDER
+    held, folder, merges = records(root), root / FOLDER, Merges(root)
     for where in sorted(folder.glob("*.md")) if folder.is_dir() else []:
         uid, text = where.stem, corpus.read_text(where)
         was = held.get(corpus.digest(text))
@@ -257,19 +286,21 @@ def searched(_):
                      reply, text)
         was["searching"], was["files"] = read, named(root, reply)
         print("\n".join(shown(uid, read)) if read else f"{uid}: no verdict")
-        # @req> REQ-42425794@U_yD6OqILiVF ctdim4
-        if accepted(was):
+        # @req> REQ-42425794@kH6UyKxI05Jq ctdim4
+        # @req> REQ-56883985@rqfysDa6zJsO fzihnh
+        if not counted(store, root, merges, held, uid, text) and accepted(was):
             print(f"{uid}: the owner's acceptance does not count, and this reading does "
                   "not make it count -- accept again")
     corpus.atomic_write(root / RECORD, json.dumps(held, indent=1, sort_keys=True) + "\n")
     return 0
 
 
-# @req> REQ-42425794@U_yD6OqILiVF xcukbw
+# @req> REQ-42425794@kH6UyKxI05Jq xcukbw
 # @req> REQ-58972279@TE27xoNYxoQq 7322wn
 def accept(args):
     store, root = corpus.load()
-    uid = corpus.find(store, args.uid).uid
+    item = corpus.find(store, args.uid)
+    uid = item.uid
     # @req+ REQ-93326833@RQp2KSyOF_lP w6daxd
     reason = (args.reason or "").strip()
     if not reason:
@@ -280,12 +311,23 @@ def accept(args):
     if not where.is_file():
         raise corpus.ReqctlError(f"no prompt is built for {uid} -- run build on a "
                                  "branch that touches it")
-    at = corpus.digest(corpus.read_text(where))
+    text = corpus.read_text(where)
+    at = corpus.digest(text)
     was = held.get(at) if isinstance(held.get(at), dict) else {}
     files = was.get("files") if isinstance(was.get("files"), dict) else {}
     rests = {name: digested(root, name)[1] for name in files if rested(root, name)}
+    # @req+ REQ-80759914@A_Llut5fJxHt xci43b
+    read = last(was, text) or {"verdict": None, "lines": []}
+    # @req> REQ-53932218@nwrt4YZooIcD xolw4j
+    # @req> REQ-48201419@XQdqCiZAh7Az blgze4
     held[at] = {"uid": uid, "verdict": None, "lines": [], **was, "accepted": True,
-                "reason": reason, "rests": rests}
+                "reason": reason, "rests": rests,
+                "commit": cite._git(root, "rev-parse", "HEAD").strip(),
+                "stamp": corpus.cited_stamp(item),
+                "code": stood_now(store, root, item, text),
+                "reading": {key: read[key] for key in ("verdict", "lines", "criteria", "issue")
+                            if key in read}}
+    # @req- xci43b
     corpus.atomic_write(root / RECORD, json.dumps(held, indent=1, sort_keys=True) + "\n")
     print(f"{uid}: accepted by the owner as satisfying the item: {reason}")
     # @req> REQ-79445433@ylMYuvfyLJov npsq7s
@@ -295,7 +337,7 @@ def accept(args):
     return 0
 
 
-# @req> REQ-63323162@-dWXL3C-LaxX u37wmy
+# @req> REQ-63323162@oqZWbBwgcGlA u37wmy
 def quoted(lines, indent):
     said = [part for line in lines
             for part in (line if isinstance(line, str)
@@ -305,8 +347,8 @@ def quoted(lines, indent):
     return [indent + part for part in (fence, *said, fence)]
 
 
-# @req> REQ-63323162@-dWXL3C-LaxX xyonaw
-# @req> REQ-80563826@LhN5BKyOutx2 wct7v5
+# @req> REQ-63323162@oqZWbBwgcGlA xyonaw
+# @req> REQ-80563826@fPMxtWt5CJ_u wct7v5
 def worded(read):
     if not read:
         return "no verdict was returned"
@@ -314,21 +356,20 @@ def worded(read):
         f" -- {read['issue']}" if read.get("issue") else "")
 
 
-# @req> REQ-63323162@-dWXL3C-LaxX 55rz7r
-def reported(_):
-    _, root = corpus.load()
-    held, folder = records(root), root / FOLDER
-    built = sorted(folder.glob("*.md")) if folder.is_dir() else []
-    lines = ["### Readings", ""]
-    for where in built:
-        text = corpus.read_text(where)
+# @req> REQ-63323162@oqZWbBwgcGlA 55rz7r
+def reported(args):
+    store, root, built = touched(args)
+    held, merges = records(root), Merges(root)
+    lines, verdicts, counting = ["### Readings", ""], {}, 0
+    # @req+ REQ-51001407@GvpZAKZF85ji hasgvw
+    for uid, text in built.items():
         was = held.get(corpus.digest(text))
-        lines.append(f"- {where.stem}")
-        if not isinstance(was, dict):
-            lines.append("  - Reading agent: not read")
-            continue
-        read = sound(was, text)
-        lines += [f"  - Reading agent: {worded(read)}",
+        was = was if isinstance(was, dict) else {}
+        # @req+ REQ-66893176@J38isER4hCvT mays4b
+        read, final = sound(was, text), last(was, text) or {}
+        verdicts[uid] = final.get("verdict")
+        # @req- mays4b
+        lines += [f"- {uid}", f"  - Reading agent: {worded(read) if was else 'not read'}",
                   *(quoted(read["lines"], "    ") if read else [])]
         if "searching" in was:
             gave = was["searching"]
@@ -339,16 +380,38 @@ def reported(_):
             if gave and not unchanged(root, gave.get("files")):
                 lines.append("    - A file these lines stand in changed after the "
                              "searching reader read it.")
-        elif read is None or read["verdict"] == "cannot_tell":
+        elif was and (read is None or read["verdict"] == "cannot_tell"):
             lines.append("  - Searching reader: not returned")
-        # @req+ REQ-10332610@PHoJmeAqUqB5 bm4vv7
-        if accepted(was):
-            lines.append("  - The owner accepted the code as satisfying the item"
-                         + (f": {was['reason']}" if was.get("reason") else "."))
-        # @req- bm4vv7
+        # @req> REQ-10332610@PasOmU-vFPCg 356kqr
+        # @req> REQ-53124994@w1dpyrf-mrY8 6n7nbe
+        # @req> REQ-83866154@cMu_MhyJCIu_ cwlojy
+        # @req> REQ-66893176@J38isER4hCvT 5xwl42
+        for one, carried, cause in acceptances(store, root, merges, held, uid, text):
+            reason = one.get("reason") or "no reason was recorded"
+            if cause:
+                lines += [f"  - An acceptance by the owner has lapsed: {reason}",
+                          f"    - Cause: {cause}"]
+                continue
+            counting += 1
+            lines.append(f"  - The owner accepted the code as satisfying the item: {reason}")
+            if carried:
+                lines += [("    - Carried over a merge of origin's default branch; the commit "
+                           f"recorded with the acceptance is {one['commit']}"),
+                          *(f"    - At issue {when}: {given['issue']}" for when, given in
+                            (("when accepted", one["reading"]), ("now", final))
+                            if given.get("issue"))]
     if not built:
-        lines.append("No prompt was built.")
+        lines.append("No item was touched.")
+    # @req- hasgvw
     print("\n".join(lines))
+    # @req+ REQ-66893176@J38isER4hCvT dz46k7
+    tally = ", ".join(f"{list(verdicts.values()).count(verdict)} "
+                      f"{(verdict or 'no verdict').replace('_', ' ')}"
+                      for verdict in (*VERDICTS, None))
+    unmet = [uid for uid, verdict in verdicts.items() if verdict != "satisfied"]
+    print(f"Readings: {tally}; {counting} acceptance(s) by the owner count; not read as "
+          f"satisfied: {', '.join(unmet) or 'none'}", file=sys.stderr)
+    # @req- dz46k7
     return 0
 
 
@@ -361,13 +424,13 @@ def main(argv=None):
     steps.add_parser("build").add_argument("--base", metavar="REF")
     steps.add_parser("take")
     steps.add_parser("searched")
-    # @req> REQ-42425794@U_yD6OqILiVF upu453
+    # @req> REQ-42425794@kH6UyKxI05Jq upu453
     accepting = steps.add_parser("accept")
     accepting.add_argument("uid")
     # @req> REQ-58972279@TE27xoNYxoQq fpnznd
     accepting.add_argument("--reason")
-    # @req> REQ-63323162@-dWXL3C-LaxX xtdpvc
-    steps.add_parser("stated")
+    # @req> REQ-63323162@oqZWbBwgcGlA xtdpvc
+    steps.add_parser("stated").add_argument("--base", metavar="REF")
     args = parsed.parse_args(argv)
     return {"build": build, "take": take, "searched": searched, "accept": accept,
             "stated": reported}[args.step](args)

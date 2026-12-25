@@ -10,6 +10,10 @@ assessed:
   REQ-42425794: kH6UyKxI05JqZJg4bdHzoHX0tZtN3xW_L3NhARAAyuY
   REQ-58972279: TE27xoNYxoQq0KiIdJdYapuaOJKFYR0UyzWEqAIwCTY
   REQ-63323162: oqZWbBwgcGlACRH3CVEf3qoGZRZKyR6P12IHYv2UmEo
+citations:
+  a7q46f: pNU3pb172muAq8d7mLFJnKqb5WP79Fxz8dIPDmWxPjA
+  cwlojy: gy7zYrfUpglJS6x90m2u9I_DCRmbf1YRbrLAbv9ldw4
+  iemvtc: yV3NIqwHByf1zAzjh1khvJ5Yhqs8vkrSixH6E5MFnlo
 priority: medium
 relations:
   REQ-42425794: depends_on
