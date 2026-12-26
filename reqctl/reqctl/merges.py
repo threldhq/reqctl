@@ -1,4 +1,5 @@
 import functools
+import os
 from pathlib import Path
 
 from . import baseline, cite, corpus, history
@@ -54,10 +55,27 @@ class Tree:
         return Reach(self.texts)
 
 
+class Worktree(Tree):
+    def read(self, path):
+        try:
+            return corpus.read_text(self.merges.root / path)
+        except corpus.ReqctlError:
+            return None
+
+    @functools.cached_property
+    def texts(self):
+        return {path: text for path, text in cite._sources(self.merges.root)
+                if text is not None}
+
+
 # @req> REQ-48201419@XQdqCiZAh7Az fsrccc
 class Merges:
     def __init__(self, root):
-        self.root, self.raw, self.trees = Path(root), {}, {}
+        self.root, self.raw = Path(root), {}
+
+    @functools.cached_property
+    def here(self):
+        return Worktree(self, {})
 
     @functools.cached_property
     def default(self):
@@ -79,32 +97,20 @@ class Merges:
                                  later).returncode
 
     def fetch(self, names):
-        wanted, at = sorted(set(names) - self.raw.keys()), 0
-        if not wanted:
-            return
-        out = history._git(self.root, "cat-file", "--batch",
-                           given="".join(f"{name}\n" for name in wanted).encode())
-        for name in wanted:
-            start = out.index(b"\n", at) + 1
-            end = start + int(out[at:start].split()[2])
-            self.raw[name], at = out[start:end], end + 1
+        if wanted := set(names) - self.raw.keys():
+            self.raw |= history.blobs(self.root, wanted)
 
+    @functools.cache
     def tree(self, name):
-        if name not in self.trees:
-            rows = (row.partition("\t") for row in cite._git(
-                self.root, "ls-tree", "-r", "-z", name).split("\0"))
-            self.trees[name] = Tree(self, {path: meta.split()[2] for meta, _, path in rows
-                                           if meta.split()[1:2] == ["blob"]})
-        return self.trees[name]
+        rows = (row.partition("\t") for row in os.fsdecode(history._git(
+            self.root, "ls-tree", "-r", "-z", name)).split("\0"))
+        return Tree(self, {path: meta.split()[2] for meta, _, path in rows
+                           if meta.split()[1:2] == ["blob"]})
 
+    @functools.cache
     def remade(self, first, second):
-        if (first, second) not in self.trees:
-            self.trees[first, second] = self._remade(first, second)
-        return self.trees[first, second]
-
-    def _remade(self, first, second):
-        done = baseline._git(self.root, "merge-tree", "--write-tree", "--no-messages",
-                             "-z", first, second)
+        done = baseline._git(self.root, "merge-tree", "--write-tree", "--no-messages", "-z",
+                             first, second)
         if done.returncode not in (0, 1):
             return None
         name, *rows = done.stdout.split("\0")

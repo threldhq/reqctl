@@ -11,7 +11,7 @@ assessed:
   reading_agent: bmpUd0mf1EBlgv0bsmZbAEFjFEJrGJYOmVh_84iUCAg
   searching_reader: NtIQrINtdWd7ufvfaFL0LLir-8Qv_uuHHpMTJ3Epm7w
 citations:
-  xci43b: S6PQbNKUmXU4YV8bPxzzubzw1cC_P8EMmaaKkThT37A
+  xci43b: S148HnzGjFnADV-wv3ZjsINL-0VoYd5Hk55hLOcl-OM
 priority: medium
 relations:
   REQ-12678136: depends_on

@@ -18,6 +18,7 @@ from reqctl.readings import (
     accepted,
     at_issue,
     digested,
+    given_code,
     kept,
     last,
     of_corpus,
@@ -26,8 +27,8 @@ from reqctl.readings import (
     rested,
     sound,
     standing,
-    stood_now,
     unchanged,
+    wording,
 )
 
 from reqctl import baseline, cite, corpus
@@ -180,7 +181,7 @@ def take(_):
     built = sorted(folder.glob("*.md")) if folder.is_dir() else []
     # @req> REQ-42425794@kH6UyKxI05Jq d2nbmi
     head = corpus.read_text(root / HEAD).strip() if (root / HEAD).is_file() else None
-    needed = {}
+    needed, unsettled = {}, {}
     for where in built:
         # @req> REQ-69173794@fzaCORJxLXi5 grd57x
         uid, text = where.stem, corpus.read_text(where)
@@ -203,12 +204,10 @@ def take(_):
         print("\n".join(shown(uid, read)) if read else f"{uid}: no verdict")
         # @req> REQ-77379732@dFXrgstPkXaL jpe7lr
         # @req> REQ-69173794@fzaCORJxLXi5 em6cjx
-        # @req+ REQ-56883985@rqfysDa6zJsO 3vfvlr
         if read is None or read["verdict"] == "cannot_tell":
             needed[uid] = text
         elif read["verdict"] != "satisfied":
-            counted(store, root, merges, held, uid, text)
-        # @req- 3vfvlr
+            unsettled[uid] = text
     # @req> REQ-13095275@W9v3hH4NZDqh m4t2gf
     # @req> REQ-77379732@dFXrgstPkXaL ggdqft
     # @req> REQ-69173794@fzaCORJxLXi5 qqtxgc
@@ -219,6 +218,9 @@ def take(_):
     if not built:
         print("No prompt was built.")
     corpus.atomic_write(root / RECORD, json.dumps(held, indent=1, sort_keys=True) + "\n")
+    # @req> REQ-56883985@rqfysDa6zJsO myeme6
+    for uid, text in unsettled.items():
+        counted(store, root, merges, held, uid, text)
     return 0
 
 
@@ -270,7 +272,7 @@ def found(root, criteria, reply, text):
 # @req> REQ-18486982@ovAUIy1DmRVv bjxgnk
 def searched(_):
     store, root = corpus.load()
-    held, folder, merges = records(root), root / FOLDER, Merges(root)
+    held, folder, merges, taken = records(root), root / FOLDER, Merges(root), {}
     for where in sorted(folder.glob("*.md")) if folder.is_dir() else []:
         uid, text = where.stem, corpus.read_text(where)
         was = held.get(corpus.digest(text))
@@ -286,12 +288,15 @@ def searched(_):
                      reply, text)
         was["searching"], was["files"] = read, named(root, reply)
         print("\n".join(shown(uid, read)) if read else f"{uid}: no verdict")
-        # @req> REQ-42425794@kH6UyKxI05Jq ctdim4
-        # @req> REQ-56883985@rqfysDa6zJsO fzihnh
-        if not counted(store, root, merges, held, uid, text) and accepted(was):
+        taken[uid] = text
+    corpus.atomic_write(root / RECORD, json.dumps(held, indent=1, sort_keys=True) + "\n")
+    # @req> REQ-56883985@rqfysDa6zJsO nvnhdq
+    # @req> REQ-42425794@kH6UyKxI05Jq p34jiq
+    for uid, text in taken.items():
+        if (not counted(store, root, merges, held, uid, text)
+                and accepted(held[corpus.digest(text)])):
             print(f"{uid}: the owner's acceptance does not count, and this reading does "
                   "not make it count -- accept again")
-    corpus.atomic_write(root / RECORD, json.dumps(held, indent=1, sort_keys=True) + "\n")
     return 0
 
 
@@ -323,8 +328,8 @@ def accept(args):
     held[at] = {"uid": uid, "verdict": None, "lines": [], **was, "accepted": True,
                 "reason": reason, "rests": rests,
                 "commit": cite._git(root, "rev-parse", "HEAD").strip(),
-                "stamp": corpus.cited_stamp(item),
-                "code": stood_now(store, root, item, text),
+                "wording": wording(item),
+                "code": given_code(store, root, item, text),
                 "reading": {key: read[key] for key in ("verdict", "lines", "criteria", "issue")
                             if key in read}}
     # @req- xci43b
@@ -367,12 +372,13 @@ def reported(args):
         was = was if isinstance(was, dict) else {}
         # @req+ REQ-66893176@J38isER4hCvT mays4b
         read, final = sound(was, text), last(was, text) or {}
-        verdicts[uid] = final.get("verdict")
+        verdicts[uid] = (final.get("verdict") if final.get("verdict") != "satisfied"
+                         or standing(root, held, text) else None)
         # @req- mays4b
         lines += [f"- {uid}", f"  - Reading agent: {worded(read) if was else 'not read'}",
                   *(quoted(read["lines"], "    ") if read else [])]
         if "searching" in was:
-            gave = was["searching"]
+            gave = last(was, text)
             lines += [f"  - Searching reader: {worded(gave)}",
                       *(quoted(gave["lines"], "    ") if gave else [])]
             for at, each in enumerate((gave or {}).get("criteria") or [], 1):
@@ -408,9 +414,9 @@ def reported(args):
     tally = ", ".join(f"{list(verdicts.values()).count(verdict)} "
                       f"{(verdict or 'no verdict').replace('_', ' ')}"
                       for verdict in (*VERDICTS, None))
-    unmet = [uid for uid, verdict in verdicts.items() if verdict != "satisfied"]
+    unsatisfied = [uid for uid, verdict in verdicts.items() if verdict != "satisfied"]
     print(f"Readings: {tally}; {counting} acceptance(s) by the owner count; not read as "
-          f"satisfied: {', '.join(unmet) or 'none'}", file=sys.stderr)
+          f"satisfied: {', '.join(unsatisfied) or 'none'}", file=sys.stderr)
     # @req- dz46k7
     return 0
 

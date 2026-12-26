@@ -1131,8 +1131,12 @@ def cmd_comments(args):
         if not 1 <= args.part <= len(held):
             raise ReqctlError(f"{args.file} has no part {args.part} -- name one of its "
                               f"{len(held)} part(s) with --part")
-        held = [held[args.part - 1]]
-    _emit(args, {"parts": held}, "\n\n".join(held))
+    asked = range(1, len(held) + 1) if args.part is None else [args.part]
+    for at in asked:
+        print(f"part {at} of {len(held)}", file=sys.stderr)
+    said = [held[at - 1] for at in asked]
+    print(json.dumps({"parts": said}, indent=2) if args.json else "\n\n".join(said),
+          end="")
     return EXIT_OK
 
 
