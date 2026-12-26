@@ -10,18 +10,8 @@ from pathlib import Path
 from citations import read
 
 DEPENDABOT = "dependabot[bot]"
-API = "https://api.github.com/repos/{}"
+ISSUE = "https://api.github.com/repos/{}/issues/{}"
 SECONDS = 30
-
-
-# @req> GUARD-80881960@UfZQs_f1P8Qb am3i5b
-def asked(path, token):
-    request = urllib.request.Request(
-        API.format(path),
-        headers={"Accept": "application/vnd.github+json",
-                 **({"Authorization": f"Bearer {token}"} if token else {})})
-    with urllib.request.urlopen(request, timeout=SECONDS) as answer:
-        return json.load(answer)
 
 
 def keywords():
@@ -43,8 +33,13 @@ def named(body, words):
 
 # @req> GUARD-80881960@UfZQs_f1P8Qb flffzz
 def unnamed(repository, number, token):
+    request = urllib.request.Request(
+        ISSUE.format(repository, number),
+        headers={"Accept": "application/vnd.github+json",
+                 **({"Authorization": f"Bearer {token}"} if token else {})})
     try:
-        held = asked(f"{repository}/issues/{number}", token)
+        with urllib.request.urlopen(request, timeout=SECONDS) as answer:
+            held = json.load(answer)
     except urllib.error.HTTPError as refused:
         if refused.code in (404, 410):
             return f"#{number} is no issue of {repository}"

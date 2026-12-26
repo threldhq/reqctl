@@ -6,9 +6,10 @@ import subprocess
 import sys
 import tempfile
 import urllib.error
+import urllib.request
 from pathlib import Path
 
-from pr_issue import DEPENDABOT, asked
+from pr_issue import DEPENDABOT, SECONDS
 from reqctl import corpus
 
 CORPUS_ROOT = "requirements/"
@@ -72,6 +73,15 @@ def gated(lines):
         if found:
             commits.append(found.group(1))
     return commits
+
+
+def asked(path, token):
+    request = urllib.request.Request(
+        f"https://api.github.com/repos/{path}",
+        headers={"Accept": "application/vnd.github+json",
+                 **({"Authorization": f"Bearer {token}"} if token else {})})
+    with urllib.request.urlopen(request, timeout=SECONDS) as answer:
+        return json.load(answer)
 
 
 # @req> GUARD-88726011@uDrgICVBJlad 5i36yj
