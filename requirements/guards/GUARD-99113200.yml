@@ -21,7 +21,7 @@ text: If ruff or mypy, run under the configuration the repository states for it,
   then the build shall refuse the change.
 whole_file_citations:
   reqctl/pyproject.toml:
-    digest: p08wjEDkH22ZOxOovJROn7FxwnKDcL_tN7rR96N6H1s
+    digest: hjpgRRUC7Vij0AE4lCKFesHAmY5bfDzsBrTh3l66Ul0
     pinned: u605TKfh4fwm
   ruff.toml:
     digest: -cvigZ1Q6pkVjyhHuKuzKWH4toKhcAQBpB9db2dYouA

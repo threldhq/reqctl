@@ -6,6 +6,9 @@ assessed:
   REQ-30077988: Ugzat0welz0cBq8QGwqQGe5cW8elU4YFhTTnwVjyCbI
   REQ-83866154: cMu_MhyJCIu_9fZhxrJqxAALzkn90RnuSVSWru1l4tg
   item: FvNNWi7MdIeN5TLzARp-qIvYrE3_lw78ZJz-adXgK-M
+citations:
+  cvxq6v: faPpq4z_P8rwqphvvKizatt1IrK3zGrQQ0T0KHxXdmk
+  vup552: Xa7JTBmrD9x4eV-HxXArb6NXYwLphdFd2bsqLr4di-M
 priority: medium
 relations:
   REQ-30077988: derives_from

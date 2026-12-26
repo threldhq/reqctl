@@ -15,8 +15,8 @@ assessed:
   proposal: ZFrSczFKZ53WD6euGno_lWVYOuCXq4W0HCBEoTY7E50
 citations:
   a52wiq: euZfKrdSAgF8xUApo2x3OXlB82IJFmuxg7u4Dpx6H28
-  qzk6eu: PwE7nx623CZClJ84gAOIhsdTVXqv6K4YV-5toYwQURc
-  vadyl4: vAnTZs6S9XdwieB5lBddZ-nbq0oaylD4ivliSlkZyvo
+  qzk6eu: CnNzA55eYYeaihwfMC5eLCS1cKY2LqLsD9l0U5an9P0
+  vadyl4: clWY0Q6ad2NOve6jx_wBi7v1incRtCohDDxGvL-z5Nk
 priority: medium
 relations:
   REQ-83939497: depends_on

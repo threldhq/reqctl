@@ -22,6 +22,25 @@ def _git(root, *args, given=b"", absent=None):
     return None if found.returncode else found.stdout
 
 
+def blobs(root, wanted):
+    out = _git(root, "cat-file", "--batch",
+               given="".join(f"{sha}\n" for sha in wanted).encode())
+    held, at = {}, 0
+    for sha in wanted:
+        end = out.index(b"\n", at)
+        _, kind, *size = out[at:end].decode().split()
+        if not size:
+            # @req> REQ-30898926@Vu28eWaG_1mE ieo7h5
+            raise ReqctlError(
+                f"cannot read the history: git cat-file: {sha} {kind} -- "
+                "fetch it with `git fetch origin`, or repair the "
+                "repository (`git fsck` names the damage)")
+        at = end + 2 + int(size[0])
+        if kind == "blob":
+            held[sha] = out[end + 1:at - 1]
+    return held
+
+
 def _uid(path):
     parts = path.split("/")
     if len(parts) == 3 and parts[2].endswith((".yml", ".yaml")) and not parts[2].startswith("."):
@@ -101,21 +120,7 @@ class History:
                 *self.folders).decode(errors="replace").splitlines())}
         wanted = {sha for held in ordered.values() for row in held
                   for sha in (row[2], *row[3]) if sha} | set(head.values())
-        out = _git(self.root, "cat-file", "--batch",
-                   given="".join(f"{sha}\n" for sha in wanted).encode())
-        at = 0
-        for sha in wanted:
-            end = out.index(b"\n", at)
-            _, kind, *size = out[at:end].decode().split()
-            if not size:
-                # @req> REQ-30898926@Vu28eWaG_1mE hz3bqm
-                raise ReqctlError(
-                    f"cannot read the history: git cat-file: {sha} {kind} -- "
-                    "fetch it with `git fetch origin`, or repair the "
-                    "repository (`git fsck` names the damage)")
-            at = end + 2 + int(size[0])
-            if kind == "blob":
-                self._blobs[sha] = out[end + 1:at - 1]
+        self._blobs = blobs(self.root, wanted)
         self._head, self._rows = head, ordered
 
     def _held(self, uid, sha):

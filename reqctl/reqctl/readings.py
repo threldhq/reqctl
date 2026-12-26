@@ -1,3 +1,4 @@
+import functools
 import json
 import os
 import re
@@ -5,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 from . import cite, corpus, graph, validate
-from .reach import Reach
+from .merges import Merges
 
 # @req> reading_verdicts@HpeJsZ_Iw3sd 6k34lr
 VERDICTS: dict[str, dict] = {"satisfied": {}, "not_satisfied": {}, "cannot_tell": {}}
@@ -19,6 +20,8 @@ ROW = re.compile(r"(  \S+  .*?)(   [A-Z]+ -- not approved)?"
 FOLDER = Path(".reqctl") / "readings"
 RECORD = Path(".reqctl") / "readings.json"
 PASS = Path(".reqctl") / "pass.json"
+LAYOUT = "layout"
+UNSTATED = ("assessed", "relations", "status", corpus.CITATION_LIST, corpus.WHOLE_FILES)
 
 
 # @req> REQ-18193596@UopUXdRz5j8F ctq62o
@@ -104,8 +107,9 @@ def code(root, uid, files, citations, reach, texts):
 # @req> REQ-18193596@UopUXdRz5j8F 3qt2h3
 # @req> REQ-18762283@MfOlbmhWaLtZ p3h6ie
 # @req> REQ-13632010@magDohgvXtNz mkchz3
-def prompt(store, root, uid, files, citations, reach, texts):
-    held = code(root, uid, files, citations, reach, texts)
+def prompt(store, root, uid, tree):
+    files = corpus.mapping(corpus.find(store, uid).data, corpus.WHOLE_FILES)
+    held = code(root, uid, files, tree.citations, tree.reach, tree.texts)
     mark = corpus.digest("\n".join(held))
     # @req> REQ-18882967@W34Ole45XgJE mvuxix
     reply = (root / FOLDER / f"{uid}.json").as_posix()
@@ -114,7 +118,7 @@ def prompt(store, root, uid, files, citations, reach, texts):
         f"CODE STARTS {mark}", *held, f"CODE ENDS {mark}", "", "RETURN",
         (f"Write your reply to {reply}, in the shape "
          f"your definition states, with verdict one of {', '.join(VERDICTS)}."),
-        ""])
+        ""]).replace("\r\n", "\n").replace("\r", "\n")
 
 
 # @req> REQ-85663008@aLQ2O3iMghLv feayaa
@@ -184,7 +188,7 @@ def unchanged(root, files):
 
 
 # @req> REQ-85663008@aLQ2O3iMghLv rb3uzl
-# @req> REQ-42425794@U_yD6OqILiVF hnwtj2
+# @req> REQ-42425794@kH6UyKxI05Jq hnwtj2
 def kept(root, held, text):
     rests = accepted(held.get(corpus.digest(text))).get("rests")
     return isinstance(rests, dict) and all(
@@ -215,34 +219,206 @@ def at_issue(reply):
     return {"issue": said.strip()}
 
 
-# @req> REQ-42425794@U_yD6OqILiVF 2sqtfv
+# @req> REQ-42425794@kH6UyKxI05Jq 2sqtfv
 def accepted(was):
     if not (isinstance(was, dict) and was.get("accepted") is True):
         return {}
-    return {key: was[key] for key in ("accepted", "reason", "rests") if key in was}
+    return {key: was[key] for key in ("accepted", "reason", "rests", "commit", "wording",
+                                      "digests", "reading") if key in was}
+
+
+def last(was, text):
+    if "searching" not in was:
+        return sound(was, text)
+    found = was["searching"]
+    return found if isinstance(found, dict) and str(found.get("verdict")) in VERDICTS else None
+
+
+def wording(item):
+    return corpus.digest([item.data.get(key) for key in corpus.STATEMENT_STAMPED])
+
+
+# @req> REQ-48201419@XQdqCiZAh7Az vsmnvs
+def code_digests(uid, tree):
+    held, breaks = {}, {}
+    for path, numbers in taken(uid, tree.citations, tree.reach).items():
+        said = tree.texts[path].split("\n")
+        held[path] = [said[number - 1].rstrip("\r") for number in numbers]
+        breaks[path] = [at for at in range(1, len(numbers)) if numbers[at] != numbers[at - 1] + 1]
+    for path in corpus.mapping(tree.item(uid), corpus.WHOLE_FILES):
+        held.setdefault(path, []).append(tree.read(path))
+    return {LAYOUT: corpus.digest(breaks), **{
+        f"the cited code in `{path}`": corpus.digest(lines) for path, lines in held.items()}}
+
+
+# @req> REQ-48201419@XQdqCiZAh7Az 5exhui
+def corpus_digests(uid, tree):
+    own = tree.item(uid)
+    stating = {uid, *(corpus.split_address(address)[0] for address in
+                      (*corpus.references(own), *corpus.concept_references(own)))}
+    stating |= {other for other, text in tree.items.items()
+                if uid in text and tree.item(other).get("status") == "approved"
+                and corpus.mapping(tree.item(other), "relations").get(uid) == "constrains"}
+    return {f"what the corpus states of `{name}`": corpus.digest(
+                {key: value for key, value in tree.item(name).items() if key not in UNSTATED})
+            for name in stating}
+
+
+# @req> REQ-48201419@XQdqCiZAh7Az d745aq
+def digests_in(root, uid, rests, tree):
+    held = {**code_digests(uid, tree), **corpus_digests(uid, tree)}
+    for name in rests:
+        said = tree.read(Path(os.path.relpath(root / name, root)).as_posix())
+        held[f"`{name}`"] = None if said is None else corpus.digest(said)
+    return held
+
+
+def prompt_digests(store, root, uid, text):
+    here = Merges(root).here
+    return digests_in(root, uid, (), here) if text == prompt(store, root, uid, here) else None
+
+
+def differing(was, now):
+    return sorted(name for name in {**was, **now}
+                  if name != LAYOUT and was.get(name) != now.get(name))
+
+
+# @req> REQ-48201419@XQdqCiZAh7Az kuhrnn
+# @req> REQ-42425794@kH6UyKxI05Jq hlgcfd
+# @req> REQ-83866154@cMu_MhyJCIu_ a7q46f
+def changes_since(merges, was, state):
+    given = {**was["digests"], **{f"`{name}`": then for name, then in was["rests"].items()}}
+    line, committed, brought, merged = {was["commit"]}, set(), [], False
+    for commit, *parents in (merges.since(was["commit"])
+                             if merges.holds("HEAD", was["commit"]) else []):
+        held = [one for one in parents if one in line or merges.holds(was["commit"], one)]
+        if not held:
+            continue
+        line.add(commit)
+        others = [one for one in parents if one not in held]
+        before, now = [state(merges.tree(one)) for one in held], state(merges.tree(commit))
+        changed = sorted({name for then in before for name in differing(then, now)})
+        if len(parents) != 2 or not merges.mainline.issuperset(others):
+            own = [name for name in changed if now.get(name) != given.get(name)]
+            if own:
+                return f"commit {commit[:7]} changed {', '.join(own)}", brought
+            committed.update(changed)
+            continue
+        sides = merges.remade(*parents)
+        if isinstance(sides, str):
+            return f"git cannot make the merge {commit[:7]} again to compare it: {sides}", brought
+        ours, theirs = map(state, sides)
+        if met := differing(ours, theirs):
+            return f"the merge {commit[:7]} met a conflict in {', '.join(met)}", brought
+        if other := differing(ours, now):
+            return (f"the merge {commit[:7]} holds {', '.join(other)} otherwise than git "
+                    "merges it"), brought
+        if others:
+            brought += [(commit, changed)] if changed else []
+            merged = merged or bool(changed) or any(
+                then[LAYOUT] != now[LAYOUT] for then in before)
+    head = cite._git(merges.root, "rev-parse", "HEAD").strip()
+    if head not in line:
+        return (f"no line of this branch's own commits leads from commit {was['commit'][:7]}, "
+                "recorded with it, to HEAD"), brought
+    uncommitted = {*differing(given, state(merges.tree(was["commit"])))} - committed
+    at_head, here = state(merges.tree(head)), state(merges.here)
+    loose = [name for name in differing(given, here)
+             if name in uncommitted or here.get(name) != at_head.get(name)]
+    if loose:
+        return (f"{', '.join(loose)} stands otherwise than accepted, and no commit since "
+                "shows the change"), brought
+    return None if merged else ("what it was recorded against changed, and by no merge of "
+                                "origin's default branch"), brought
+
+
+# @req> REQ-48201419@XQdqCiZAh7Az 6e66ym
+# @req> REQ-42425794@kH6UyKxI05Jq fkgcil
+def carry_fault(store, root, merges, was, now, text):
+    if not all(isinstance(was.get(key), kind) for key, kind in (
+            ("commit", str), ("wording", str), ("digests", (dict, type(None))),
+            ("reading", dict))):
+        return ("it was recorded without its commit and the reading accepted, as an earlier "
+                "release records it -- record it again")
+    item = corpus.find(store, was["uid"])
+    if wording(item) != was["wording"]:
+        return "the text or acceptance criteria of the item changed"
+    if was["digests"] is None:
+        return ("what the prompt it was recorded against holds had changed before it was "
+                "recorded -- record it again")
+    fault, brought = changes_since(merges, was, functools.cache(
+        functools.partial(digests_in, root, item.uid, tuple(was["rests"]))))
+    if fault:
+        return fault
+    said = "; ".join(f"the merge {merge[:7]} of origin's default branch changed "
+                     f"{', '.join(names)}" for merge, names in brought) or "its prompt changed"
+    if not all(isinstance(now.get("head"), str) and merges.holds(now["head"], merge)
+               for merge, _ in brought):
+        return f"{said}, and the item was not read again since"
+    read, gave = last(now, text), was["reading"]
+    if read is None or (read["verdict"] == "cannot_tell" and "searching" not in now):
+        return f"{said}, and no verdict settles the item since"
+    if read["verdict"] != gave.get("verdict"):
+        return (f"{said}, and the item is read as {read['verdict'].replace('_', ' ')} now, "
+                "where the owner accepted "
+                f"{(gave.get('verdict') or 'no verdict').replace('_', ' ')}")
+    for one in [one for lines in (gave.get("lines") or [], *gave.get("criteria", []))
+                for one in lines]:
+        place, line = ("prompt", one) if isinstance(one, str) else (one["file"], one["line"])
+        held = text if place == "prompt" else digested(root, place)[0]
+        there = {"", *(row.strip() for row in (held or "").split("\n"))}
+        if not all(part.strip() in there for part in line.split("\n")):
+            return (f"{said}, and a line of the accepted reading does not stand in `{place}`: "
+                    f"{line.strip()}")
+    return None
+
+
+# @req> REQ-83866154@cMu_MhyJCIu_ iemvtc
+# @req> REQ-20612769@_5z20K3chhuG cvxq6v
+def lapse(store, root, merges, was, now, text):
+    rests = was.get("rests")
+    if not isinstance(rests, dict):
+        return "it was recorded without the files it rests on -- record it again"
+    fault = carry_fault(store, root, merges, was, now, text)
+    if fault is None:
+        return None
+    gone = [f"`{name}`" for name, then in sorted(rests.items())
+            if f"`{name}`" not in fault and digested(root, name)[1] != then]
+    return fault + (f"; {', '.join(gone)} changed since it was given" if gone else "")
+
+
+# @req> REQ-48201419@XQdqCiZAh7Az bbrihz
+# @req> REQ-42425794@kH6UyKxI05Jq 35q7tt
+def acceptances(store, root, merges, held, uid, text):
+    at = corpus.digest(text)
+    now = held[at] if isinstance(held.get(at), dict) else {}
+    for key, was in held.items():
+        if accepted(was) and was.get("uid") == uid:
+            direct = key == at and kept(root, held, text)
+            cause = None if direct else lapse(store, root, merges, was, now, text)
+            yield was, not direct and cause is None, cause
 
 
 def prompts(store, root, ref):
-    compared = cite.compare(root, ref)
-    citations = {held["id"]: held for held in cite.read(root)[0]}
-    texts = dict(cite._sources(root))
-    reach = Reach(texts)
-    return {uid: prompt(store, root, uid,
-                        corpus.mapping(corpus.find(store, uid).data, corpus.WHOLE_FILES),
-                        citations, reach, texts)
-            for uid in compared["touches"]}
+    touches, here = cite.compare(root, ref)["touches"], Merges(root).here
+    return {uid: prompt(store, root, uid, here) for uid in touches}
 
 
 # @req> REQ-30077988@Ugzat0welz0c 7rvm24
+# @req> REQ-20612769@_5z20K3chhuG vup552
 def unsettled(store, root, ref):
-    held = records(root)
+    held, merges = records(root), Merges(root)
     for uid, text in prompts(store, root, ref).items():
-        if standing(root, held, text) or kept(root, held, text):
+        if standing(root, held, text):
+            continue
+        causes = [cause for _, _, cause in acceptances(store, root, merges, held, uid, text)]
+        if None in causes:
             continue
         read = sound(held.get(corpus.digest(text)), text)
-        yield (f"{uid}: {read['verdict'].replace('_', ' ') if read else 'no verdict'}, "
-               "and no acceptance by the owner that counts -- run the pre-pr pass's "
-               "reading of it, or record the owner's acceptance")
+        yield (f"{uid}: {read['verdict'].replace('_', ' ') if read else 'no verdict'}, and "
+               + (f"the owner's acceptance has lapsed: {'; '.join(causes)}" if causes
+                  else "no acceptance by the owner that counts")
+               + " -- run the pre-pr pass's reading of it, or record the owner's acceptance")
 
 
 # @req> REQ-23123938@pNzjD3R4wwAe g3ymgd

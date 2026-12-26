@@ -489,8 +489,8 @@ corpus itself labels and scores what a run returns. Run it before and after.
 Ask the owner which proposals to mint, in the message carrying the questions,
 or in one saying the challenge raised none. Add each proposal they decline to
 `declined.md` with their reason, or that they gave none. Then render the pull
-request section with `python3 ${CLAUDE_SKILL_DIR}/synthesis/plan.py describe
---run DIR`. This is the last point before the corpus changes.
+request's description with `python3 ${CLAUDE_SKILL_DIR}/synthesis/plan.py
+describe --run DIR > FILE`. This is the last point before the corpus changes.
 <!-- @req- wmw3cf -->
 <!-- @req- msg57t -->
 
@@ -576,10 +576,36 @@ request opens.
 <!-- @req- tqpnkt -->
 
 <!-- @req+ REQ-21373303@Y7R6bZxRXU-G vadyl4 -->
-The pull request body carries the declined list. Nothing else durably records
-it, and a reader who cannot see what was considered and dropped reads the
-corpus as everything that was asked for.
+The comments that hold the run's description carry the declined list. Nothing
+else durably records it, and a reader who cannot see what was considered and
+dropped reads the corpus as everything that was asked for.
 <!-- @req- vadyl4 -->
+
+<!-- @req+ REQ-74018363@ftWnMqNSXbx3 qinusj -->
+The output is the run's description, in the file `plan.py describe` was printed
+to.
+
+Post each part `reqctl comments FILE` prints of an output as a comment of its
+own on the pull request, unchanged and in the order of the parts, other than a
+part that replaces the text of a comment holding an earlier print of it:
+
+```bash
+reqctl comments FILE --part 1 | gh api repos/OWNER/REPO/issues/NUMBER/comments -F body=@- --jq .html_url
+```
+<!-- @req- qinusj -->
+
+<!-- @req+ REQ-42980978@asJGWeXKAjDI ctorq6 -->
+State each output in the pull request body as one line alone, beside what else
+the body says, which links each comment that holds a part of the output. It
+begins with the line the command that prints the output prints for the body,
+where it prints one. A kind of output the pull request has none of gets no line.
+<!-- @req- ctorq6 -->
+
+<!-- @req+ REQ-25348525@gX8D0H_1l5mm tomwpy -->
+When an output is printed again, replace the text of the comments that hold the
+earlier print with the parts of the new print. Post each part beyond those
+comments as a further comment, and delete each comment beyond those parts.
+<!-- @req- tomwpy -->
 
 <!-- @req+ REQ-16858712@5JeIodp_iLA5 bh4gxa -->
 Land an answer of the owner that settles more than this batch as a requirement,

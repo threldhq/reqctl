@@ -7,6 +7,10 @@ assessed:
   plugin_components.implement_skill: 5hkrbYkTWWxIYISzmXI8yAAHPAqgg1ySzemSatgXU-0
   plugin_components.pre_pr_skill: SWg1vHvY_pJtM0SDIkMQKTDAvtr1N6ywBauzHbON7gI
   pull_request_output: Ex_oB1pcseDM0YuxJVXxoCxenzXBDjwVAl4p3wz6fpY
+citations:
+  jebk67: Hlyeuz84vBZRqljGtym5qLaKwDtP47pQSLzLWCdDTp8
+  qinusj: RfrhQYC-sJHkFdSAG74XjE2RcNh3JTk_fzVCQsXshUI
+  xk2ote: uG4vW9bUuAKbH-5IRthXVCNWb7Lz6e3FVysgiKLXvp0
 priority: medium
 relations:
   REQ-38288492: depends_on
