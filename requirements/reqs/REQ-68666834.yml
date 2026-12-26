@@ -4,6 +4,9 @@ assessed:
   REQ-53246456: QyWuIwzUUElOOFmRJAzYcuHwkEJPq6DYtFEg25rMlBw
   evidence_block: NNko08RAUvAJqcGRAdeATWRx5Y8WVwAV-KnqN8BjJ3U
   statement_citation: APYD4GmY1GSiHqi1bntb5y7Hs2Xco_NU6OX_CZiAZzs
+citations:
+  hwuwmg: qWTzoiXnzJe9lEYZiacvhtlttxpNo790q_vTCmARtGc
+  yorksu: 6MsQ0wtm-1JmOQ9QESGO1a_27VYkcI4jnhrtYAB5mYw
 priority: medium
 relations:
   REQ-26348048: depends_on

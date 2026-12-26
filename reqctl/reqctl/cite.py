@@ -1209,7 +1209,7 @@ def _reached_at(root, commit):
                 corpus.skipped(base, base / folder) for folder in Path(path).parents[:-1])}
 
 
-def compare(root, ref):
+def compare(root, ref, partial=False):
     commit = _git(root, "merge-base", "HEAD", ref).strip()
     was_texts = dict(_carried(root, commit))
     # @req> REQ-35805881@37XtC4gyD98k wge7e5
@@ -1217,7 +1217,7 @@ def compare(root, ref):
                  if text is None or "@req" in text}
     was, _ = parse(was_texts.items())
     now, problems = parse(now_texts.items())
-    if problems:
+    if problems and not partial:
         # @req> REQ-30898926@Vu28eWaG_1mE 6swkkb
         raise ReqctlError("the code's citations do not read:\n"
                           + "\n".join(problems))
@@ -1258,6 +1258,16 @@ def compare(root, ref):
     touched = sorted({row["uid"] for row in rows if row["state"] != ["moved"]}
                      | {row["uid"] for row in files})
     return {"base": commit, "citations": rows, "files": files, "touches": touched}
+
+
+def altered(root, ref, citations):
+    compared = compare(root, ref, partial=True)
+    was = {path: _whole_text(root, compared["base"], path) or ""
+           for path in {citation["path"] for citation in citations}}
+    return {row["id"] for row in compared["citations"]} | {
+        citation["id"] for citation in citations
+        if f"{citation['address']}@{citation['pinned']} {citation['id']}"
+        not in was[citation["path"]]}
 
 
 def _whole_held(root, commit):

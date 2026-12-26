@@ -63,15 +63,17 @@ def read(tree, root, ref):
     valid = not validate.run(root)
     # @req+ REQ-50410350@TUylyZq4Y6oY 53uvyo
     traced = graph.trace(tree, root, base=ref)
-    traces = not (traced["problems"] or traced["stale"])
+    traces = not traced["problems"]
     # @req- 53uvyo
+    # @req> REQ-68666834@K2VOkNuCJr0P hwuwmg
+    behind = sum(row["id"] is not None for row in traced["stale"])
     # @req> REQ-26884656@F6FCcDIagP_f fv7sjv
     head = cite._git(root, "rev-parse", "HEAD").strip()
     # @req> REQ-29385748@vxXI35uvc_cp ght24q
     uncommitted = bool(cite._git(root, "status", "--porcelain",
                                  "--untracked-files=no").strip())
     # @req> REQ-83330302@kWkBOJuy81la i7fb3m
-    return {"touches": touches, "validate": valid, "trace": traces,
+    return {"touches": touches, "validate": valid, "trace": traces, "behind": behind,
             "head": head, "uncommitted": uncommitted, "gates": gates(root)}
 
 
@@ -122,7 +124,10 @@ def block(data):
     # @req> REQ-34657590@ZhBfEGE4gcUK msqtrb
     lines.append(f"- `reqctl validate`: {PASSES[data["validate"]]}")
     # @req> REQ-50410350@TUylyZq4Y6oY japrql
-    lines.append(f"- `reqctl trace`: {PASSES[data["trace"]]}")
+    lines.append("- `reqctl trace`, given the base branch: reports "
+                 f"{'no' if data["trace"] else 'a'} problem")
+    # @req> REQ-68666834@K2VOkNuCJr0P yorksu
+    lines.append(f"- Statement citations it reports as behind the corpus: {data["behind"]}")
     lines += ["", "### Gate steps", "", *_gated(data["gates"], data["head"])]
     return "\n".join(lines)
 

@@ -40,9 +40,10 @@ before the step, then `git stash` -- rather than taking it as a finding.
 <!-- @req- 6nhtiz -->
 
 <!-- @req+ REQ-52512923@Yft4Zq-0-DMZ abvyex -->
-Run `reqctl trace` and read the branch's diff for each behavioural change. On
-finding one no approved requirement governs, stop the pass and put a question
-for the owner asking that one be created.
+Run `reqctl trace --base origin/HEAD`, whose base is origin's default branch,
+and read the branch's diff for each behavioural change. On finding one no
+approved requirement governs, stop the pass and put a question for the owner
+asking that one be created.
 <!-- @req- abvyex -->
 
 <!-- @req+ REQ-33819161@O5VukwcHBX9h f7v7yc -->

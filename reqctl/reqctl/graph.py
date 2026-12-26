@@ -89,6 +89,25 @@ def whole(tree, tags, root=None, uid=None):
     return problems
 
 
+def identified(stale, citations):
+    named = {}
+    for citation in citations:
+        named.setdefault((citation["address"], citation["path"],
+                          citation["pinned"]), []).append(citation["id"])
+    return [{**row, "id": ids.pop() if (ids := named.get(
+                (row["uid"], row["path"], row["pinned"]))) else None}
+            for row in stale]
+
+
+# @req> REQ-24608716@rrTjNN2Ay0D0 ivlxhw
+def outdated(row):
+    remedy = (f"reqctl repin {row['id']}" if row["id"]
+              else f"reqctl tag {row['path']} --req {row['uid']}")
+    return (f"{row['uid']}: {row['path']} pinned @{row['pinned']}, now "
+            f"@{row['held']} -- read it against {row['uid']}, then {remedy}"
+            + history.lines(row))
+
+
 def trace(tree, root, uid=None, base=None, record=False):
     citations, cited_problems = cite.read(root, digested=True, uid=uid)
     # @req> REQ-21635723@CvxpeHCRTgGz qwvqiw
@@ -201,6 +220,14 @@ def trace(tree, root, uid=None, base=None, record=False):
     # @req> REQ-13384695@P9NXsZKZp683 qtu6ly
     # @req> REQ-32191310@aZkvQ6hvIwPv 65dur7
     problems += listing(tree, citations, uid)
+    # @req> REQ-57367860@Ru8k-xWkVYxO lrbsmk
+    # @req> REQ-53246456@QyWuIwzUUElO znto5z
+    if base and stale:
+        stale = identified(stale, shown)
+        held = {row["id"] for row in stale}
+        changed = cite.altered(root, base, [c for c in shown if c["id"] in held])
+        problems += [outdated(row) for row in stale if row["id"] in changed]
+        stale = [row for row in stale if row["id"] not in changed]
 
     return {"rows": rows, "problems": problems, "stale": stale,
             "deprecated": deprecated, "unimplemented": sorted(unimplemented),

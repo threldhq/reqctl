@@ -5,6 +5,8 @@ assessed:
   REQ-90700416: AGFmCuLqPUC4--GB_pwIhxKPL8sKBO5RXxLmkKRMC08
   plugin_components: s2dyMv0bqBLikol-bQSG8IugVKPeykK_j4LeT8CL0Js
   plugin_components.session_rules_hook: Tx3G6OYhH7nRFUOqsuRQHgaWPeNfTfpLxgkfH_ZuAXM
+citations:
+  pskgec: az_FrTfaGCGQ9HTpCsejSpSqxMrzR5LCemC_EljmpGU
 priority: medium
 relations:
   REQ-27097724: depends_on

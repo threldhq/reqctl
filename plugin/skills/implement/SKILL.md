@@ -254,9 +254,10 @@ over that code before the owner answers.
 <!-- @req- 7dm5zt -->
 
 <!-- @req+ REQ-10074279@gXZHp2too_ik vlm5uy -->
-Once code is written, run `reqctl validate` and then `reqctl trace`, and run
-both again after each fix until both succeed. Show their output; never assert
-that they passed.
+Once code is written, run `reqctl validate` and then
+`reqctl trace --base origin/HEAD`, whose base is origin's default branch, and
+run both again after each fix until both succeed. Show their output; never
+assert that they passed.
 <!-- @req- vlm5uy -->
 
 <!-- @req+ REQ-34892304@rXQfzQkFuk5E ogny6p -->
