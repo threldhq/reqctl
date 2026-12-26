@@ -89,6 +89,7 @@ REDIRECTION = re.compile(r"\d*(?:<<<|<>|>\||>>|<<|<|>)")
 SHELLS = ("sh", "bash", "dash", "zsh", "ksh")
 ECHO_FLAGS = re.compile(r"-[neE]+")
 FIND_RUNS = ("-exec", "-execdir", "-ok", "-okdir")
+# @req+ REQ-22704490@u7IClIQOfStA bvbzju
 FIND_READS = (
     "-H", "-L", "-P", "-not", "-a", "-and", "-o", "-or", "-daystart", "-follow", "-nowarn", "-regextype",
     "-warn", "-depth", "-maxdepth", "-mindepth", "-mount", "-noleaf", "-xdev", "-ignore_readdir_race",
@@ -99,6 +100,7 @@ FIND_READS = (
     "-uid", "-used", "-user", "-xtype", "-print0", "-printf", "-print", "-ls", "-prune", "-quit")
 FIND_ALONE = re.compile(
     r"""[ \t\n]*find(?:[ \t]+(?:[A-Za-z0-9_./:,@%+-]|'[ -&(-~]*'|"[ #%-\[\]-_a-~]*")+)*(?:[ \t]+2>/dev/null)?[ \t\n]*""")
+# @req- bvbzju
 CHDIR = re.compile(r"--c.*|-[^-]*[CD].*")
 FUNCTION = re.compile(r"(?:function\s+)?([^\s()]+)\s*\(\s*\)|function\s+(\S+)")
 READ_OPTIONS = ("-C", "--git-dir", "--work-tree", "-c")
@@ -1254,10 +1256,12 @@ def lists_files(words):
             or words[:1] == ["file"] and short_flagged(words[1:], "f"))
 
 
+# @req+ REQ-22704490@u7IClIQOfStA cwhf55
 @functools.cache
 def find_lists(text):
     return bool(FIND_ALONE.fullmatch(text)) and all(
         not word.startswith("-") or word in FIND_READS for word in shlex.split(text))
+# @req- cwhf55
 
 
 def only_lists(said):
