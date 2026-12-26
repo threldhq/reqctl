@@ -1,0 +1,14 @@
+acceptance_criteria: []
+assessed:
+  REQ-53246456: QyWuIwzUUElOOFmRJAzYcuHwkEJPq6DYtFEg25rMlBw
+  statement_citation: APYD4GmY1GSiHqi1bntb5y7Hs2Xco_NU6OX_CZiAZzs
+priority: medium
+relations:
+  REQ-53246456: depends_on
+status: approved
+text: When the product is asked to record a pass of the pre-pr skill, the product
+  shall name each [statement citation](statement_citation) that reqctl trace, given
+  the base branch that the product compares the branch against, reports as behind
+  the corpus.
+type: functional
+verification: inspection

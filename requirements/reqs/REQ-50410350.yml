@@ -1,6 +1,8 @@
 acceptance_criteria: []
 assessed:
   REQ-26348048: dO_Gl0jDkIUEm2skCQewij18rHx06WPU7dEVq-j7rWk
+  REQ-53246456: QyWuIwzUUElOOFmRJAzYcuHwkEJPq6DYtFEg25rMlBw
+  REQ-57367860: Ru8k-xWkVYxOm_vpuW8ZCzMid813EjVKH-zXhOkkfkA
   evidence_block: NNko08RAUvAJqcGRAdeATWRx5Y8WVwAV-KnqN8BjJ3U
 citations:
   53uvyo: Wff3S2jkph0XpoDPQLPyDRpHQ8OiWYdbbSqWjkym2R0
@@ -8,9 +10,11 @@ citations:
 priority: medium
 relations:
   REQ-26348048: depends_on
+  REQ-53246456: depends_on
+  REQ-57367860: depends_on
 status: approved
 text: When the product is asked for the [evidence block](evidence_block) of a branch,
-  the product shall state in the [evidence block](evidence_block) whether reqctl trace
-  passes on the branch.
+  the product shall state in the [evidence block](evidence_block) whether reqctl trace,
+  given the base branch that the product compares the branch against, reports a problem.
 type: functional
 verification: inspection

@@ -7,16 +7,30 @@ acceptance_criteria:
     that still counts
   then: the product does not refuse on account of that [item](item)
   when: the product is asked to record the pass
+- given: a branch that changes a line covered by a [statement citation](statement_citation)
+    naming a [stamp](stamp) that the [item](item) it names no longer carries
+  then: the product writes no [pass record](pass_record) and names the [statement
+    citation](statement_citation)
+  when: the product is asked to record the pass
+- given: a [statement citation](statement_citation) naming a [stamp](stamp) that the
+    [item](item) it names no longer carries, which the branch neither adds, moves
+    nor changes and whose covered lines the branch does not change
+  then: the product does not refuse on account of that [statement citation](statement_citation)
+  when: the product is asked to record the pass
 assessed:
   REQ-18882967: W34Ole45XgJEtF5epRLjcWdo5ANNNULWQTmbsNyRwxU
   REQ-23123938: pNzjD3R4wwAe0nkKprjBku3zys_Sza8WjNcEmn0iDEc
+  REQ-27097724: WuK_Hn1OEs1s_m_AQxFGudO16pcqblXg-Ue-pL1GA0A
   REQ-42425794: kH6UyKxI05JqZJg4bdHzoHX0tZtN3xW_L3NhARAAyuY
+  REQ-57367860: Ru8k-xWkVYxOm_vpuW8ZCzMid813EjVKH-zXhOkkfkA
   REQ-70581878: YlGwxzLyhlfRRxvEehiX9LbGZ7gKSBv5jhNOr-fkFUs
   data_item: R2a_21pAMA2Qfr2iFrbxGloDOODxv2ewkvL0QizPwqo
   item: FvNNWi7MdIeN5TLzARp-qIvYrE3_lw78ZJz-adXgK-M
   pass_record: _mBYOG8R9HMjjZXIjOL5aKgbTNdq6012Bm_Tbc1o_9c
   reading_verdicts: zONb2w_VInrYqQMCITQ7KD1J3Z9GgzKa42WWoqMcIxo
   reading_verdicts.satisfied: T65qoRHnttI2IUCN7onWnt5mGz1iftD3iQsjZEVCkeo
+  stamp: FYb0WF5d184xbqnB3zNnFBdXkgsSPy3TRv4iv6zgdw8
+  statement_citation: APYD4GmY1GSiHqi1bntb5y7Hs2Xco_NU6OX_CZiAZzs
 citations:
   7rvm24: Xa7JTBmrD9x4eV-HxXArb6NXYwLphdFd2bsqLr4di-M
   uowvyt: eKgNgWptYsPv8X6jk7IicPOd1dpz2cjrChdt_H6nd2c
@@ -24,14 +38,17 @@ priority: medium
 relations:
   REQ-18882967: depends_on
   REQ-23123938: constrains
+  REQ-27097724: depends_on
   REQ-42425794: depends_on
+  REQ-57367860: depends_on
   REQ-70581878: depends_on
 status: approved
 text: If the product is asked to record a pass of the pre-pr skill while reqctl validate
-  or reqctl trace reports a problem, or while a requirement, guard, parameter or [data
-  item](data_item) the product names as touched by the branch has neither a verdict
-  of ${reading_verdicts.satisfied} nor an acceptance by the owner that the product
-  recorded for the [item](item), then the product shall refuse to write the [pass
-  record](pass_record).
+  reports a problem, while reqctl trace, given the base branch that the product compares
+  the branch against, reports a problem, or while a requirement, guard, parameter
+  or [data item](data_item) the product names as touched by the branch has neither
+  a verdict of ${reading_verdicts.satisfied} nor an acceptance by the owner that the
+  product recorded for the [item](item), then the product shall refuse to write the
+  [pass record](pass_record).
 type: functional
 verification: inspection

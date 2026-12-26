@@ -1,0 +1,20 @@
+acceptance_criteria:
+- given: a branch that changes a line covered by a [statement citation](statement_citation)
+    naming a [stamp](stamp) that the [item](item) it names no longer carries
+  then: reqctl trace ends with a non-zero exit status
+  when: trace is given the branch's base branch
+assessed:
+  REQ-27097724: WuK_Hn1OEs1s_m_AQxFGudO16pcqblXg-Ue-pL1GA0A
+  REQ-57367860: Ru8k-xWkVYxOm_vpuW8ZCzMid813EjVKH-zXhOkkfkA
+  item: FvNNWi7MdIeN5TLzARp-qIvYrE3_lw78ZJz-adXgK-M
+  stamp: FYb0WF5d184xbqnB3zNnFBdXkgsSPy3TRv4iv6zgdw8
+  statement_citation: APYD4GmY1GSiHqi1bntb5y7Hs2Xco_NU6OX_CZiAZzs
+priority: medium
+relations:
+  REQ-27097724: depends_on
+  REQ-57367860: depends_on
+status: approved
+text: If trace is given a base branch and reports a problem, then the product shall
+  end reqctl trace with a non-zero exit status.
+type: functional
+verification: inspection
