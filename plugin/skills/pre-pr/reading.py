@@ -333,7 +333,7 @@ def accept(args):
                 "reason": reason, "rests": rests,
                 "commit": cite._git(root, "rev-parse", "HEAD").strip(),
                 "wording": wording(item),
-                "digests": prompt_digests(store, root, item, text),
+                "digests": prompt_digests(store, root, uid, text),
                 "reading": {key: read[key] for key in ("verdict", "lines", "criteria", "issue")
                             if key in read}}
     # @req- xci43b
@@ -382,12 +382,11 @@ def reported(args):
         lines += [f"- {uid}", f"  - Reading agent: {worded(read) if was else 'not read'}",
                   *(quoted(read["lines"], "    ") if read else [])]
         if "searching" in was:
-            gave = last(was, text)
-            lines += [f"  - Searching reader: {worded(gave)}",
-                      *(quoted(gave["lines"], "    ") if gave else [])]
-            for at, each in enumerate((gave or {}).get("criteria") or [], 1):
+            lines += [f"  - Searching reader: {worded(final)}",
+                      *(quoted(final["lines"], "    ") if final else [])]
+            for at, each in enumerate(final.get("criteria") or [], 1):
                 lines += [f"    - Acceptance criterion {at}", *quoted(each, "      ")]
-            if gave and not unchanged(root, gave.get("files")):
+            if final and not unchanged(root, final.get("files")):
                 lines.append("    - A file these lines stand in changed after the "
                              "searching reader read it.")
         elif was and (read is None or read["verdict"] == "cannot_tell"):

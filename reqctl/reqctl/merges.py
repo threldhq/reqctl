@@ -138,14 +138,15 @@ class Merges:
     def remade(self, first, second):
         sides = []
         for favoured, own in (("ours", "2"), ("theirs", "3")):
-            done = baseline._git(self.root, "merge-tree", "--write-tree", "--no-messages",
-                                 "-z", "-X", favoured, first, second)
+            done = baseline._git(self.root, "--attr-source", first, "merge-tree", "--write-tree",
+                                 "--no-messages", "-z", "-X", favoured, first, second)
             if done.returncode not in (0, 1):
                 return None
             name, *rows = done.stdout.split("\0")
             blobs = dict(self.tree(name).blobs)
             stages = [(*meta.split(), path) for meta, _, path in
-                      (row.partition("\t") for row in rows if row)]
+                      (row.partition("\t") for row in rows
+                       if row and not row.startswith("160000"))]
             for *_, path in stages:
                 blobs.pop(path, None)
             blobs |= {path: blob for _, blob, stage, path in stages if stage == own}

@@ -1127,10 +1127,9 @@ def cmd_evidence(args):
 # @req> REQ-99974398@ynwxQzgZrn1- yh4eun
 def cmd_comments(args):
     held = _comments.parts(corpus.read_text(args.file))
-    if args.part is not None:
-        if not 1 <= args.part <= len(held):
-            raise ReqctlError(f"{args.file} has no part {args.part} -- name one of its "
-                              f"{len(held)} part(s) with --part")
+    if args.part is not None and not 1 <= args.part <= len(held):
+        raise ReqctlError(f"{args.file} has no part {args.part} -- name one of its "
+                          f"{len(held)} part(s) with --part")
     asked = range(1, len(held) + 1) if args.part is None else [args.part]
     for at in asked:
         print(f"part {at} of {len(held)}", file=sys.stderr)

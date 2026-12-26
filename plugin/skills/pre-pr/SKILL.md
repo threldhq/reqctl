@@ -217,13 +217,6 @@ State in the pull request, of a step of the pass that found nothing, that it
 ran.
 <!-- @req- n6qbmv -->
 
-<!-- @req+ REQ-51001407@GvpZAKZF85ji hbi4d7 -->
-The readings `reading.py stated` prints list every requirement, guard,
-parameter and data item `reqctl compare` names -- the data item for a citation
-of one of its entries -- each with what reading the code citing it against the
-item found; where it names none, they say that none was touched.
-<!-- @req- hbi4d7 -->
-
 <!-- @req+ REQ-16376491@pLH6qM9Dx4wh zvf5ke -->
 <!-- @req+ REQ-56883985@rqfysDa6zJsO oyxth4 -->
 Where a reading agent returns not satisfied for an item, or the item's searching
@@ -253,20 +246,8 @@ Where the owner accepts the code as satisfying an item, run
 `python3 ${CLAUDE_SKILL_DIR}/reading.py accept UID`: it records the acceptance
 against the item, the prompt built for the item's reading agent, and each file
 outside the corpus and the folder .reqctl that the last searching reader of
-that prompt named, as each stands then. The acceptance counts while that prompt
-and each of those files are unchanged since it was given. Where a commit of the
-branch other than a merge of origin's default branch changed the code or one of
-those files, no later reading makes it count again: accept again.
+that prompt named, as each stands then.
 <!-- @req- 6br7yh -->
-
-<!-- @req+ REQ-48201419@XQdqCiZAh7Az ss3aiw -->
-Where a merge of origin's default branch changed that prompt or one of those
-files, the acceptance counts again once the item is read again after the merge,
-its statement and acceptance criteria unchanged, with the verdict the owner
-accepted and every line of the accepted reading still standing where it was
-taken from. It does not where the merge met a conflict in the code or in one of
-those files, or holds there another result than git makes of the two sides.
-<!-- @req- ss3aiw -->
 
 <!-- @req+ REQ-58972279@TE27xoNYxoQq nmtp3f -->
 <!-- @req+ REQ-93326833@RQp2KSyOF_lP fzw5ve -->
@@ -282,19 +263,8 @@ pass record naming the commit HEAD names.
 
 <!-- @req+ REQ-63323162@oqZWbBwgcGlA 5k3ohn -->
 Run `python3 ${CLAUDE_SKILL_DIR}/reading.py stated > FILE` and put the readings
-it prints in comments on the pull request: for each item the branch touches, the
-reading agent's verdict with the lines that show it, the searching reader's
-where one was spawned, with the lines it gave for each acceptance criterion, and
-the owner's acceptance where one counts, also for an item this pass did not read
-again.
+it prints in comments on the pull request.
 <!-- @req- 5k3ohn -->
-
-<!-- @req+ REQ-80563826@fPMxtWt5CJ_u o43yvd -->
-<!-- @req+ REQ-10332610@PasOmU-vFPCg r5jz5i -->
-With each verdict of not satisfied or cannot tell it states the sentence taken
-with the verdict, and with each acceptance the reason recorded with it.
-<!-- @req- r5jz5i -->
-<!-- @req- o43yvd -->
 
 <!-- @req+ REQ-55343532@tS3ARGLmnCyC zdqpjy -->
 Run `reqctl evidence > FILE` and put the evidence block in comments on the pull
@@ -324,10 +294,5 @@ where it prints one. A kind of output the pull request has none of gets no line.
 <!-- @req+ REQ-25348525@gX8D0H_1l5mm tzowg3 -->
 When an output is printed again, replace the text of the comments that hold the
 earlier print with the parts of the new print. Post each part beyond those
-comments as a further comment, and delete each comment beyond those parts:
-
-```bash
-reqctl comments FILE --part 1 | gh api -X PATCH repos/OWNER/REPO/issues/comments/ID -F body=@-
-gh api -X DELETE repos/OWNER/REPO/issues/comments/ID
-```
+comments as a further comment, and delete each comment beyond those parts.
 <!-- @req- tzowg3 -->

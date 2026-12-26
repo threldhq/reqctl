@@ -106,7 +106,7 @@ def linked(body, repository, token):
     for line in body.split("\n"):
         comments = [said(f"{repository}/issues/comments/{number}", token) for number in
                     dict.fromkeys(re.findall(LINK.format(re.escape(repository)), line))]
-        block = joined(comments) if comments else None
+        block = joined(comments)
         if block and block.split("\n")[0] == OPENS:
             yield line, block.rstrip("\n")
         elif comments and (STATED in line or any(
@@ -132,10 +132,9 @@ def misstated(line, block, head):
 
 # @req> GUARD-96921479@ksfBttfAw3Eo vc4lau
 def of_other_commits(block, head):
-    lines = block.split("\n")
     return [f"the evidence block the linked comments hold states gate steps of commit {commit}, "
             f"not of the head commit {head} -- run python .github/verify.py on {head} first"
-            for commit in gated(lines[len(through_gate_steps(lines) or lines):])
+            for commit in gated(block.partition(f"\n{GATE_STEPS}\n")[2].split("\n"))
             if commit != head]
 
 

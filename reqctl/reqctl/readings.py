@@ -7,7 +7,6 @@ from pathlib import Path
 
 from . import cite, corpus, graph, validate
 from .merges import Merges
-from .reach import Reach
 
 # @req> reading_verdicts@HpeJsZ_Iw3sd 6k34lr
 VERDICTS: dict[str, dict] = {"satisfied": {}, "not_satisfied": {}, "cannot_tell": {}}
@@ -108,8 +107,9 @@ def code(root, uid, files, citations, reach, texts):
 # @req> REQ-18193596@UopUXdRz5j8F 3qt2h3
 # @req> REQ-18762283@MfOlbmhWaLtZ p3h6ie
 # @req> REQ-13632010@magDohgvXtNz mkchz3
-def prompt(store, root, uid, files, citations, reach, texts):
-    held = code(root, uid, files, citations, reach, texts)
+def prompt(store, root, uid, tree):
+    files = corpus.mapping(corpus.find(store, uid).data, corpus.WHOLE_FILES)
+    held = code(root, uid, files, tree.citations, tree.reach, tree.texts)
     mark = corpus.digest("\n".join(held))
     # @req> REQ-18882967@W34Ole45XgJE mvuxix
     reply = (root / FOLDER / f"{uid}.json").as_posix()
@@ -273,12 +273,10 @@ def digests_in(root, uid, rests, tree):
     return held
 
 
-def prompt_digests(store, root, item, text):
+def prompt_digests(store, root, uid, text):
     here = Merges(root).here
-    files = corpus.mapping(item.data, corpus.WHOLE_FILES)
-    if text != prompt(store, root, item.uid, files, here.citations, here.reach, here.texts):
-        return None
-    return digests_in(root, item.uid, (), here)
+    same = text == prompt(store, root, uid, here)
+    return digests_in(root, uid, (), here) if same else None
 
 
 def differing(was, now):
@@ -395,24 +393,16 @@ def lapse(store, root, merges, was, now, text):
 def acceptances(store, root, merges, held, uid, text):
     at = corpus.digest(text)
     now = held[at] if isinstance(held.get(at), dict) else {}
-    weighed = []
     for key, was in held.items():
         if accepted(was) and was.get("uid") == uid:
             direct = key == at and kept(root, held, text)
             cause = None if direct else lapse(store, root, merges, was, now, text)
-            weighed.append((was, not direct and cause is None, cause))
-    return weighed
+            yield was, not direct and cause is None, cause
 
 
 def prompts(store, root, ref):
-    compared = cite.compare(root, ref)
-    citations = {held["id"]: held for held in cite.read(root)[0]}
-    texts = dict(cite._sources(root))
-    reach = Reach(texts)
-    return {uid: prompt(store, root, uid,
-                        corpus.mapping(corpus.find(store, uid).data, corpus.WHOLE_FILES),
-                        citations, reach, texts)
-            for uid in compared["touches"]}
+    touches, here = cite.compare(root, ref)["touches"], Merges(root).here
+    return {uid: prompt(store, root, uid, here) for uid in touches}
 
 
 # @req> REQ-30077988@Ugzat0welz0c 7rvm24

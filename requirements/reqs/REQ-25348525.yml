@@ -14,9 +14,9 @@ assessed:
   plugin_components.pre_pr_skill: SWg1vHvY_pJtM0SDIkMQKTDAvtr1N6ywBauzHbON7gI
   pull_request_output: Ex_oB1pcseDM0YuxJVXxoCxenzXBDjwVAl4p3wz6fpY
 citations:
-  tomwpy: mlh-VZXpjnG-EKoYjvlMUfSN8qshuUZng7gZ8Unys5Y
-  tzowg3: mlh-VZXpjnG-EKoYjvlMUfSN8qshuUZng7gZ8Unys5Y
-  wlvh74: mlh-VZXpjnG-EKoYjvlMUfSN8qshuUZng7gZ8Unys5Y
+  tomwpy: EpwfPudEWdpW3N7hJfcXAitfCuoEFX_-4aw7NiEn3zQ
+  tzowg3: EpwfPudEWdpW3N7hJfcXAitfCuoEFX_-4aw7NiEn3zQ
+  wlvh74: EpwfPudEWdpW3N7hJfcXAitfCuoEFX_-4aw7NiEn3zQ
 priority: medium
 relations:
   REQ-38288492: depends_on

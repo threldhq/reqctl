@@ -604,12 +604,7 @@ where it prints one. A kind of output the pull request has none of gets no line.
 <!-- @req+ REQ-25348525@gX8D0H_1l5mm tomwpy -->
 When an output is printed again, replace the text of the comments that hold the
 earlier print with the parts of the new print. Post each part beyond those
-comments as a further comment, and delete each comment beyond those parts:
-
-```bash
-reqctl comments FILE --part 1 | gh api -X PATCH repos/OWNER/REPO/issues/comments/ID -F body=@-
-gh api -X DELETE repos/OWNER/REPO/issues/comments/ID
-```
+comments as a further comment, and delete each comment beyond those parts.
 <!-- @req- tomwpy -->
 
 <!-- @req+ REQ-16858712@5JeIodp_iLA5 bh4gxa -->

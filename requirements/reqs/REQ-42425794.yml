@@ -50,8 +50,8 @@ assessed:
   searching_reader: NtIQrINtdWd7ufvfaFL0LLir-8Qv_uuHHpMTJ3Epm7w
 citations:
   2sqtfv: xVTE-3oP5WKUdum4JJL4-yM0YjWQuaJz_ZuGvp6nCCE
-  35q7tt: FNr3nC9vXur6ov2GPsjfnjtQJ-e5KyGWnlMMODcj_hU
-  6br7yh: Wn7Pu2duibfWQ6p6gKEd8sSA3QZl5BRw8Ldt4_ryInE
+  35q7tt: teOsmatMyqNI43_diWkhPxg24LlFm_lK5gdrBA0wlJE
+  6br7yh: 8hdWcuHEOLJlD7kxlwVCVaNnQfHB8RkmWEe8x8EVeao
   d2nbmi: M6A2Pu4PhslTIE2HkqGMM9DSDCy9__QoksEeJouuk0Y
   fkgcil: gzP681W5BBAYfjIbVRZgNaYALQH9uqcOMRCCvJWnEws
   hlgcfd: bLtATNEDC2Y0n6-2ofvt1jlh23amnDbxFxstG97l0Ow
@@ -60,7 +60,7 @@ citations:
   s3j5ne: Vlch8ZVfc1Hxf2SUf2ci6Anheke84OXv01EZ7EtzAiQ
   upu453: oXkNffK7dN16MffvLvNDgozJl3mjtxQfp46KVxZQKAA
   vbzmow: AvZM0mwUvbWtnOxFA5W4DzcRqRl15931NpqQZNDu6zk
-  xcukbw: XGvrB3mIJeg74WnVtsSZXhz_j-wk1xbNVkGvQ9SScEY
+  xcukbw: BobDHwWdhKYt_eYlohyyxLAQgC-12naYmp7QKtUZLbM
 priority: medium
 relations:
   REQ-18193596: depends_on
