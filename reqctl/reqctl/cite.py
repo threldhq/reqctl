@@ -1260,8 +1260,8 @@ def compare(root, ref, partial=False):
     return {"base": commit, "citations": rows, "files": files, "touches": touched}
 
 
-def altered(root, ref, citations):
-    compared = compare(root, ref, partial=True)
+def altered(root, ref, citations, partial=False):
+    compared = compare(root, ref, partial)
     was = {path: _whole_text(root, compared["base"], path) or ""
            for path in {citation["path"] for citation in citations}}
     return {row["id"] for row in compared["citations"]} | {

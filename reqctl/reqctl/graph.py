@@ -225,7 +225,7 @@ def trace(tree, root, uid=None, base=None, record=False):
     if base and stale:
         stale = identified(stale, shown)
         held = {row["id"] for row in stale}
-        changed = cite.altered(root, base, [c for c in shown if c["id"] in held])
+        changed = cite.altered(root, base, [c for c in shown if c["id"] in held], partial=True)
         problems += [outdated(row) for row in stale if row["id"] in changed]
         stale = [row for row in stale if row["id"] not in changed]
 
