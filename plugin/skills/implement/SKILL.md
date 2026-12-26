@@ -109,11 +109,37 @@ question to the owner, and write that code only once they have answered that it
 be written without a passed check.
 <!-- @req- bwg3gk -->
 
-<!-- @req+ REQ-45597762@a3hLC2ska6w_ dcm7k3 -->
-The body of the pull request carrying the code states the summary the product
-prints for the passed best-in-class check, or the owner's answer that the code
-be written without a passed check.
+<!-- @req+ REQ-45597762@rD4mMRBROaN7 dcm7k3 -->
+Comments on the pull request carrying the code state the summary `review.py
+weighed` prints for the passed best-in-class check, or the owner's answer that
+the code be written without a passed check.
 <!-- @req- dcm7k3 -->
+
+<!-- @req+ REQ-74018363@ftWnMqNSXbx3 jebk67 -->
+The output is the best-in-class check's summary, or the owner's answer in its
+place, in a file.
+
+Post each part `reqctl comments FILE` prints of an output as a comment of its
+own on the pull request, unchanged and in the order of the parts, other than a
+part that replaces the text of a comment holding an earlier print of it:
+
+```bash
+reqctl comments FILE --part 1 | gh api repos/OWNER/REPO/issues/NUMBER/comments -F body=@- --jq .html_url
+```
+<!-- @req- jebk67 -->
+
+<!-- @req+ REQ-42980978@asJGWeXKAjDI lkd2ph -->
+State each output in the pull request body as one line alone, beside what else
+the body says, which links each comment that holds a part of the output. It
+begins with the line the command that prints the output prints for the body,
+where it prints one. A kind of output the pull request has none of gets no line.
+<!-- @req- lkd2ph -->
+
+<!-- @req+ REQ-25348525@gX8D0H_1l5mm wlvh74 -->
+When an output is printed again, replace the text of the comments that hold the
+earlier print with the parts of the new print. Post each part beyond those
+comments as a further comment, and delete each comment beyond those parts.
+<!-- @req- wlvh74 -->
 
 <!-- @req+ REQ-45217924@ari9LDpV6zFm muvf2i -->
 Where the check states that an existing library should be used, add that

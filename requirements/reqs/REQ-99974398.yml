@@ -12,6 +12,10 @@ assessed:
   pull_request_comment_limit: b7n4xVvX1Coz1mmLoQWmLmYwgRJmBltR8ezLOXh8gZ8
   pull_request_comment_limit.*: fOC7tZayQiFegQuw2mjcrf7CDi7pN9nF9KhqxVbuX7I
   pull_request_output: Ex_oB1pcseDM0YuxJVXxoCxenzXBDjwVAl4p3wz6fpY
+citations:
+  gqn2ur: O_SOaCMkJDBKKWqdC5vRfxiIqEbHYgn18cVTaIBNMm4
+  tbzlt3: OKTei7wDaKTg91BuB5W6HIDCBZtnCvVYRO-cxyYFq3c
+  yh4eun: HtFUXKqBvzlTBbqrrLvh_UF5lIaZk3M3O0yvPrDm_co
 priority: medium
 relations: {}
 status: approved

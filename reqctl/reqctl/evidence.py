@@ -2,6 +2,7 @@ import json
 import os
 
 from . import cite
+from . import corpus
 from . import graph
 from . import validate
 from .corpus import ReqctlError
@@ -124,3 +125,8 @@ def block(data):
     lines.append(f"- `reqctl trace`: {PASSES[data["trace"]]}")
     lines += ["", "### Gate steps", "", *_gated(data["gates"], data["head"])]
     return "\n".join(lines)
+
+
+# @req> REQ-88663522@IToaawkIDUhY kx2yc2
+def line(data):
+    return f"Evidence of commit {data['head']}, digest {corpus.digest(block(data).rstrip())}"

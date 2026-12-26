@@ -21,7 +21,7 @@ assessed:
   plugin_components.requirements_guard_hook: zXFOhtOCSUbgeVVtEWlK5WTi-d9snkymrXlsD8bgOmU
   tool_call: ZMfAa1CHka2FiHdMEeZ4mEgAm6zaeSCeqHOxr65tyyA
 citations:
-  e3l4gq: --PGigJ_rfFHAXoAgPzIHiT1o0opUQr04A_Re_bbcds
+  e3l4gq: _5vO8nTTDKjIdM9MwGhuUqJfx4bX2xBq3kxbmqGqumQ
 priority: medium
 relations:
   REQ-38681394: depends_on

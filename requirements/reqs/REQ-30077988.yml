@@ -18,8 +18,8 @@ assessed:
   reading_verdicts: zONb2w_VInrYqQMCITQ7KD1J3Z9GgzKa42WWoqMcIxo
   reading_verdicts.satisfied: T65qoRHnttI2IUCN7onWnt5mGz1iftD3iQsjZEVCkeo
 citations:
-  7rvm24: WgyhufPhILO-3zS-dTu7tdfQ63hh5VunftFbLJpXrC0
-  uowvyt: 3xlKLcy1f0m6NciQsQOWpg68ewsg8iMMxDCwsbY2Sr8
+  7rvm24: Xa7JTBmrD9x4eV-HxXArb6NXYwLphdFd2bsqLr4di-M
+  uowvyt: eKgNgWptYsPv8X6jk7IicPOd1dpz2cjrChdt_H6nd2c
 priority: medium
 relations:
   REQ-18882967: depends_on

@@ -14,6 +14,10 @@ assessed:
   reading_verdicts: zONb2w_VInrYqQMCITQ7KD1J3Z9GgzKa42WWoqMcIxo
   reading_verdicts.satisfied: T65qoRHnttI2IUCN7onWnt5mGz1iftD3iQsjZEVCkeo
   searching_reader: NtIQrINtdWd7ufvfaFL0LLir-8Qv_uuHHpMTJ3Epm7w
+citations:
+  5xwl42: hge7SBxs0Urr1alFe74t-vRHDIm9JdHy2cF1FGVD54Y
+  dz46k7: BnbX-O6lsO9IaFYR9crQCyXoBALxJIzG6GlIYHGxxKs
+  mays4b: 2h_kfb7GB5oF5h9OBYaxHVaDtsyHzfD09poWEaINcoQ
 priority: medium
 relations:
   REQ-42425794: depends_on

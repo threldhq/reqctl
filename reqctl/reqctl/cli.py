@@ -12,6 +12,7 @@ from pathlib import Path
 
 from . import baseline as _baseline
 from . import cite
+from . import comments as _comments
 from . import corpus
 from . import evidence as _evidence
 from . import fields as _fields
@@ -1117,6 +1118,25 @@ def cmd_evidence(args):
                           "with --base")
     data = _evidence.read(tree, root, ref)
     _emit(args, data, _evidence.block(data))
+    # @req> REQ-88663522@IToaawkIDUhY mxzamt
+    if not args.json:
+        print(_evidence.line(data), file=sys.stderr)
+    return EXIT_OK
+
+
+# @req> REQ-99974398@ynwxQzgZrn1- yh4eun
+def cmd_comments(args):
+    held = _comments.parts(corpus.read_text(args.file))
+    if args.part is not None and not 1 <= args.part <= len(held):
+        # @req> REQ-30898926@Vu28eWaG_1mE anqpmo
+        raise ReqctlError(f"{args.file} has no part {args.part} -- name one of its "
+                          f"{len(held)} part(s) with --part")
+    asked = range(1, len(held) + 1) if args.part is None else [args.part]
+    for at in asked:
+        print(f"part {at} of {len(held)}", file=sys.stderr)
+    said = [held[at - 1] for at in asked]
+    print(json.dumps({"parts": said}, indent=2) if args.json else "\n\n".join(said),
+          end="")
     return EXIT_OK
 
 
@@ -1459,11 +1479,18 @@ def build_parser(root, fielded):
     s.set_defaults(func=cmd_compare)
 
     s = _command(sub, "evidence",
-                 "print, as markdown for a pull request body, the items this "
+                 "print, as markdown for pull request comments, the items this "
                  "branch touches, whether validate and trace pass, and the "
                  "gate steps .reqctl/gates.json states")
     s.add_argument("--base")
     s.set_defaults(func=cmd_evidence)
+
+    # @req+ REQ-99974398@ynwxQzgZrn1- gqn2ur
+    s = sub.add_parser("comments")
+    s.add_argument("file")
+    s.add_argument("--part", type=int)
+    s.set_defaults(func=cmd_comments)
+    # @req- gqn2ur
 
     s = _command(sub, "portal",
                  "serve the portal on the repository origin names, and open "

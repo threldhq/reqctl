@@ -1650,6 +1650,7 @@ def final(run):
 def describe(run):
     # @req+ REQ-21373303@Y7R6bZxRXU-G qzk6eu
     state_held = state(run)
+    # @req> REQ-62543087@2JTITs79rvV7 uygajh
     declined = ([f"- {' '.join(entry.split())}" for entry in re.split(
         r"(?m)^- ", (run / "declined.md").read_text()) if entry.strip()]
         if (run / "declined.md").is_file() else [])
@@ -1675,7 +1676,8 @@ def describe(run):
     # @req- obajkn
     ledger, answers = answered(run, held)
     words = said(run, "words.md", "")
-    traces = traced(run, words, held)
+    # @req> REQ-62543087@2JTITs79rvV7 g4zx5t
+    traces, questions = traced(run, words, held), 0
     # @req> REQ-52114263@85vP2wA4G2MR dbzebu
     records = {uid: [record.get(field) for field in STATING]
                for uid, record in glossary().items()
@@ -1713,7 +1715,9 @@ def describe(run):
         for entry in verdict["faults"]:
             lines.append(f"- fault {entry['fault']}: {entry['reason']}")
         # @req> REQ-52114263@85vP2wA4G2MR gedop6
+        # @req> REQ-62543087@2JTITs79rvV7 pylskx
         for question in verdict["questions"]:
+            questions += 1
             asked = answers.get(str(number))
             answer = settling(ledger, number, question,
                             asked.get(question) if isinstance(asked, dict)
@@ -1722,8 +1726,9 @@ def describe(run):
         lines.append("")
     lines.append("### declined\n")
     # @req+ REQ-20454019@BJxxS0ixzdXK vxerce
-    lines += (declined + declined_practices(run)
-              or ["Nothing was declined in this run."])
+    # @req> REQ-62543087@2JTITs79rvV7 gkeyjt
+    declined += declined_practices(run)
+    lines += declined or ["Nothing was declined in this run."]
     # @req- vxerce
     # @req+ REQ-80620603@d9HSssP4TTeh tpibvr
     postponed = deferred(run, words)
@@ -1739,6 +1744,9 @@ def describe(run):
     # @req- 6vslgs
     print("\n".join(lines))
     # @req- qzk6eu
+    # @req> REQ-62543087@2JTITs79rvV7 5lqxvb
+    print(f"Description of the run: {len(state_held['proposals'])} proposal(s), "
+          f"{len(declined)} declined line(s), {questions} question(s)", file=sys.stderr)
     return 0
 
 
