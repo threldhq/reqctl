@@ -75,19 +75,15 @@ def gated(lines):
     return commits
 
 
-def asked(path, token):
+# @req> GUARD-88726011@uDrgICVBJlad 5i36yj
+def said(path, token):
     request = urllib.request.Request(
         f"https://api.github.com/repos/{path}",
         headers={"Accept": "application/vnd.github+json",
                  **({"Authorization": f"Bearer {token}"} if token else {})})
-    with urllib.request.urlopen(request, timeout=SECONDS) as answer:
-        return json.load(answer)
-
-
-# @req> GUARD-88726011@uDrgICVBJlad 5i36yj
-def said(path, token):
     try:
-        return (asked(path, token)["body"] or "").replace("\r\n", "\n")
+        with urllib.request.urlopen(request, timeout=SECONDS) as answer:
+            return (json.load(answer)["body"] or "").replace("\r\n", "\n")
     except (urllib.error.URLError, TimeoutError, ValueError, KeyError, TypeError) as broken:
         if getattr(broken, "code", None) in (404, 410) and "/comments/" in path:
             return ""

@@ -275,8 +275,7 @@ def digests_in(root, uid, rests, tree):
 
 def prompt_digests(store, root, uid, text):
     here = Merges(root).here
-    same = text == prompt(store, root, uid, here)
-    return digests_in(root, uid, (), here) if same else None
+    return digests_in(root, uid, (), here) if text == prompt(store, root, uid, here) else None
 
 
 def differing(was, now):
