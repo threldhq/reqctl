@@ -18,10 +18,10 @@ from reqctl.readings import (
     accepted,
     at_issue,
     digested,
-    given_code,
     kept,
     last,
     of_corpus,
+    prompt_digests,
     prompts,
     records,
     rested,
@@ -288,7 +288,8 @@ def searched(_):
                      reply, text)
         was["searching"], was["files"] = read, named(root, reply)
         print("\n".join(shown(uid, read)) if read else f"{uid}: no verdict")
-        taken[uid] = text
+        if read is None or read["verdict"] != "satisfied":
+            taken[uid] = text
     corpus.atomic_write(root / RECORD, json.dumps(held, indent=1, sort_keys=True) + "\n")
     # @req> REQ-56883985@rqfysDa6zJsO nvnhdq
     # @req> REQ-42425794@kH6UyKxI05Jq p34jiq
@@ -329,7 +330,7 @@ def accept(args):
                 "reason": reason, "rests": rests,
                 "commit": cite._git(root, "rev-parse", "HEAD").strip(),
                 "wording": wording(item),
-                "code": given_code(store, root, item, text),
+                "digests": prompt_digests(store, root, item, text),
                 "reading": {key: read[key] for key in ("verdict", "lines", "criteria", "issue")
                             if key in read}}
     # @req- xci43b

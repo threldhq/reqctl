@@ -5,6 +5,17 @@ from pathlib import Path
 from . import baseline, cite, corpus, history
 from .reach import Reach
 
+ITEMS = tuple(f"requirements/{folder}/" for folder in corpus.FOLDERS.values())
+
+
+@functools.cache
+def _item(text):
+    try:
+        data = corpus.loads(text, "an item", aliases=False)
+    except corpus.ReqctlError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
 
 @functools.cache
 def _scan(raw):
@@ -54,6 +65,16 @@ class Tree:
     def reach(self):
         return Reach(self.texts)
 
+    @functools.cached_property
+    def items(self):
+        held = {path: name for path, name in self.blobs.items()
+                if path.startswith(ITEMS) and path.endswith((".yml", ".yaml"))}
+        self.merges.fetch(held.values())
+        return {Path(path).stem: self.read(path) or "" for path in held}
+
+    def item(self, uid):
+        return _item(self.items.get(uid, ""))
+
 
 class Worktree(Tree):
     def read(self, path):
@@ -66,6 +87,11 @@ class Worktree(Tree):
     def texts(self):
         return {path: text for path, text in cite._sources(self.merges.root)
                 if text is not None}
+
+    @functools.cached_property
+    def items(self):
+        return {path.stem: corpus.read_text(path)
+                for path in corpus.item_files(self.merges.root)}
 
 
 # @req> REQ-48201419@XQdqCiZAh7Az fsrccc
@@ -92,6 +118,7 @@ class Merges:
             self.root, "rev-list", "--topo-order", "--reverse", "--parents",
             f"{commit}..HEAD", *apart).splitlines()]
 
+    @functools.cache
     def holds(self, later, commit):
         return not baseline._git(self.root, "merge-base", "--is-ancestor", commit,
                                  later).returncode

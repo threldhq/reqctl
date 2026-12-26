@@ -21,6 +21,7 @@ ROW = re.compile(r"(  \S+  .*?)(   [A-Z]+ -- not approved)?"
 FOLDER = Path(".reqctl") / "readings"
 RECORD = Path(".reqctl") / "readings.json"
 PASS = Path(".reqctl") / "pass.json"
+LAYOUT = "layout"
 
 
 # @req> REQ-18193596@UopUXdRz5j8F ctq62o
@@ -222,7 +223,7 @@ def accepted(was):
     if not (isinstance(was, dict) and was.get("accepted") is True):
         return {}
     return {key: was[key] for key in ("accepted", "reason", "rests", "commit", "wording",
-                                      "code", "reading") if key in was}
+                                      "digests", "reading") if key in was}
 
 
 def last(was, text):
@@ -236,61 +237,67 @@ def wording(item):
     return corpus.digest([item.data.get(key) for key in corpus.STATEMENT_STAMPED])
 
 
-def code_digests(uid, whole, tree):
-    held = {}
+def code_digests(uid, tree):
+    held, breaks = {}, {}
     for path, numbers in taken(uid, tree.citations, tree.reach).items():
         said = tree.texts[path].split("\n")
         held[path] = [said[number - 1].rstrip("\r") for number in numbers]
-    for path, text in whole.items():
-        held.setdefault(path, []).append(text)
-    return {f"the cited code in `{path}`": corpus.digest(lines)
-            for path, lines in held.items()}
+        breaks[path] = [at for at in range(1, len(numbers)) if numbers[at] != numbers[at - 1] + 1]
+    for path in corpus.mapping(tree.item(uid), corpus.WHOLE_FILES):
+        held.setdefault(path, []).append(tree.read(path))
+    return {LAYOUT: corpus.digest(breaks), **{
+        f"the cited code in `{path}`": corpus.digest(lines) for path, lines in held.items()}}
+
+
+def corpus_digests(uid, tree):
+    own = tree.item(uid)
+    stating = [(uid, uid, None), *((address, *corpus.split_address(address)) for address in
+                                   (*corpus.references(own), *corpus.concept_references(own)))]
+    stating += [(other, other, None) for other, text in tree.items.items()
+                if uid in text and tree.item(other).get("status") == "approved"
+                and corpus.mapping(tree.item(other), "relations").get(uid) == "constrains"]
+    return {f"what the corpus states of `{address}`": corpus.digest(
+                [corpus.cited_fields(name, tree.item(name), entry), tree.item(name).get("value")])
+            for address, name, entry in stating}
 
 
 # @req> REQ-48201419@XQdqCiZAh7Az d745aq
-def digests_in(root, item, rests, tree):
-    where = Path(os.path.relpath(item.path, root)).as_posix()
-    try:
-        data = corpus.loads(tree.read(where) or "", where, aliases=False)
-    except corpus.ReqctlError:
-        data = None
-    whole = {path: text for path in corpus.mapping(data if isinstance(data, dict) else {},
-                                                   corpus.WHOLE_FILES)
-             if (text := tree.read(path)) is not None}
-    held = code_digests(item.uid, whole, tree)
+def digests_in(root, uid, rests, tree):
+    held = {**code_digests(uid, tree), **corpus_digests(uid, tree)}
     for name in rests:
         said = tree.read(Path(os.path.relpath(root / name, root)).as_posix())
         held[f"`{name}`"] = None if said is None else corpus.digest(said)
     return held
 
 
-def given_code(store, root, item, text):
+def prompt_digests(store, root, item, text):
     here = Merges(root).here
     files = corpus.mapping(item.data, corpus.WHOLE_FILES)
     if text != prompt(store, root, item.uid, files, here.citations, here.reach, here.texts):
         return None
-    return digests_in(root, item, (), here)
+    return digests_in(root, item.uid, (), here)
 
 
 def differing(was, now):
-    return sorted(name for name in {**was, **now} if was.get(name) != now.get(name))
+    return sorted(name for name in {**was, **now}
+                  if name != LAYOUT and was.get(name) != now.get(name))
 
 
 # @req> REQ-48201419@XQdqCiZAh7Az kuhrnn
 # @req> REQ-42425794@kH6UyKxI05Jq hlgcfd
 # @req> REQ-83866154@cMu_MhyJCIu_ a7q46f
 def changes_since(merges, was, state):
-    given = {**was["code"], **{f"`{name}`": then for name, then in was["rests"].items()}}
+    given = {**was["digests"], **{f"`{name}`": then for name, then in was["rests"].items()}}
     line, brought, merged = {was["commit"]}, [], False
     for commit, *parents in (merges.since(was["commit"])
                              if merges.holds("HEAD", was["commit"]) else []):
-        held = [one for one in parents if one in line]
+        held = [one for one in parents if one in line or merges.holds(was["commit"], one)]
         if not held:
             continue
         line.add(commit)
         others = [one for one in parents if one not in held]
-        before, after = merges.tree(held[0]), merges.tree(commit)
-        now, changed = state(after), differing(state(before), state(after))
+        then, now = state(merges.tree(held[0])), state(merges.tree(commit))
+        changed = differing(then, now)
         if len(parents) != 2 or not merges.mainline.issuperset(others):
             own = [name for name in changed if now.get(name) != given.get(name)]
             if own:
@@ -307,9 +314,7 @@ def changes_since(merges, was, state):
                     "merges it"), brought
         if others:
             brought += [(commit, changed)] if changed else []
-            merged = merged or bool(changed) or any(
-                path.startswith("requirements/") or f"the cited code in `{path}`" in now
-                for path in differing(before.blobs, after.blobs))
+            merged = merged or bool(changed) or then[LAYOUT] != now[LAYOUT]
     head = cite._git(merges.root, "rev-parse", "HEAD").strip()
     if head not in line:
         return (f"no line of this branch's own commits leads from commit {was['commit'][:7]}, "
@@ -327,17 +332,18 @@ def changes_since(merges, was, state):
 # @req> REQ-42425794@kH6UyKxI05Jq fkgcil
 def carry_fault(store, root, merges, was, now, text):
     if not all(isinstance(was.get(key), kind) for key, kind in (
-            ("commit", str), ("wording", str), ("code", (dict, type(None))), ("reading", dict))):
+            ("commit", str), ("wording", str), ("digests", (dict, type(None))),
+            ("reading", dict))):
         return ("it was recorded without its commit and the reading accepted, as an earlier "
                 "release records it -- record it again")
     item = corpus.find(store, was["uid"])
     if wording(item) != was["wording"]:
         return "the text or acceptance criteria of the item changed"
-    if was["code"] is None:
+    if was["digests"] is None:
         return ("what the prompt it was recorded against holds had changed before it was "
                 "recorded -- record it again")
     fault, brought = changes_since(merges, was, functools.cache(
-        functools.partial(digests_in, root, item, tuple(was["rests"]))))
+        functools.partial(digests_in, root, item.uid, tuple(was["rests"]))))
     if fault:
         return fault
     said = "; ".join(f"the merge {merge[:7]} of origin's default branch changed "
