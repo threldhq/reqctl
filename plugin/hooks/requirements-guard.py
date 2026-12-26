@@ -89,6 +89,16 @@ REDIRECTION = re.compile(r"\d*(?:<<<|<>|>\||>>|<<|<|>)")
 SHELLS = ("sh", "bash", "dash", "zsh", "ksh")
 ECHO_FLAGS = re.compile(r"-[neE]+")
 FIND_RUNS = ("-exec", "-execdir", "-ok", "-okdir")
+FIND_READS = (
+    "-H", "-L", "-P", "-not", "-a", "-and", "-o", "-or", "-daystart", "-follow", "-nowarn", "-regextype",
+    "-warn", "-depth", "-maxdepth", "-mindepth", "-mount", "-noleaf", "-xdev", "-ignore_readdir_race",
+    "-noignore_readdir_race", "-amin", "-anewer", "-atime", "-cmin", "-cnewer", "-context", "-ctime",
+    "-empty", "-false", "-fstype", "-gid", "-group", "-ilname", "-iname", "-inum", "-iwholename",
+    "-iregex", "-links", "-lname", "-mmin", "-mtime", "-name", "-newer", "-nouser", "-nogroup", "-path",
+    "-perm", "-regex", "-readable", "-writable", "-executable", "-wholename", "-size", "-true", "-type",
+    "-uid", "-used", "-user", "-xtype", "-print0", "-printf", "-print", "-ls", "-prune", "-quit")
+FIND_ALONE = re.compile(
+    r"""[ \t\n]*find(?:[ \t]+(?:[A-Za-z0-9_./:,@%+-]|'[ -&(-~]*'|"[ #%-\[\]-_a-~]*")+)*(?:[ \t]+2>/dev/null)?[ \t\n]*""")
 CHDIR = re.compile(r"--c.*|-[^-]*[CD].*")
 FUNCTION = re.compile(r"(?:function\s+)?([^\s()]+)\s*\(\s*\)|function\s+(\S+)")
 READ_OPTIONS = ("-C", "--git-dir", "--work-tree", "-c")
@@ -1244,6 +1254,16 @@ def lists_files(words):
             or words[:1] == ["file"] and short_flagged(words[1:], "f"))
 
 
+@functools.cache
+def find_lists(text):
+    return bool(FIND_ALONE.fullmatch(text)) and all(
+        not word.startswith("-") or word in FIND_READS for word in shlex.split(text))
+
+
+def only_lists(said):
+    return CALL.get("bash") and all(map(find_lists, (said, *CALL_TEXT["said"])))
+
+
 def sink_runs(words):
     tool, *rest = words or [""]
     if tool == "awk":
@@ -1964,7 +1984,7 @@ def refuse_moving_origin_head(words, here):
 # @req> REQ-75564975@kR-BIGM3krAM 2ospre
 def writes_origin_head(said, plain, here, pattern=ORIGIN_HEAD_FILE):
     if ">" not in said and (plain == "git" and not OUTPUT_FLAG.search(said)
-                            and "-o" not in tokens_of(said) or READ.search(said)):
+                            and "-o" not in tokens_of(said) or READ.search(said)) or only_lists(said):
         return False
     paths = [os.path.normpath(os.path.join(here, os.path.expanduser(alt.lstrip("<>&|0123456789"))))
              for word in tokens_of(said) for alt in bounded(word)]
@@ -3712,7 +3732,8 @@ def judge_shell(raw, cwd, stdin=(), parents=True, inherited=None, fed=(), passed
         if running:
             deny(NOT_A_KNOWN_READ.format(target=running))
         for part in pipeline:
-            if (READ.search(part) and not READ_OUTPUT.search(part)) or GIT_READ.search(part) or TEST.match(part):
+            if ((READ.search(part) and not READ_OUTPUT.search(part)) or GIT_READ.search(part) or TEST.match(part)
+                    or only_lists(part)):
                 continue
             sink = SINK.search(part)
             if (part not in naming and sink and not SINK_WRITES.search(part) and not (
@@ -4231,6 +4252,8 @@ def confine_agent(entry, agent, tool, args, cwd):
 
 def decide(data: dict) -> "str | None":
     tool = str(data.get("tool_name") or "")
+    # @req> REQ-22704490@u7IClIQOfStA hocc3e
+    CALL["bash"] = tool == "Bash"
     args = data.get("tool_input")
     # @req+ REQ-18701923@7CvKXOjSI6Kb hyuozw
     if not isinstance(args, dict):
