@@ -53,7 +53,7 @@ def printed(base, head):
     if done.returncode:
         raise SystemExit(f"::error::reqctl evidence cannot print the evidence block "
                          f"of {head}: {done.stderr.strip()}")
-    return done.stdout.splitlines()
+    return done.stdout.split("\n")
 
 
 def through_gate_steps(lines):
@@ -114,7 +114,7 @@ def linked(body, repository, token):
                     dict.fromkeys(re.findall(LINK.format(re.escape(repository)), line))]
         block = joined(comments)
         if block and block.split("\n")[0] == OPENS:
-            yield line, block.rstrip("\n")
+            yield line, block.rstrip()
         elif comments and (STATED in line or any(
                 f"\n{OPENS}\n" in f"\n{comment}\n" for comment in comments)):
             yield line, None

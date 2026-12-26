@@ -3,8 +3,8 @@ assessed:
   REQ-26348048: dO_Gl0jDkIUEm2skCQewij18rHx06WPU7dEVq-j7rWk
   evidence_block: NNko08RAUvAJqcGRAdeATWRx5Y8WVwAV-KnqN8BjJ3U
 citations:
-  kx2yc2: DE8lnv8_kl8mFZyoJqv9czTfYkzx8ovT8Pfk9W8vs7A
-  mxzamt: vCCcxwwZPO752T4a2y9oMXcx3b_PofaW9ky0ZDdpim0
+  kx2yc2: eAWjSOVFq0WSNH_6wHM6GAIKNBTdARys6VNMyNSA3-s
+  mxzamt: _pDCMGV1PyBt5E9A4_xdXzZyXEDRs_d3jHr8rsi9z8k
 priority: medium
 relations:
   REQ-26348048: depends_on

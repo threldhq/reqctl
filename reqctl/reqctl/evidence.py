@@ -129,4 +129,4 @@ def block(data):
 
 # @req> REQ-88663522@IToaawkIDUhY kx2yc2
 def line(data):
-    return f"Evidence of commit {data['head']}, digest {corpus.digest(block(data))}"
+    return f"Evidence of commit {data['head']}, digest {corpus.digest(block(data).rstrip())}"
