@@ -39,7 +39,7 @@ Set aside what an agent left -- `git reset --soft` to the commit recorded
 before the step, then `git stash` -- rather than taking it as a finding.
 <!-- @req- 6nhtiz -->
 
-<!-- @req+ REQ-52512923@Yft4Zq-0-DMZ abvyex -->
+<!-- @req+ REQ-52512923@yvbBn0KC2yEp abvyex -->
 Run `reqctl trace --base origin/HEAD`, whose base is origin's default branch,
 and read the branch's diff for each behavioural change. On finding one no
 approved requirement governs, stop the pass and put a question for the owner

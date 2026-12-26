@@ -61,7 +61,7 @@ def read(tree, root, ref):
                for uid in compared["touches"]]
     # @req> REQ-34657590@ZhBfEGE4gcUK smylog
     valid = not validate.run(root)
-    # @req+ REQ-50410350@TUylyZq4Y6oY 53uvyo
+    # @req+ REQ-50410350@MoIn4XdIUc8p 53uvyo
     traced = graph.trace(tree, root, base=ref)
     traces = not traced["problems"]
     # @req- 53uvyo
@@ -123,7 +123,7 @@ def block(data):
              *_touched(data["touches"]), "", "### Checks", ""]
     # @req> REQ-34657590@ZhBfEGE4gcUK msqtrb
     lines.append(f"- `reqctl validate`: {PASSES[data["validate"]]}")
-    # @req> REQ-50410350@TUylyZq4Y6oY japrql
+    # @req> REQ-50410350@MoIn4XdIUc8p japrql
     lines.append("- `reqctl trace`, given the base branch: reports "
                  f"{'no' if data["trace"] else 'a'} problem")
     # @req> REQ-68666834@K2VOkNuCJr0P yorksu

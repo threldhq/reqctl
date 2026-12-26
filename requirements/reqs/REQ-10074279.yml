@@ -13,7 +13,7 @@ assessed:
   plugin_components: s2dyMv0bqBLikol-bQSG8IugVKPeykK_j4LeT8CL0Js
   plugin_components.implement_skill: 5hkrbYkTWWxIYISzmXI8yAAHPAqgg1ySzemSatgXU-0
 citations:
-  vlm5uy: 9lE33VHfde_KHbr7UoNZOSbFMZa9wJUTAtYRarh1YFI
+  vlm5uy: bCJenzZBrxywRQ1-XJI5oC8kKbkG2XCQCK1V-Z6cFlE
 priority: medium
 relations:
   REQ-27097724: depends_on

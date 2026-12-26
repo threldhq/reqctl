@@ -404,7 +404,7 @@ def prompts(store, root, ref):
     return {uid: prompt(store, root, uid, here) for uid in touches}
 
 
-# @req> REQ-30077988@Ugzat0welz0c 7rvm24
+# @req> REQ-30077988@viQSErqpSmmD 7rvm24
 # @req> REQ-20612769@_5z20K3chhuG vup552
 def unsettled(store, root, ref):
     held, merges = records(root), Merges(root)
@@ -422,7 +422,7 @@ def unsettled(store, root, ref):
 
 
 # @req> REQ-23123938@pNzjD3R4wwAe g3ymgd
-# @req> REQ-30077988@Ugzat0welz0c uowvyt
+# @req> REQ-30077988@viQSErqpSmmD uowvyt
 # @req> REQ-97448674@7nYNwvtD7kYb prhtib
 def record(store, root, ref):
     traced = graph.trace(store, root, base=ref)
