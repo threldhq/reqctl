@@ -220,6 +220,7 @@ jobs:
       # @req> GUARD-96921479@ksfBttfAw3Eo onfcsd
       # @req> GUARD-18622764@ULOt1k3TXEDZ 5gle2d
       # @req> GUARD-79541330@qc4r3nmNczrw ewc37f
+      # @req> GUARD-93190545@RCw7YnGzhtGm pj5c5q
       - name: The pull request links the evidence block of its head
         if: github.event_name == 'pull_request'
         env:

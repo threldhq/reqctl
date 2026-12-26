@@ -1,5 +1,4 @@
 import ast
-import functools
 import io
 import keyword
 import posixpath
@@ -29,7 +28,6 @@ IDENTIFIER = re.compile(r"[A-Za-z_$][\w$]*\Z")
 CONTINUING = re.compile(r"(?!\+\+\Z|--\Z)[-+*/%&|^!<>=?:~]+\Z|[(\[,.]\Z|\.\.\.\Z")
 OPENS, CLOSES = "{([", "})]"
 BINDINGS = ("const", "let", "var")
-_parsed = functools.cache(ast.parse)
 
 # @req+ REQ-59827868@VUQQ5OsZyU_4 4pmkcf
 DEFINED = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
@@ -137,7 +135,7 @@ class Reach:
         table = self.tables[path] = {}
         scopes = self.scopes[path] = {}
         try:
-            tree = _parsed(self.texts[path])
+            tree = ast.parse(self.texts[path])
         except (SyntaxError, ValueError):
             return table
         for within in _defined(tree.body):
