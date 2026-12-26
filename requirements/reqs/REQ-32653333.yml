@@ -1,0 +1,20 @@
+acceptance_criteria: []
+assessed:
+  REQ-38288492: 4l6tMNjp19tHWkQ-hdjWGsk1nF7xt13STtYleHnWmkg
+  REQ-42980978: asJGWeXKAjDI2t4-Ty3P59O12Mfg1eMroux6cw28AaA
+  REQ-90700416: AGFmCuLqPUC4--GB_pwIhxKPL8sKBO5RXxLmkKRMC08
+  plugin_components: s2dyMv0bqBLikol-bQSG8IugVKPeykK_j4LeT8CL0Js
+  plugin_components.session_rules_hook: Tx3G6OYhH7nRFUOqsuRQHgaWPeNfTfpLxgkfH_ZuAXM
+  pull_request_body_limit: zrNsPM2xIy-APG3zkrCfzU7LfObnNjmvYc74Xch7w4w
+  pull_request_body_limit.*: 8OrVrLPrXZWxXx6ELj4SrfWojpYHLuRPUmIuXHxu2Yw
+priority: medium
+relations:
+  REQ-38288492: depends_on
+  REQ-42980978: constrains
+  REQ-90700416: depends_on
+status: approved
+text: The product shall state, in the ${plugin_components.session_rules_hook}, that
+  the body of each pull request the session opens holds no more than ${pull_request_body_limit}
+  words in all.
+type: functional
+verification: inspection

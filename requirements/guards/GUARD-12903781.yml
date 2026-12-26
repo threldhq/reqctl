@@ -1,0 +1,18 @@
+acceptance_criteria:
+- given: a session start whose report on the corpus is cut short
+  then: nothing of the body is cut with it
+  when: the session starts
+- given: a session start that states the last start's report again
+  then: the body stated is the one the issue holds at that start
+  when: the session starts
+- given: an issue whose body cannot be read
+  then: the build states that the body could not be read
+  when: a session starts
+- given: a CLAUDE.md that names no current-state issue
+  then: the build states that it names none
+  when: a session starts
+assessed: {}
+relations: {}
+status: approved
+text: When a session starts, the build shall state the body, and no comment, of the
+  issue that CLAUDE.md names as the current-state issue.
