@@ -1,0 +1,18 @@
+acceptance_criteria:
+- given: a branch for which trace reports a [statement citation](statement_citation)
+    as behind the corpus and reports no problem
+  then: reqctl trace ends with a zero exit status
+  when: trace is given the branch's base branch
+assessed:
+  REQ-27097724: WuK_Hn1OEs1s_m_AQxFGudO16pcqblXg-Ue-pL1GA0A
+  REQ-53246456: QyWuIwzUUElOOFmRJAzYcuHwkEJPq6DYtFEg25rMlBw
+  statement_citation: APYD4GmY1GSiHqi1bntb5y7Hs2Xco_NU6OX_CZiAZzs
+priority: medium
+relations:
+  REQ-27097724: depends_on
+  REQ-53246456: depends_on
+status: approved
+text: When trace is given a base branch and reports no problem, the product shall
+  end reqctl trace with a zero exit status.
+type: functional
+verification: inspection

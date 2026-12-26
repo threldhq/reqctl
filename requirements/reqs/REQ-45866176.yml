@@ -1,0 +1,18 @@
+acceptance_criteria: []
+assessed:
+  REQ-27097724: WuK_Hn1OEs1s_m_AQxFGudO16pcqblXg-Ue-pL1GA0A
+  REQ-38288492: 4l6tMNjp19tHWkQ-hdjWGsk1nF7xt13STtYleHnWmkg
+  REQ-90700416: AGFmCuLqPUC4--GB_pwIhxKPL8sKBO5RXxLmkKRMC08
+  plugin_components: s2dyMv0bqBLikol-bQSG8IugVKPeykK_j4LeT8CL0Js
+  plugin_components.session_rules_hook: Tx3G6OYhH7nRFUOqsuRQHgaWPeNfTfpLxgkfH_ZuAXM
+priority: medium
+relations:
+  REQ-27097724: depends_on
+  REQ-38288492: depends_on
+  REQ-90700416: depends_on
+status: approved
+text: The product shall state, in the ${plugin_components.session_rules_hook}, that
+  the session verifying code runs reqctl trace given the base branch that the product
+  compares the branch against until reqctl trace reports no problem.
+type: functional
+verification: inspection

@@ -4,18 +4,27 @@ acceptance_criteria:
     and hands off only once both succeed
   when: the session fixes the cause
 assessed:
+  REQ-27097724: WuK_Hn1OEs1s_m_AQxFGudO16pcqblXg-Ue-pL1GA0A
   REQ-38288492: 4l6tMNjp19tHWkQ-hdjWGsk1nF7xt13STtYleHnWmkg
+  REQ-57367860: Ru8k-xWkVYxOm_vpuW8ZCzMid813EjVKH-zXhOkkfkA
+  REQ-58680013: gYetTT01BrqyMLEQLqqanZvkf22lwcUfeogzqrtbCLg
+  REQ-65012756: V_-1aEEZWCryvf-L1uuoy1tJwdDV8rtD0GmZQThaKNs
   plugin_components: s2dyMv0bqBLikol-bQSG8IugVKPeykK_j4LeT8CL0Js
   plugin_components.implement_skill: 5hkrbYkTWWxIYISzmXI8yAAHPAqgg1ySzemSatgXU-0
 citations:
   vlm5uy: 9lE33VHfde_KHbr7UoNZOSbFMZa9wJUTAtYRarh1YFI
 priority: medium
 relations:
+  REQ-27097724: depends_on
   REQ-38288492: depends_on
+  REQ-57367860: depends_on
+  REQ-58680013: depends_on
+  REQ-65012756: depends_on
 status: approved
 text: The product shall state, in the ${plugin_components.implement_skill}, that the
-  session, once it has written code, runs reqctl validate and then reqctl trace, and
-  runs both again after each fix until both succeed, showing their output rather than
-  asserting that they passed.
+  session, once it has written code, runs reqctl validate and then reqctl trace given
+  the base branch that the product compares the branch against, and runs both again
+  after each fix until both succeed, showing their output rather than asserting that
+  they passed.
 type: functional
 verification: inspection

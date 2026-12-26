@@ -5,12 +5,14 @@ acceptance_criteria:
 - given: reqctl export writing the corpus
   then: reqctl ends with a non-zero exit status
   when: the reader of the output stops reading before the export is all written
-assessed: {}
+assessed:
+  REQ-65012756: V_-1aEEZWCryvf-L1uuoy1tJwdDV8rtD0GmZQThaKNs
 citations:
   7fex4d: BwSF-6l-aH6uyNTG3NDSLS5_rdX0TqinewTCSvmTUnk
   ihfdn7: 1vsEcoCKMiYBkGMKc8zk8_gFnvU6ttl7JTNI9FIDhdY
 priority: medium
-relations: {}
+relations:
+  REQ-65012756: constrains
 status: approved
 text: If the reader of a reqctl command's output stops reading before the command
   has finished writing, then the product shall end the command with a non-zero exit
