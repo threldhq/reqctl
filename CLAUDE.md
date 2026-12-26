@@ -37,9 +37,8 @@ When rules conflict, higher wins.
 
 Every bug and every request from the owner becomes a GitHub issue before it
 becomes a requirement or a fix. Search the open issues first and reuse a match.
-Every pull request that follows from one names it in its body: `Closes #N` on
-the one that finishes it, `Refs #N` on the rest. A pull request nothing asked
-for, such as a dependency bump, names none.
+Every pull request Dependabot did not open names an issue in its body:
+`Closes #N` on the one that finishes it, `Refs #N` on the rest.
 
 Every change to what `reqctl`, `reqportal` or `elucidate` does cites a governing
 approved requirement, a fix included. If none exists, stop and ask the owner to
@@ -63,8 +62,9 @@ GUARD-93589588.
 The plugin prints its session rules when a session starts and after each
 compaction, and they are not repeated here: the corpus read and written through
 `reqctl` alone, `reqctl context` before implementing, citing with `reqctl tag`,
-re-pinning, and the corpus pull request that travels alone, after which every
-other pull request is refused until the next one re-pins. A session or subagent
+re-pinning, and the corpus pull request that travels alone, after which `main`
+is red on traceability and the re-pin is the next work; CI gives a pull request
+touching no stale citation a notice, not a refusal. A session or subagent
 that does not hold them reads `plugin/hooks/session-rules.md` before working.
 
 The hook backs two of those rules. It refuses a Read, Grep, Glob or shell
@@ -132,10 +132,11 @@ before commit. No test is committed, and no requirement is drafted with
 its statement says, of correctness or against regression, because the test and
 the code come from the same understanding.
 
-`python .github/verify.py` runs the gates: it reads the `check` job from
-`.github/workflows/ci.yml` and runs the steps CI would run for this tree, so a
-session runs what CI runs rather than a subset it recalled. Read what it
-skipped — a step skipped for provisioning is checked only by CI.
+`python .github/verify.py` runs the gates: it reads every job of
+`.github/workflows/ci.yml` and `.github/workflows/corpus-gates.yml` and runs the
+steps CI would run for this tree, so a session runs what CI runs rather than a
+subset it recalled. Read what it skipped — a step skipped for provisioning is
+checked only by CI.
 
 A task is called complete only by stating what was checked: the statements the
 code was read against and the gates that ran. Where only use can show it works,
