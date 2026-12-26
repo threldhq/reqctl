@@ -136,27 +136,18 @@ class Merges:
 
     @functools.cache
     def remade(self, first, second):
-        done = baseline._git(self.root, "merge-tree", "--write-tree", "--no-messages", "-z",
-                             first, second)
-        if done.returncode not in (0, 1):
-            return None
-        name, *rows = done.stdout.split("\0")
-        made, stages = self.tree(name), {}
-        for meta, _, path in (row.partition("\t") for row in rows if row):
-            _, blob, stage = meta.split()
-            stages.setdefault(path, {})[stage] = blob
-        if not stages:
-            return made, made
-        ours, theirs = dict(made.blobs), dict(made.blobs)
-        for path, staged in stages.items():
-            said = made.read(path) or ""
-            marked = corpus.CONFLICTED.search(said)
-            for side, stage, text in zip((ours, theirs), "23", corpus.sides(said)):
-                if marked:
-                    side[path] = corpus.digest(text)
-                    self.raw[side[path]] = text.encode()
-                elif stage in staged:
-                    side[path] = staged[stage]
-                else:
-                    side.pop(path, None)
-        return Tree(self, ours), Tree(self, theirs)
+        sides = []
+        for favoured, own in (("ours", "2"), ("theirs", "3")):
+            done = baseline._git(self.root, "merge-tree", "--write-tree", "--no-messages",
+                                 "-z", "-X", favoured, first, second)
+            if done.returncode not in (0, 1):
+                return None
+            name, *rows = done.stdout.split("\0")
+            blobs = dict(self.tree(name).blobs)
+            stages = [(*meta.split(), path) for meta, _, path in
+                      (row.partition("\t") for row in rows if row)]
+            for *_, path in stages:
+                blobs.pop(path, None)
+            blobs |= {path: blob for _, blob, stage, path in stages if stage == own}
+            sides.append(Tree(self, blobs) if stages else self.tree(name))
+        return sides

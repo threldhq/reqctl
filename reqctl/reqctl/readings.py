@@ -22,6 +22,7 @@ FOLDER = Path(".reqctl") / "readings"
 RECORD = Path(".reqctl") / "readings.json"
 PASS = Path(".reqctl") / "pass.json"
 LAYOUT = "layout"
+UNSTATED = ("assessed", "relations", "status", corpus.CITATION_LIST, corpus.WHOLE_FILES)
 
 
 # @req> REQ-18193596@UopUXdRz5j8F ctq62o
@@ -237,6 +238,7 @@ def wording(item):
     return corpus.digest([item.data.get(key) for key in corpus.STATEMENT_STAMPED])
 
 
+# @req> REQ-48201419@XQdqCiZAh7Az vsmnvs
 def code_digests(uid, tree):
     held, breaks = {}, {}
     for path, numbers in taken(uid, tree.citations, tree.reach).items():
@@ -249,16 +251,17 @@ def code_digests(uid, tree):
         f"the cited code in `{path}`": corpus.digest(lines) for path, lines in held.items()}}
 
 
+# @req> REQ-48201419@XQdqCiZAh7Az 5exhui
 def corpus_digests(uid, tree):
     own = tree.item(uid)
-    stating = [(uid, uid, None), *((address, *corpus.split_address(address)) for address in
-                                   (*corpus.references(own), *corpus.concept_references(own)))]
-    stating += [(other, other, None) for other, text in tree.items.items()
+    stating = {uid, *(corpus.split_address(address)[0] for address in
+                      (*corpus.references(own), *corpus.concept_references(own)))}
+    stating |= {other for other, text in tree.items.items()
                 if uid in text and tree.item(other).get("status") == "approved"
-                and corpus.mapping(tree.item(other), "relations").get(uid) == "constrains"]
-    return {f"what the corpus states of `{address}`": corpus.digest(
-                [corpus.cited_fields(name, tree.item(name), entry), tree.item(name).get("value")])
-            for address, name, entry in stating}
+                and corpus.mapping(tree.item(other), "relations").get(uid) == "constrains"}
+    return {f"what the corpus states of `{name}`": corpus.digest(
+                {key: value for key, value in tree.item(name).items() if key not in UNSTATED})
+            for name in stating}
 
 
 # @req> REQ-48201419@XQdqCiZAh7Az d745aq
@@ -288,7 +291,7 @@ def differing(was, now):
 # @req> REQ-83866154@cMu_MhyJCIu_ a7q46f
 def changes_since(merges, was, state):
     given = {**was["digests"], **{f"`{name}`": then for name, then in was["rests"].items()}}
-    line, brought, merged = {was["commit"]}, [], False
+    line, committed, brought, merged = {was["commit"]}, set(), [], False
     for commit, *parents in (merges.since(was["commit"])
                              if merges.holds("HEAD", was["commit"]) else []):
         held = [one for one in parents if one in line or merges.holds(was["commit"], one)]
@@ -296,12 +299,13 @@ def changes_since(merges, was, state):
             continue
         line.add(commit)
         others = [one for one in parents if one not in held]
-        then, now = state(merges.tree(held[0])), state(merges.tree(commit))
-        changed = differing(then, now)
+        before, now = [state(merges.tree(one)) for one in held], state(merges.tree(commit))
+        changed = sorted({name for then in before for name in differing(then, now)})
         if len(parents) != 2 or not merges.mainline.issuperset(others):
             own = [name for name in changed if now.get(name) != given.get(name)]
             if own:
                 return f"commit {commit[:7]} changed {', '.join(own)}", brought
+            committed.update(changed)
             continue
         sides = merges.remade(*parents)
         if sides is None:
@@ -314,16 +318,19 @@ def changes_since(merges, was, state):
                     "merges it"), brought
         if others:
             brought += [(commit, changed)] if changed else []
-            merged = merged or bool(changed) or then[LAYOUT] != now[LAYOUT]
+            merged = merged or bool(changed) or any(
+                then[LAYOUT] != now[LAYOUT] for then in before)
     head = cite._git(merges.root, "rev-parse", "HEAD").strip()
     if head not in line:
         return (f"no line of this branch's own commits leads from commit {was['commit'][:7]}, "
                 "recorded with it, to HEAD"), brought
+    uncommitted = {*differing(given, state(merges.tree(was["commit"])))} - committed
     at_head, here = state(merges.tree(head)), state(merges.here)
-    stray = [name for name in differing(at_head, here) if here.get(name) != given.get(name)]
-    if stray:
-        return (f"{', '.join(stray)} stands in the working tree neither as accepted nor as "
-                "HEAD holds it"), brought
+    loose = [name for name in differing(given, here)
+             if name in uncommitted or here.get(name) != at_head.get(name)]
+    if loose:
+        return (f"{', '.join(loose)} stands otherwise than accepted, and no commit since "
+                "shows the change"), brought
     return None if merged else ("what it was recorded against changed, and by no merge of "
                                 "origin's default branch"), brought
 

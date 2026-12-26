@@ -181,7 +181,7 @@ def take(_):
     built = sorted(folder.glob("*.md")) if folder.is_dir() else []
     # @req> REQ-42425794@kH6UyKxI05Jq d2nbmi
     head = corpus.read_text(root / HEAD).strip() if (root / HEAD).is_file() else None
-    needed, unsettled = {}, {}
+    needed, unsettled, again = {}, {}, any(folder.glob("searching-*.js"))
     for where in built:
         # @req> REQ-69173794@fzaCORJxLXi5 grd57x
         uid, text = where.stem, corpus.read_text(where)
@@ -197,6 +197,9 @@ def take(_):
         read = returned(reply, text)
         # @req+ REQ-42425794@kH6UyKxI05Jq vbzmow
         was = held.get(at) if isinstance(held.get(at), dict) else {}
+        if read is None and again and "searching" in was:
+            print(f"{uid}: its searching reader's reply is taken already")
+            continue
         held[at] = {"uid": uid, "head": head, **(read or {"verdict": None, "lines": []}),
                     **({"files": was["files"]} if "files" in was else {}),
                     **accepted(was)}
