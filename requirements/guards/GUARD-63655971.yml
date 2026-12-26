@@ -1,0 +1,8 @@
+acceptance_criteria: []
+assessed:
+  claude_md_line_limit: XaBsRAWzJNni4h9vTsz_hdHoHt6UtL2WmzrXpGhDvlM
+  claude_md_line_limit.*: I9UhVKVYFaS7LznIUa7FkEDKmU-_0ZYz79WKeMli8wM
+relations: {}
+status: approved
+text: If CLAUDE.md at the root of the repository holds more than ${claude_md_line_limit}
+  lines, then the build shall refuse the change.

@@ -1,0 +1,8 @@
+assessed: {}
+entries:
+  '500': {}
+kind: parameter
+name: pull_request_body_limit
+status: approved
+text: the most words the body of a pull request may hold
+value_type: count
