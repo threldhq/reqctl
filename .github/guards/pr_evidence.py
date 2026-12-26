@@ -79,7 +79,7 @@ def said(path, token):
     try:
         return (asked(path, token)["body"] or "").replace("\r\n", "\n")
     except (urllib.error.URLError, TimeoutError, ValueError, KeyError, TypeError) as broken:
-        if getattr(broken, "code", None) in (404, 410):
+        if getattr(broken, "code", None) in (404, 410) and "/comments/" in path:
             return ""
         raise SystemExit(f"::error::cannot read {path}: {broken!r} -- run the check "
                          "again") from broken
@@ -188,7 +188,7 @@ def main():
         found += mismatched(blocks, want, head)
     for fault in found:
         print(f"::error::{fault} -- {REMEDY.format(head=head)}")
-    if not found:
+    if blocks and not found:
         print(f"{len(blocks)} evidence block(s) linked, each stated and held as of {head}")
     return 1 if found else 0
 

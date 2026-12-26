@@ -13,8 +13,8 @@ def _item(text):
     try:
         data = corpus.loads(text, "an item", aliases=False)
     except corpus.ReqctlError:
-        return {}
-    return data if isinstance(data, dict) else {}
+        data = None
+    return data if isinstance(data, dict) else {"unread": text}
 
 
 @functools.cache
@@ -72,8 +72,13 @@ class Tree:
         self.merges.fetch(held.values())
         return {Path(path).stem: self.read(path) or "" for path in held}
 
-    def item(self, uid):
-        return _item(self.items.get(uid, ""))
+    @functools.cached_property
+    def named(self):
+        return {corpus.name_of(uid, _item(text)): uid for uid, text in self.items.items()
+                if corpus.kind_for_uid(uid) in ("parameter", "term", "data")}
+
+    def item(self, name):
+        return _item(self.items.get(name) or self.items.get(self.named.get(name), ""))
 
 
 class Worktree(Tree):
@@ -141,7 +146,7 @@ class Merges:
             done = baseline._git(self.root, "--attr-source", first, "merge-tree", "--write-tree",
                                  "--no-messages", "-z", "-X", favoured, first, second)
             if done.returncode not in (0, 1):
-                return None
+                return done.stderr.strip().partition("\n")[0]
             name, *rows = done.stdout.split("\0")
             blobs = dict(self.tree(name).blobs)
             stages = [(*meta.split(), path) for meta, _, path in

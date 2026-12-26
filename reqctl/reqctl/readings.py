@@ -306,8 +306,8 @@ def changes_since(merges, was, state):
             committed.update(changed)
             continue
         sides = merges.remade(*parents)
-        if sides is None:
-            return f"git cannot make the merge {commit[:7]} again to compare it", brought
+        if isinstance(sides, str):
+            return f"git cannot make the merge {commit[:7]} again to compare it: {sides}", brought
         ours, theirs = map(state, sides)
         if met := differing(ours, theirs):
             return f"the merge {commit[:7]} met a conflict in {', '.join(met)}", brought
