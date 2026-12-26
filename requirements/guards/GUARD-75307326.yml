@@ -1,0 +1,11 @@
+acceptance_criteria:
+- given: a body over the limit only because of the lines that link its comments
+  then: the build refuses the pull request
+  when: the build checks the pull request
+assessed:
+  pull_request_body_limit: zrNsPM2xIy-APG3zkrCfzU7LfObnNjmvYc74Xch7w4w
+  pull_request_body_limit.*: 8OrVrLPrXZWxXx6ELj4SrfWojpYHLuRPUmIuXHxu2Yw
+relations: {}
+status: approved
+text: If the body of a pull request that dependabot did not open holds more than ${pull_request_body_limit}
+  words in all, then the build shall refuse the pull request.

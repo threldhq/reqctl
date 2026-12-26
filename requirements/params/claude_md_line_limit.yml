@@ -1,0 +1,8 @@
+assessed: {}
+entries:
+  '200': {}
+kind: parameter
+name: claude_md_line_limit
+status: approved
+text: the most lines the CLAUDE.md at the root of the repository may hold
+value_type: count

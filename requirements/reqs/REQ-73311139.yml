@@ -1,0 +1,24 @@
+acceptance_criteria:
+- given: two issues that cannot be stated apart
+  then: the session makes them one issue first
+  when: work on them would start
+- given: a merged pull request that changed the corpus and left code citing statements
+    it changed
+  then: one pull request re-pins them all
+  when: the session re-pins those [statement citations](statement_citation)
+assessed:
+  REQ-38288492: 4l6tMNjp19tHWkQ-hdjWGsk1nF7xt13STtYleHnWmkg
+  REQ-90700416: AGFmCuLqPUC4--GB_pwIhxKPL8sKBO5RXxLmkKRMC08
+  plugin_components: s2dyMv0bqBLikol-bQSG8IugVKPeykK_j4LeT8CL0Js
+  plugin_components.session_rules_hook: Tx3G6OYhH7nRFUOqsuRQHgaWPeNfTfpLxgkfH_ZuAXM
+  statement_citation: APYD4GmY1GSiHqi1bntb5y7Hs2Xco_NU6OX_CZiAZzs
+priority: medium
+relations:
+  REQ-38288492: depends_on
+  REQ-90700416: depends_on
+status: approved
+text: The product shall state, in the ${plugin_components.session_rules_hook}, that
+  each pull request the session opens holds one change, which is work on one issue
+  and on no other.
+type: functional
+verification: inspection
