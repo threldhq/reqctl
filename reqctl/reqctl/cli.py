@@ -1128,6 +1128,7 @@ def cmd_evidence(args):
 def cmd_comments(args):
     held = _comments.parts(corpus.read_text(args.file))
     if args.part is not None and not 1 <= args.part <= len(held):
+        # @req> REQ-30898926@Vu28eWaG_1mE anqpmo
         raise ReqctlError(f"{args.file} has no part {args.part} -- name one of its "
                           f"{len(held)} part(s) with --part")
     asked = range(1, len(held) + 1) if args.part is None else [args.part]
