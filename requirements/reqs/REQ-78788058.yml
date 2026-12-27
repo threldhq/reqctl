@@ -1,10 +1,22 @@
 acceptance_criteria:
-- given: a branch changing a lockfile, and a guard governing the lockfile
+- given: a branch changing a configuration file whose rule a behaviour of the governed
+    software depends on, stated by a requirement
+  then: the requirement holds a [whole-file citation](whole_file_citation) of the
+    file before the pass goes on
+  when: the pre-pr skill makes its pass over the branch
+- given: a branch changing a lockfile whose rule only the repository's own check depends
+    on, stated by a guard
   then: the guard holds a [whole-file citation](whole_file_citation) of the lockfile
     before the pass goes on
   when: the pre-pr skill makes its pass over the branch
-- given: a branch changing a configuration file whose rule no guard states
-  then: the pass stops, and the owner is asked to create the guard
+- given: a branch changing a configuration file whose rules a requirement and a guard
+    each state
+  then: the requirement and the guard each hold a [whole-file citation](whole_file_citation)
+    of the file before the pass goes on
+  when: the pre-pr skill makes its pass over the branch
+- given: a branch changing a configuration file whose rule no requirement or guard
+    states
+  then: the pass stops, and the owner is asked to create one
   when: the pre-pr skill makes its pass over the branch
 assessed:
   REQ-38288492: 4l6tMNjp19tHWkQ-hdjWGsk1nF7xt13STtYleHnWmkg
@@ -23,8 +35,8 @@ relations:
 status: approved
 text: When the ${plugin_components.pre_pr_skill} makes its pass over a branch that
   changes a lockfile, a dependency manifest or a configuration file, the product shall
-  have the guard whose rule the file serves hold a [whole-file citation](whole_file_citation)
-  of the file, or, where no guard states such a rule, stop the pass and ask the owner
-  to create one.
+  have each requirement and guard whose rule the file serves hold a [whole-file citation](whole_file_citation)
+  of the file, or, where no requirement or guard states such a rule, stop the pass
+  and ask the owner to create one.
 type: functional
 verification: inspection
