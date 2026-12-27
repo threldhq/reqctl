@@ -24,7 +24,7 @@ assessed:
   statement_citation: APYD4GmY1GSiHqi1bntb5y7Hs2Xco_NU6OX_CZiAZzs
   test: ahE2ORpXCyyNh7vSyyyMOKJhyOweEAn6nIurSokevgY
 citations:
-  hasgvw: EpUv0ArZTTFcbqd7QQUsb_DjRFi3Dn3Duqw8Ox72iyA
+  hasgvw: h6xSeJwypd_BVX8wzGfqyQ2HbHRUGRqsvF2uJkoELzE
 priority: medium
 relations:
   REQ-38288492: depends_on

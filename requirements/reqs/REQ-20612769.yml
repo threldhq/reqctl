@@ -7,8 +7,8 @@ assessed:
   REQ-83866154: cMu_MhyJCIu_9fZhxrJqxAALzkn90RnuSVSWru1l4tg
   item: FvNNWi7MdIeN5TLzARp-qIvYrE3_lw78ZJz-adXgK-M
 citations:
-  cvxq6v: bMt6deg0_HcgpXDTPWi7l6F57otZipMl9Y5ARHmlsoU
-  vup552: 2q8Gofhzr9kaI8_srmm4ZicrNzHYLR7aEDsEUE1LCLY
+  cvxq6v: hmzeC860TtVW50JfN9VogXJ2MHmRS6OhVgXi2fweLjg
+  vup552: WrqgnXR0NNI5w_Fxen4BlpVr1ky0aKpPbcCeqJnyUIc
 priority: medium
 relations:
   REQ-30077988: derives_from

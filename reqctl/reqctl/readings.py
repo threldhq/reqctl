@@ -362,8 +362,9 @@ def carry_fault(store, root, merges, was, now, text):
         return fault
     said = "; ".join(f"the merge {merge[:7]} of origin's default branch changed "
                      f"{', '.join(names)}" for merge, names in brought) or "its prompt changed"
-    if not all(isinstance(now.get("head"), str) and merges.holds(now["head"], merge)
-               for merge, _ in brought):
+    if text != prompt(store, root, item.uid, merges.here) or not all(
+            isinstance(now.get("head"), str) and merges.holds(now["head"], merge)
+            for merge, _ in brought):
         return f"{said}, and the item was not read again since"
     read, gave = last(now, text), was["reading"]
     if read is None or (read["verdict"] == "cannot_tell" and "searching" not in now):
@@ -408,13 +409,13 @@ def acceptances(store, root, merges, held, uid, text):
             direct = was.get("prompt", key) == at and resting(root, was)
             cause = None if direct else lapse(store, root, merges, was, now, text)
             if not direct and cause is None:
-                carry(store, root, merges, held, was, last(now, text))
+                carry(root, merges, held, was, at, last(now, text))
             judged.append((was, cause))
     return judged
 
 
-def carry(store, root, merges, held, was, read):
-    was |= {"prompt": corpus.digest(prompt(store, root, was["uid"], merges.here)),
+def carry(root, merges, held, was, at, read):
+    was |= {"prompt": at,
             "digests": digests_in(root, was["uid"], (), merges.here),
             "rests": {name: digested(root, name)[1] for name in was["rests"]},
             "carried": {"commit": cite._git(root, "rev-parse", "HEAD").strip(),

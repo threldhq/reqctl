@@ -5,7 +5,7 @@ assessed:
   REQ-63323162: oqZWbBwgcGlACRH3CVEf3qoGZRZKyR6P12IHYv2UmEo
   REQ-80759914: A_Llut5fJxHtu1OVNBxxtfo3VQdKdeSccgtcDaJLOlQ
 citations:
-  6n7nbe: eMYDTTVtYvxp5bKD3hy-4h1euyWWnVxiKYof80x7LRU
+  6n7nbe: 7_4wsOsjWIEY0oPwagjoPNUAs_5DO7jOeuXsB1fElZ4
 priority: medium
 relations:
   REQ-48201419: depends_on
