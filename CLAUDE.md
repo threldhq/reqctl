@@ -142,9 +142,9 @@ steps CI would run for this tree, so a session runs what CI runs rather than a
 subset it recalled. Read what it skipped — a step skipped for provisioning is
 checked only by CI.
 
-A task is called complete only by stating what was checked: the statements the
-code was read against and the gates that ran. Where only use can show it works,
-ask the owner to try it. Kill background processes and delete temp files first.
+Kill background processes and delete temp files, then call a task complete only
+by stating what was checked: the statements the code was read against and the
+gates that ran. Where only use can show it works, ask the owner to try it.
 
 If the same command fails three times, stop. Report the command, the error, what
 you tried, what you learned, and what you need. Do not attempt a fourth fix.

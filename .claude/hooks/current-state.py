@@ -21,11 +21,14 @@ def stated():
         found = subprocess.run(
             ["gh", "api", f"repos/{{owner}}/{{repo}}/issues/{number}", "--jq", '.body // ""'],
             cwd=ROOT, capture_output=True, encoding="utf-8", timeout=SECONDS, check=True)
-    except (OSError, UnicodeDecodeError, subprocess.SubprocessError) as broken:
-        said = (getattr(broken, "stderr", None) or "").strip()
-        return (f"The body of the current-state issue, #{number}, could not be read: "
-                f"{said or broken}")
-    return f"The body of the current-state issue, #{number}, as it stands now:\n\n{found.stdout}"
+    except subprocess.CalledProcessError as refused:
+        why = refused.stderr.strip() or refused
+    except (OSError, UnicodeDecodeError, subprocess.TimeoutExpired) as broken:
+        why = broken
+    else:
+        return (f"The body of the current-state issue, #{number}, as it stands now:\n\n"
+                f"{found.stdout}")
+    return f"The body of the current-state issue, #{number}, could not be read: {why}"
 
 
 # @req> GUARD-12903781@T_llmuK_AirZ lwfmpo
