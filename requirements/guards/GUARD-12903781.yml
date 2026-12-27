@@ -12,7 +12,14 @@ acceptance_criteria:
   then: the build states that it names none
   when: a session starts
 assessed: {}
+citations:
+  7me25r: oV73sGZzVG12MLc7o1DwXsLPqXvf3HzpdFHaqtEp4uk
+  lwfmpo: whCBRFu04aHBLCUrMWpKBN695QGZuv-UthtVTbWYMPo
 relations: {}
 status: approved
 text: When a session starts, the build shall state the body, and no comment, of the
   issue that CLAUDE.md names as the current-state issue.
+whole_file_citations:
+  .claude/settings.json:
+    digest: 5RJFvF46G3uS94QV_Xovqe5prRs5mYuomsQbjfpYPdU
+    pinned: T_llmuK_AirZ

@@ -5,6 +5,10 @@ acceptance_criteria:
 assessed:
   pull_request_body_limit: zrNsPM2xIy-APG3zkrCfzU7LfObnNjmvYc74Xch7w4w
   pull_request_body_limit.*: 8OrVrLPrXZWxXx6ELj4SrfWojpYHLuRPUmIuXHxu2Yw
+citations:
+  pp4kzu: BFE0cNnEYru7dpbyHep0WTLpWjVMs0nGAPFqXIpb4SI
+  ptcupy: xeDpgnqvCSpNcBacgOAvDzoW5zAdY6bieYqigoZKFJ0
+  xrtcqw: bXVj9YL43tnYjSopQnrNwySLBa8sl5KpwP0_DVnd2TY
 relations: {}
 status: approved
 text: If the body of a pull request that dependabot did not open holds more than ${pull_request_body_limit}

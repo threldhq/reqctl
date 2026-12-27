@@ -7,6 +7,8 @@ assessed:
   plugin_components.session_rules_hook: Tx3G6OYhH7nRFUOqsuRQHgaWPeNfTfpLxgkfH_ZuAXM
   pull_request_body_limit: zrNsPM2xIy-APG3zkrCfzU7LfObnNjmvYc74Xch7w4w
   pull_request_body_limit.*: 8OrVrLPrXZWxXx6ELj4SrfWojpYHLuRPUmIuXHxu2Yw
+citations:
+  foxhb3: S6NNKZ-wlR5E0p0ekvlUm86ko96_NMbVh1pSf8u2JSM
 priority: medium
 relations:
   REQ-38288492: depends_on

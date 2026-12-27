@@ -24,6 +24,13 @@ def read(*argv):
     # @req- t2bzx7
 
 
+def count(parameter):
+    try:
+        return int(read("context", parameter)[0]["value"][0])
+    except (LookupError, TypeError, ValueError):
+        raise SystemExit(f"::error::{parameter} holds no count") from None
+
+
 def faults(data, base):
     if "problems" not in data or "stale" not in data:
         raise SystemExit(

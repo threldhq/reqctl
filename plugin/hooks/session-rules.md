@@ -45,6 +45,17 @@ It lands with the code still pinned to the statements it superseded, so `main`
 goes red on traceability. The pull request that re-pins is the next work, ahead
 of anything else; `implement` states how.
 
+<!-- @req+ REQ-73311139@OZSKC3hLEygD 62t6no -->
+Each pull request you open holds one change: work on one issue, and on no other.
+Two issues that cannot be stated apart are made one issue before work on them
+starts, and one pull request re-pins every statement citation that a merged
+corpus pull request left stale.
+<!-- @req- 62t6no -->
+
+<!-- @req> REQ-32653333@Uh6Ip0Mc5TFB foxhb3 -->
+<!-- @req> pull_request_body_limit@GepvH-liWRjd djxfr6 -->
+The body of each pull request you open holds no more than 500 words in all.
+
 Commit the corpus, then run `reqctl baseline --generate`, then commit the
 baseline. A baseline holding an unresolved merge is regenerated with
 `reqctl baseline --generate`, never merged by hand. Run `reqctl validate` and

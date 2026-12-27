@@ -4,6 +4,7 @@ on:
   pull_request:
     # @req> GUARD-18239610@b7HqEiGpFOuy 7crqqf
     # @req> GUARD-93190545@RCw7YnGzhtGm ji65gf
+    # @req> GUARD-10824116@lCMG-fGQwEo3 vq5gc2
     types: [opened, synchronize, reopened, edited]
   workflow_dispatch:
 
@@ -215,6 +216,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python .github/guards/pr_issue.py
+
+      # @req> GUARD-75307326@87Uz0X-YLSgW pp4kzu
+      # @req> GUARD-10824116@lCMG-fGQwEo3 qlhysd
+      - name: The pull request body keeps to its word limit
+        if: github.event_name == 'pull_request'
+        env:
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: python .github/guards/pr_words.py
+
+      # @req> GUARD-63655971@EfPTsdD4-2DX p422y7
+      - name: CLAUDE.md keeps to its line limit
+        run: python .github/guards/claude_md_lines.py
 
       # @req> GUARD-88726011@uDrgICVBJlad qzyc4a
       # @req> GUARD-96921479@ksfBttfAw3Eo onfcsd

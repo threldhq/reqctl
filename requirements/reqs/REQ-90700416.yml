@@ -11,7 +11,7 @@ assessed:
   plugin_components.session_rules_hook: Tx3G6OYhH7nRFUOqsuRQHgaWPeNfTfpLxgkfH_ZuAXM
 citations:
   reo737: csJvaUxcJNJ975K3RfS33CVFgUS2YZn8fYW__hgcWbQ
-  rqniex: MVjRJTeO4wULEb7Bc_KDloWmg99-71E47Xxb_yaEXMw
+  rqniex: 8hv2yDFJBoyFmkoabsLOrGyB2YB1GpwbBuT2Npr97vE
 priority: medium
 relations:
   REQ-38288492: depends_on

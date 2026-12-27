@@ -12,6 +12,8 @@ assessed:
   plugin_components: s2dyMv0bqBLikol-bQSG8IugVKPeykK_j4LeT8CL0Js
   plugin_components.session_rules_hook: Tx3G6OYhH7nRFUOqsuRQHgaWPeNfTfpLxgkfH_ZuAXM
   statement_citation: APYD4GmY1GSiHqi1bntb5y7Hs2Xco_NU6OX_CZiAZzs
+citations:
+  62t6no: RnrxSBLUjFwcNQMDnPoT7YSVFqAKFCzFKomEaYrcpmU
 priority: medium
 relations:
   REQ-38288492: depends_on
