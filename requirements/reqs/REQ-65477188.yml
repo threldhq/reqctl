@@ -1,0 +1,57 @@
+acceptance_criteria:
+- given: an acceptance that counted after a merge of origin's default branch changed
+    a file it was recorded against, and nothing its prompt or its files hold changed
+    since
+  then: the acceptance counts for the [item](item)
+  when: the product is asked to record a pass
+- given: an acceptance that counted after a merge of origin's default branch
+  then: the readings state the acceptance once and the line of the pull request body
+    counts it once
+  when: the readings are printed
+- given: a carried acceptance, and a further merge of origin's default branch that
+    changes what it is recorded against
+  then: the acceptance counts and is recorded against the prompt and files as they
+    stand after the further merge
+  when: the [item](item) is read again with the accepted verdict and every accepted
+    line standing
+- given: a carried acceptance and a later pass that spawns no [reading agent](reading_agent)
+    for the [item](item)
+  then: they state that it was carried, the commit recorded when the owner accepted
+    it, the sentence at issue of the accepted reading and that of the reading that
+    carried it
+  when: the readings are printed
+- given: a carried reading whose [searching reader](searching_reader) names a file
+    the acceptance was not recorded against
+  then: it is not recorded against that file
+  when: the acceptance is recorded
+- given: a file the acceptance was recorded against that the merge deleted, no line
+    of the accepted reading taken from it
+  then: it is recorded against that file as one that cannot be read
+  when: the acceptance is recorded
+assessed:
+  REQ-18193596: UopUXdRz5j8F4TrNJ48v9Grp78j2_xrl10UUnMppcFA
+  REQ-42425794: kH6UyKxI05JqZJg4bdHzoHX0tZtN3xW_L3NhARAAyuY
+  REQ-48201419: XQdqCiZAh7Az7-lnI3v_a-pj7QGGEEIXkZxJI0h1oto
+  REQ-53932218: nwrt4YZooIcDCk9dhz1aa5ma5rCpRF4SgblO3jy2Ajc
+  REQ-58972279: TE27xoNYxoQq0KiIdJdYapuaOJKFYR0UyzWEqAIwCTY
+  REQ-80759914: A_Llut5fJxHtu1OVNBxxtfo3VQdKdeSccgtcDaJLOlQ
+  item: FvNNWi7MdIeN5TLzARp-qIvYrE3_lw78ZJz-adXgK-M
+  reading_agent: bmpUd0mf1EBlgv0bsmZbAEFjFEJrGJYOmVh_84iUCAg
+  searching_reader: NtIQrINtdWd7ufvfaFL0LLir-8Qv_uuHHpMTJ3Epm7w
+priority: medium
+relations:
+  REQ-18193596: depends_on
+  REQ-42425794: derives_from
+  REQ-48201419: depends_on
+  REQ-53932218: depends_on
+  REQ-58972279: depends_on
+  REQ-80759914: depends_on
+status: approved
+text: When the product counts an acceptance by the owner for an [item](item) read
+  again after a merge of origin's default branch, the product shall record the acceptance
+  against the prompt that the script then builds for the [item](item) and against
+  each file the acceptance was already recorded against, as that file then stands,
+  in place of the prompt and files it was recorded against before, keeping the reason,
+  the commit and the reading recorded with the acceptance and that it was carried.
+type: functional
+verification: inspection

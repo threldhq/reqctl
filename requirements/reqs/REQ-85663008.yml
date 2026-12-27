@@ -32,15 +32,15 @@ acceptance_criteria:
     to the one the script builds, read by no [searching reader](searching_reader)
   then: no [reading agent](reading_agent) is spawned for the [item](item)
   when: the pre-pr skill makes its pass
-- given: an [item](item) whose code the owner accepted against a prompt identical
-    to the one the script builds, and every file the product recorded the acceptance
-    against unchanged since the acceptance was given
+- given: an [item](item) whose acceptance was last recorded against a prompt identical
+    to the one the script builds, and every file it was recorded against unchanged
+    since that recording
   then: no [reading agent](reading_agent) and no [searching reader](searching_reader)
     is spawned for the [item](item)
   when: the pre-pr skill makes its pass
-- given: an [item](item) whose code the owner accepted against a prompt identical
-    to the one the script builds, and a file the product recorded the acceptance against
-    changed since the acceptance was given
+- given: an [item](item) whose acceptance was last recorded against a prompt identical
+    to the one the script builds, and a file it was recorded against changed since
+    that recording
   then: a [reading agent](reading_agent) is spawned for the [item](item)
   when: the pre-pr skill makes its pass
 - given: an [item](item) whose code the owner accepted after a file the reply of its
@@ -50,7 +50,7 @@ acceptance_criteria:
     is spawned for the [item](item)
   when: the pre-pr skill makes its pass
 - given: an [item](item) whose statement, acceptance criteria or cited code changed
-    since the owner accepted its code
+    since the product last recorded the acceptance of its code
   then: a [reading agent](reading_agent) is spawned for the [item](item)
   when: the pre-pr skill makes its pass
 assessed:
@@ -87,8 +87,8 @@ text: When the ${plugin_components.pre_pr_skill} makes its pass over a branch, t
   that a [searching reader](searching_reader) already read as ${reading_verdicts.satisfied}
   while every file that the reply of the [searching reader](searching_reader) names
   is unchanged since that reading, and other than an [item](item) for which the script
-  builds a prompt identical to the one against which the product recorded that the
-  owner accepts the code as satisfying the [item](item) while every file the product
-  recorded the acceptance against is unchanged since the acceptance was given.
+  builds a prompt identical to the one against which the product last recorded that
+  the owner accepts the code as satisfying the [item](item) while every file the product
+  recorded the acceptance against is unchanged since that recording.
 type: functional
 verification: inspection
