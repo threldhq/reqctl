@@ -13,8 +13,8 @@ acceptance_criteria:
   when: a session starts
 assessed: {}
 citations:
-  7me25r: j7JwHS_MXWu7S3rlb-d_ij3zhztMbwiF-34_jCjQZXc
-  lwfmpo: b4wAnpwajxrGHRDXrPsVQ6STI_1ZoQV7A01yva9sAcU
+  7me25r: oV73sGZzVG12MLc7o1DwXsLPqXvf3HzpdFHaqtEp4uk
+  lwfmpo: whCBRFu04aHBLCUrMWpKBN695QGZuv-UthtVTbWYMPo
 relations: {}
 status: approved
 text: When a session starts, the build shall state the body, and no comment, of the
