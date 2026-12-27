@@ -362,9 +362,8 @@ def carry_fault(store, root, merges, was, now, text):
         return fault
     said = "; ".join(f"the merge {merge[:7]} of origin's default branch changed "
                      f"{', '.join(names)}" for merge, names in brought) or "its prompt changed"
-    if text != prompt(store, root, item.uid, merges.here) or not all(
-            isinstance(now.get("head"), str) and merges.holds(now["head"], merge)
-            for merge, _ in brought):
+    if not all(isinstance(now.get("head"), str) and merges.holds(now["head"], merge)
+               for merge, _ in brought) or text != prompt(store, root, item.uid, merges.here):
         return f"{said}, and the item was not read again since"
     read, gave = last(now, text), was["reading"]
     if read is None or (read["verdict"] == "cannot_tell" and "searching" not in now):
@@ -408,7 +407,7 @@ def acceptances(store, root, merges, held, uid, text):
         if accepted(was) and was.get("uid") == uid:
             direct = was.get("prompt", key) == at and resting(root, was)
             cause = None if direct else lapse(store, root, merges, was, now, text)
-            if not direct and cause is None:
+            if not (direct or cause):
                 carry(root, merges, held, was, at, last(now, text))
             judged.append((was, cause))
     return judged

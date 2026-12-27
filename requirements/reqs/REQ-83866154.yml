@@ -12,8 +12,8 @@ assessed:
   REQ-63323162: oqZWbBwgcGlACRH3CVEf3qoGZRZKyR6P12IHYv2UmEo
 citations:
   a7q46f: aKSNFOSgEbmfyT5eSOTvBshXK8rYPMHyDerhbnJbcl8
-  cwlojy: 7_4wsOsjWIEY0oPwagjoPNUAs_5DO7jOeuXsB1fElZ4
-  iemvtc: hmzeC860TtVW50JfN9VogXJ2MHmRS6OhVgXi2fweLjg
+  cwlojy: 5Xd6N1otbmlvXA-MOr4z1uUeRzPIVidtn8amLoqzfGg
+  iemvtc: ETvSTPXk_lVLsIAbgjYcrbHQ7CtYPuh9G3cDbkub4qk
 priority: medium
 relations:
   REQ-42425794: depends_on

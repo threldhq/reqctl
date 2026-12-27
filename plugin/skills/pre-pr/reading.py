@@ -326,6 +326,8 @@ def accept(args):
     was = held.get(at) if isinstance(held.get(at), dict) else {}
     files = was.get("files") if isinstance(was.get("files"), dict) else {}
     rests = {name: digested(root, name)[1] for name in files if rested(root, name)}
+    if (carried := accepted(was)).get("prompt", at) != at:
+        held[corpus.digest(carried)] = {"uid": uid, **carried}
     for earlier in against(held, text):
         del earlier["accepted"]
     # @req+ REQ-80759914@A_Llut5fJxHt xci43b
