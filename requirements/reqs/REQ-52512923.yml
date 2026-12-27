@@ -12,7 +12,7 @@ assessed:
   plugin_components.pre_pr_skill: SWg1vHvY_pJtM0SDIkMQKTDAvtr1N6ywBauzHbON7gI
   question_for_the_owner: _K-QXRdAUjK5uw-93kVCDMze0rpiDcH1g9GkOYINgmo
 citations:
-  abvyex: FuX_Cz9UTJpGIb74BgVqHvTzy2rj5EfnW0Wawm85V38
+  abvyex: 0mgL34NGBncGME-UWtyT6bbS88UFM2YdPQ0N02MXThI
 priority: medium
 relations:
   REQ-12222066: depends_on

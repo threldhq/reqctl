@@ -32,7 +32,11 @@ what it does; where no item states it, ask the owner for one. A region that
 moved is untagged and cited again. A statement citation is the only form `reqctl trace` accepts.
 
 Verify code by reading it against the statement it cites: `reqctl compare` names
-the cited regions a change touches, and `reqctl trace` must pass.
+the cited regions a change touches.
+<!-- @req+ REQ-45866176@QGXKcQE3h3fn pskgec -->
+Run `reqctl trace --base origin/HEAD`, whose base is origin's default branch,
+until it reports no problem.
+<!-- @req- pskgec -->
 
 Drafting a requirement, marking one approved and cutting a baseline are
 proposals. Approval is the merge, and only the owner merges. A pull request that

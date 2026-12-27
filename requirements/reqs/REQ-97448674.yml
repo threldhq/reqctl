@@ -2,6 +2,9 @@ acceptance_criteria: []
 assessed:
   REQ-53246456: QyWuIwzUUElOOFmRJAzYcuHwkEJPq6DYtFEg25rMlBw
   statement_citation: APYD4GmY1GSiHqi1bntb5y7Hs2Xco_NU6OX_CZiAZzs
+citations:
+  ay2bnf: 5gnkPhYGk7fy_itzqzOau2Pbw0ipOT20n6nb7Gop7C4
+  prhtib: eiqkGcX3D7AEXbLwZTRJKb329vgL6YyODuHslIHLByw
 priority: medium
 relations:
   REQ-53246456: depends_on

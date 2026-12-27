@@ -858,6 +858,7 @@ def cmd_trace(args):
             print("\ncited though deprecated")
             for row in data["deprecated"]:
                 print(f"  {row['uid']}  {row['path']}")
+        # @req> REQ-53246456@QyWuIwzUUElO 3ojw47
         if data["stale"]:
             print("\nbehind the corpus", file=sys.stderr)
             for row in data["stale"]:
@@ -867,7 +868,10 @@ def cmd_trace(args):
                       + history.lines(row), file=sys.stderr)
         if data["problems"]:
             print("\n".join(data["problems"]), file=sys.stderr)
-    return EXIT_INVALID if data["problems"] or data["stale"] else EXIT_OK
+    # @req> REQ-65012756@V_-1aEEZWCry nnq5b2
+    # @req> REQ-58680013@gYetTT01Brqy 3vdqit
+    return (EXIT_INVALID if data["problems"] or (data["stale"] and not args.base)
+            else EXIT_OK)
 
 
 # @req> REQ-78685242@0TbO1Puhk4VD da5qxm
@@ -1192,9 +1196,11 @@ def cmd_record_pass(args):
         raise ReqctlError("no remote is named origin to compare against -- add it "
                           "with `git remote add origin URL`, or name the base "
                           "with --base")
-    head = _readings.record(tree, root, ref)
-    _emit(args, {"commit": head, "path": _readings.PASS.as_posix()},
-          f"pass record written: {_readings.PASS.as_posix()} names {head}")
+    head, behind = _readings.record(tree, root, ref)
+    # @req> REQ-97448674@7nYNwvtD7kYb ay2bnf
+    _emit(args, {"commit": head, "path": _readings.PASS.as_posix(), "behind": behind},
+          "\n".join([*behind, f"pass record written: {_readings.PASS.as_posix()} "
+                              f"names {head}"]))
     return EXIT_OK
 
 

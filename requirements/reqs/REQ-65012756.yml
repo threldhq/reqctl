@@ -7,6 +7,8 @@ assessed:
   REQ-27097724: WuK_Hn1OEs1s_m_AQxFGudO16pcqblXg-Ue-pL1GA0A
   REQ-53246456: QyWuIwzUUElOOFmRJAzYcuHwkEJPq6DYtFEg25rMlBw
   statement_citation: APYD4GmY1GSiHqi1bntb5y7Hs2Xco_NU6OX_CZiAZzs
+citations:
+  nnq5b2: yWpNyjZPho-MpQo7jwO9kbM1Yz3-CxUyFXhj3x21Xqc
 priority: medium
 relations:
   REQ-27097724: depends_on
