@@ -121,7 +121,7 @@ def prompt(store, root, uid, tree):
         ""]).replace("\r\n", "\n").replace("\r", "\n")
 
 
-# @req> REQ-85663008@aLQ2O3iMghLv feayaa
+# @req> REQ-85663008@_f7HN9KOqkI- feayaa
 def records(root):
     where = root / RECORD
     if not where.exists():
@@ -139,7 +139,7 @@ def records(root):
     return held
 
 
-# @req> REQ-85663008@aLQ2O3iMghLv uuafux
+# @req> REQ-85663008@_f7HN9KOqkI- uuafux
 def standing(root, held, text):
     was = held.get(corpus.digest(text))
     read = sound(was, text)
@@ -187,10 +187,19 @@ def unchanged(root, files):
         was and digested(root, name)[1] == was for name, was in files.items())
 
 
-# @req> REQ-85663008@aLQ2O3iMghLv rb3uzl
+# @req> REQ-85663008@_f7HN9KOqkI- rb3uzl
 # @req> REQ-42425794@kH6UyKxI05Jq hnwtj2
 def kept(root, held, text):
-    rests = accepted(held.get(corpus.digest(text))).get("rests")
+    return any(resting(root, was) for was in against(held, text))
+
+
+def against(held, text):
+    at = corpus.digest(text)
+    return [was for key, was in held.items() if accepted(was) and was.get("prompt", key) == at]
+
+
+def resting(root, was):
+    rests = was.get("rests")
     return isinstance(rests, dict) and all(
         digested(root, name)[1] == then for name, then in rests.items())
 
@@ -224,7 +233,8 @@ def accepted(was):
     if not (isinstance(was, dict) and was.get("accepted") is True):
         return {}
     return {key: was[key] for key in ("accepted", "reason", "rests", "commit", "wording",
-                                      "digests", "reading") if key in was}
+                                      "digests", "reading", "prompt", "carried")
+            if key in was}
 
 
 def last(was, text):
@@ -288,10 +298,10 @@ def differing(was, now):
 # @req> REQ-83866154@cMu_MhyJCIu_ a7q46f
 def changes_since(merges, was, state):
     given = {**was["digests"], **{f"`{name}`": then for name, then in was["rests"].items()}}
-    line, committed, brought, merged = {was["commit"]}, set(), [], False
-    for commit, *parents in (merges.since(was["commit"])
-                             if merges.holds("HEAD", was["commit"]) else []):
-        held = [one for one in parents if one in line or merges.holds(was["commit"], one)]
+    start = (was.get("carried") or was)["commit"]
+    line, committed, brought, merged = {start}, set(), [], False
+    for commit, *parents in merges.since(start) if merges.holds("HEAD", start) else []:
+        held = [one for one in parents if one in line or merges.holds(start, one)]
         if not held:
             continue
         line.add(commit)
@@ -319,9 +329,9 @@ def changes_since(merges, was, state):
                 then[LAYOUT] != now[LAYOUT] for then in before)
     head = cite._git(merges.root, "rev-parse", "HEAD").strip()
     if head not in line:
-        return (f"no line of this branch's own commits leads from commit {was['commit'][:7]}, "
+        return (f"no line of this branch's own commits leads from commit {start[:7]}, "
                 "recorded with it, to HEAD"), brought
-    uncommitted = {*differing(given, state(merges.tree(was["commit"])))} - committed
+    uncommitted = {*differing(given, state(merges.tree(start)))} - committed
     at_head, here = state(merges.tree(head)), state(merges.here)
     loose = [name for name in differing(given, here)
              if name in uncommitted or here.get(name) != at_head.get(name)]
@@ -353,7 +363,7 @@ def carry_fault(store, root, merges, was, now, text):
     said = "; ".join(f"the merge {merge[:7]} of origin's default branch changed "
                      f"{', '.join(names)}" for merge, names in brought) or "its prompt changed"
     if not all(isinstance(now.get("head"), str) and merges.holds(now["head"], merge)
-               for merge, _ in brought):
+               for merge, _ in brought) or text != prompt(store, root, item.uid, merges.here):
         return f"{said}, and the item was not read again since"
     read, gave = last(now, text), was["reading"]
     if read is None or (read["verdict"] == "cannot_tell" and "searching" not in now):
@@ -384,19 +394,32 @@ def lapse(store, root, merges, was, now, text):
         return None
     gone = [f"`{name}`" for name, then in sorted(rests.items())
             if f"`{name}`" not in fault and digested(root, name)[1] != then]
-    return fault + (f"; {', '.join(gone)} changed since it was given" if gone else "")
+    return fault + (f"; {', '.join(gone)} changed since it was last recorded" if gone else "")
 
 
 # @req> REQ-48201419@XQdqCiZAh7Az bbrihz
 # @req> REQ-42425794@kH6UyKxI05Jq 35q7tt
+# @req> REQ-65477188@mKbEj2Nwoz2i 4xrepe
 def acceptances(store, root, merges, held, uid, text):
-    at = corpus.digest(text)
+    at, judged = corpus.digest(text), []
     now = held[at] if isinstance(held.get(at), dict) else {}
     for key, was in held.items():
         if accepted(was) and was.get("uid") == uid:
-            direct = key == at and kept(root, held, text)
+            direct = was.get("prompt", key) == at and resting(root, was)
             cause = None if direct else lapse(store, root, merges, was, now, text)
-            yield was, not direct and cause is None, cause
+            if not (direct or cause):
+                carry(root, merges, held, was, at, last(now, text))
+            judged.append((was, cause))
+    return judged
+
+
+def carry(root, merges, held, was, at, read):
+    was |= {"prompt": at,
+            "digests": digests_in(root, was["uid"], (), merges.here),
+            "rests": {name: digested(root, name)[1] for name in was["rests"]},
+            "carried": {"commit": cite._git(root, "rev-parse", "HEAD").strip(),
+                        "issue": read.get("issue")}}
+    corpus.atomic_write(root / RECORD, json.dumps(held, indent=1, sort_keys=True) + "\n")
 
 
 def prompts(store, root, ref):
@@ -411,7 +434,7 @@ def unsettled(store, root, ref):
     for uid, text in prompts(store, root, ref).items():
         if standing(root, held, text):
             continue
-        causes = [cause for _, _, cause in acceptances(store, root, merges, held, uid, text)]
+        causes = [cause for _, cause in acceptances(store, root, merges, held, uid, text)]
         if None in causes:
             continue
         read = sound(held.get(corpus.digest(text)), text)

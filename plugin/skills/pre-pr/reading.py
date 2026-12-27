@@ -16,6 +16,7 @@ from reqctl.readings import (
     VERDICTS,
     acceptances,
     accepted,
+    against,
     at_issue,
     digested,
     kept,
@@ -59,7 +60,7 @@ return {
 # @req- km2e6r
 
 
-# @req> REQ-85663008@aLQ2O3iMghLv ypzsnn
+# @req> REQ-85663008@_f7HN9KOqkI- ypzsnn
 def named(root, reply):
     if not isinstance(reply, dict):
         return {}
@@ -125,7 +126,7 @@ def touched(args):
 
 # @req> REQ-56883985@rqfysDa6zJsO ua6x7y
 def counted(store, root, merges, held, uid, text):
-    again = any(cause is None for _, _, cause in
+    again = any(cause is None for _, cause in
                 acceptances(store, root, merges, held, uid, text))
     if again:
         print(f"{uid}: the owner's acceptance counts again after a merge of origin's default "
@@ -133,7 +134,7 @@ def counted(store, root, merges, held, uid, text):
     return again
 
 
-# @req> REQ-85663008@aLQ2O3iMghLv ajo3rv
+# @req> REQ-85663008@_f7HN9KOqkI- ajo3rv
 # @req> REQ-18193596@UopUXdRz5j8F dt63ke
 def build(args):
     _, root, built = touched(args)
@@ -298,7 +299,7 @@ def searched(_):
     # @req> REQ-42425794@kH6UyKxI05Jq p34jiq
     for uid, text in taken.items():
         if (not counted(store, root, merges, held, uid, text)
-                and accepted(held[corpus.digest(text)])):
+                and against(held, text)):
             print(f"{uid}: the owner's acceptance does not count, and this reading does "
                   "not make it count -- accept again")
     return 0
@@ -325,12 +326,16 @@ def accept(args):
     was = held.get(at) if isinstance(held.get(at), dict) else {}
     files = was.get("files") if isinstance(was.get("files"), dict) else {}
     rests = {name: digested(root, name)[1] for name in files if rested(root, name)}
+    if (carried := accepted(was)).get("prompt", at) != at:
+        held[corpus.digest(carried)] = {"uid": uid, **carried}
+    for earlier in against(held, text):
+        del earlier["accepted"]
     # @req+ REQ-80759914@A_Llut5fJxHt xci43b
     read = last(was, text) or {"verdict": None, "lines": []}
     # @req> REQ-53932218@nwrt4YZooIcD xolw4j
     # @req> REQ-48201419@XQdqCiZAh7Az blgze4
     held[at] = {"uid": uid, "verdict": None, "lines": [], **was, "accepted": True,
-                "reason": reason, "rests": rests,
+                "reason": reason, "rests": rests, "prompt": at, "carried": None,
                 "commit": cite._git(root, "rev-parse", "HEAD").strip(),
                 "wording": wording(item),
                 "digests": prompt_digests(store, root, uid, text),
@@ -395,7 +400,8 @@ def reported(args):
         # @req> REQ-53124994@w1dpyrf-mrY8 6n7nbe
         # @req> REQ-83866154@cMu_MhyJCIu_ cwlojy
         # @req> REQ-66893176@J38isER4hCvT 5xwl42
-        for one, carried, cause in acceptances(store, root, merges, held, uid, text):
+        # @req> REQ-65477188@mKbEj2Nwoz2i uls754
+        for one, cause in acceptances(store, root, merges, held, uid, text):
             reason = one.get("reason") or "no reason was recorded"
             if cause:
                 lines += [f"  - An acceptance by the owner has lapsed: {reason}",
@@ -403,11 +409,11 @@ def reported(args):
                 continue
             counting += 1
             lines.append(f"  - The owner accepted the code as satisfying the item: {reason}")
-            if carried:
+            if carried := one.get("carried"):
                 lines += [("    - Carried over a merge of origin's default branch; the commit "
                            f"recorded with the acceptance is {one['commit']}"),
                           *(f"    - At issue {when}: {given['issue']}" for when, given in
-                            (("when accepted", one["reading"]), ("now", final))
+                            (("when accepted", one["reading"]), ("when carried", carried))
                             if given.get("issue"))]
     if not built:
         lines.append("No item was touched.")
