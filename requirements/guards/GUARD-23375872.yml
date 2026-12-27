@@ -8,5 +8,5 @@ text: The build shall deny, in this repository's Claude Code settings, the Read 
   baseline.
 whole_file_citations:
   .claude/settings.json:
-    digest: 9Jw9h1rc9gnQtG6dFgcyeZbSa1FQzE9LLNiVgl55Bp4
+    digest: 5RJFvF46G3uS94QV_Xovqe5prRs5mYuomsQbjfpYPdU
     pinned: X3qoZ5e3xCge

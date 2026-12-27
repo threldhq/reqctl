@@ -3,6 +3,9 @@ assessed:
   GUARD-75307326: 87Uz0X-YLSgWcjsuVgib7veCo6hUL5kXpv7cc8FsVlA
   pull_request_body_limit: zrNsPM2xIy-APG3zkrCfzU7LfObnNjmvYc74Xch7w4w
   pull_request_body_limit.*: 8OrVrLPrXZWxXx6ELj4SrfWojpYHLuRPUmIuXHxu2Yw
+citations:
+  qlhysd: BFE0cNnEYru7dpbyHep0WTLpWjVMs0nGAPFqXIpb4SI
+  vq5gc2: JkZxneUyoxeswkHu5w1tIaPOEjz-jS4n_G3BjfRGcN8
 relations:
   GUARD-75307326: depends_on
 status: approved

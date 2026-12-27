@@ -2,6 +2,10 @@ acceptance_criteria: []
 assessed:
   claude_md_line_limit: XaBsRAWzJNni4h9vTsz_hdHoHt6UtL2WmzrXpGhDvlM
   claude_md_line_limit.*: I9UhVKVYFaS7LznIUa7FkEDKmU-_0ZYz79WKeMli8wM
+citations:
+  7eek57: vD_b9YKP5lGt64U8IIQsBckYmYkfpS4k0UOhv-fWMMw
+  gple25: acm0bki0CzGiAprNxQQxzO6xzser2s6Z2AIRTulDm4w
+  p422y7: JjvlPCoTO4iOCVhi0K1pY9JU_o9UPJ3ej-XDCUaWHVM
 relations: {}
 status: approved
 text: If CLAUDE.md at the root of the repository holds more than ${claude_md_line_limit}

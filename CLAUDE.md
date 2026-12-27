@@ -40,6 +40,13 @@ becomes a requirement or a fix. Search the open issues first and reuse a match.
 Every pull request Dependabot did not open names an issue in its body:
 `Closes #N` on the one that finishes it, `Refs #N` on the rest.
 
+An issue's body holds what stands now. A later comment is folded into it. Before
+a body is shortened, every item in it and its comments is accounted for and the
+owner sees the count.
+
+The current-state issue is #775. A session starts from its body, and the session
+whose merge or decision makes that body wrong overwrites it.
+
 Every change to what `reqctl`, `reqportal` or `elucidate` does cites a governing
 approved requirement, a fix included. If none exists, stop and ask the owner to
 create one.
@@ -91,8 +98,7 @@ mid-implementation — finish it, or propose a new one.
 
 ## Before writing
 
-Read the current contents of a file before modifying it, rather than assuming
-its state.
+Read a file's current contents before modifying it, rather than assuming them.
 
 Check existing manifests before proposing a dependency, and justify it. Where two
 existing patterns contradict each other, pick one, say why, and flag the other.
@@ -117,14 +123,12 @@ a statement citation. Those are syntax, not prose, and `.claude/rules/budgets.md
 states how CI counts them.
 
 Do not create decision records, ADRs, or design documents. A constraint belongs
-in a `REQ`, a `GUARD`, or a schema — if it did not become one of those, it does
-not persist.
+in a `REQ`, a `GUARD` or a schema: what became none of those does not persist.
 
 ## Verification
 
 Code is verified by reading it against the approved statement it cites.
-`reqctl compare` names every cited region a change touches, and each is read
-again.
+`reqctl compare` names every cited region a change touches: read each again.
 
 A test may be written and run to exercise code while working, and is deleted
 before commit. No test is committed, and no requirement is drafted with
@@ -140,22 +144,20 @@ checked only by CI.
 
 A task is called complete only by stating what was checked: the statements the
 code was read against and the gates that ran. Where only use can show it works,
-ask the owner to try it. Kill background processes and delete temp files before
-declaring done.
+ask the owner to try it. Kill background processes and delete temp files first.
 
 If the same command fails three times, stop. Report the command, the error, what
 you tried, what you learned, and what you need. Do not attempt a fourth fix.
 
 ## Git and pull requests
 
-Work on a branch: a commit reaches `main` only through the owner's merge. Do not
-force push.
+Work on a branch: only the owner's merge reaches `main`. Do not force push.
 
 Commit at coherent milestones with conventional messages, citing the requirement
 where useful: `feat(REQ-75161909): refuse an unstamped citation`.
 
 Open a pull request when a coherent unit of work is ready, not on every push —
-CI minutes are finite. Batch related work into one PR.
+CI minutes are finite. Each pull request holds one change: work on one issue.
 
 The owner reads the pull request, not the diff. State what changed and what was
 checked; nothing the body omits is seen. The body puts nothing to the owner: a

@@ -5,5 +5,5 @@ status: approved
 text: The build shall disable auto memory in this repository's Claude Code settings.
 whole_file_citations:
   .claude/settings.json:
-    digest: 9Jw9h1rc9gnQtG6dFgcyeZbSa1FQzE9LLNiVgl55Bp4
+    digest: 5RJFvF46G3uS94QV_Xovqe5prRs5mYuomsQbjfpYPdU
     pinned: rMZd3TWqewc0
