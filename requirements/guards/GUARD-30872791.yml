@@ -17,3 +17,13 @@ relations: {}
 status: approved
 text: If the README at the root of the repository names no [wheel URL](wheel_url),
   then the build shall refuse the change.
+whole_file_citations:
+  .claude-plugin/marketplace.json:
+    digest: KBsAxC0CaUoZkw6yhGFVTRgZeins2DEZQg3JCP42yL8
+    pinned: 76ZvH9aeC5ry
+  plugin/.claude-plugin/plugin.json:
+    digest: Nc6z9yzwS0zVMN9EVaMDY3l0cdAfZEXjukkunAFR9Tg
+    pinned: 76ZvH9aeC5ry
+  reqctl/pyproject.toml:
+    digest: lggixmsE5H6v0wBveEJXJFC7a7CnOGP5DGPDu-Ja9wE
+    pinned: 76ZvH9aeC5ry

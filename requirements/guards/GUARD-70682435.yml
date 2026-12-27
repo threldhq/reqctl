@@ -29,3 +29,13 @@ status: approved
 text: If a [wheel URL](wheel_url) that the README at the root of the repository names
   states a version other than the one the [reqctl wheel](reqctl_wheel) states, then
   the build shall refuse the change.
+whole_file_citations:
+  .claude-plugin/marketplace.json:
+    digest: KBsAxC0CaUoZkw6yhGFVTRgZeins2DEZQg3JCP42yL8
+    pinned: wxuZzo-y7Z-b
+  plugin/.claude-plugin/plugin.json:
+    digest: Nc6z9yzwS0zVMN9EVaMDY3l0cdAfZEXjukkunAFR9Tg
+    pinned: wxuZzo-y7Z-b
+  reqctl/pyproject.toml:
+    digest: lggixmsE5H6v0wBveEJXJFC7a7CnOGP5DGPDu-Ja9wE
+    pinned: wxuZzo-y7Z-b

@@ -51,3 +51,28 @@ relations: {}
 status: approved
 text: If a check the build runs cannot list the files the repository tracks, or cannot
   decode or parse a file the check reads, then the build shall refuse the change.
+whole_file_citations:
+  .claude-plugin/marketplace.json:
+    digest: KBsAxC0CaUoZkw6yhGFVTRgZeins2DEZQg3JCP42yL8
+    pinned: zhoOQpGgBd9R
+  .github/CODEOWNERS:
+    digest: 6AzL3lcTajiD4k4PJTLpZM2xz_1-d_HggbT8jdCBagg
+    pinned: zhoOQpGgBd9R
+  .gitleaks.toml:
+    digest: BOITj8Q8i8uQxY_Stc4c-XZCV9nun0MStgtk2t3KSBY
+    pinned: zhoOQpGgBd9R
+  plugin/.claude-plugin/plugin.json:
+    digest: Nc6z9yzwS0zVMN9EVaMDY3l0cdAfZEXjukkunAFR9Tg
+    pinned: zhoOQpGgBd9R
+  reqctl/pyproject.toml:
+    digest: lggixmsE5H6v0wBveEJXJFC7a7CnOGP5DGPDu-Ja9wE
+    pinned: zhoOQpGgBd9R
+  reqctl/requirements-dev-lock.txt:
+    digest: FFXKeXlJJtrdrrO5LnUdvORqb-mYzer8DL2iMV73ZX8
+    pinned: zhoOQpGgBd9R
+  reqctl/requirements-dev.in:
+    digest: z8Jf3Guyd5Z-UAefTzUNj7MLqK1je5piblsjAHKPKXM
+    pinned: zhoOQpGgBd9R
+  reqctl/requirements-lock.txt:
+    digest: aFrK6SeiIkmsFmwst1oB4nNxfqgIdeEbc_8xiXpWIok
+    pinned: zhoOQpGgBd9R

@@ -43,3 +43,7 @@ text: If the Claude Code plugin that a script belongs to and the reqctl that the
   the script.
 type: functional
 verification: demonstration
+whole_file_citations:
+  plugin/.claude-plugin/plugin.json:
+    digest: Nc6z9yzwS0zVMN9EVaMDY3l0cdAfZEXjukkunAFR9Tg
+    pinned: cz1F6um1nDLN

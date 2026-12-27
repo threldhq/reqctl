@@ -28,3 +28,7 @@ status: approved
 text: The build shall install reqctl, in every workflow that installs it, from the
   runtime lockfile and with the pip flags that the check job of CI installs reqctl's
   runtime with.
+whole_file_citations:
+  reqctl/requirements-lock.txt:
+    digest: aFrK6SeiIkmsFmwst1oB4nNxfqgIdeEbc_8xiXpWIok
+    pinned: z2_hbXJO9sHn

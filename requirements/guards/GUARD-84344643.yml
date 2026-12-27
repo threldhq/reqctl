@@ -57,3 +57,7 @@ relations:
 status: approved
 text: If a workflow step that runs a gate runs anything besides the gate, or could
   let its job succeed where the gate fails, then the build shall refuse the change.
+whole_file_citations:
+  reqctl/requirements-dev.in:
+    digest: z8Jf3Guyd5Z-UAefTzUNj7MLqK1je5piblsjAHKPKXM
+    pinned: C0RxmQgbeF_W

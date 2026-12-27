@@ -25,3 +25,13 @@ text: While a GitHub release for a [release tag](release_tag) that stands at the
   whose file name PyPI does not hold, when the build runs on that change, the build
   shall upload to PyPI, by trusted publishing from release-tag.yml in the pypi environment,
   the file of that [reqctl wheel](reqctl_wheel) that the GitHub release carries.
+whole_file_citations:
+  .claude-plugin/marketplace.json:
+    digest: KBsAxC0CaUoZkw6yhGFVTRgZeins2DEZQg3JCP42yL8
+    pinned: 588H-w2rsk8r
+  plugin/.claude-plugin/plugin.json:
+    digest: Nc6z9yzwS0zVMN9EVaMDY3l0cdAfZEXjukkunAFR9Tg
+    pinned: 588H-w2rsk8r
+  reqctl/pyproject.toml:
+    digest: lggixmsE5H6v0wBveEJXJFC7a7CnOGP5DGPDu-Ja9wE
+    pinned: 588H-w2rsk8r

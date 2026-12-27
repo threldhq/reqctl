@@ -11,3 +11,7 @@ status: approved
 text: If a pull request of this repository fails any of the ${corpus_gates} as the
   reqctl the pull request carries judges it, then the build shall refuse the pull
   request.
+whole_file_citations:
+  reqctl/requirements-lock.txt:
+    digest: aFrK6SeiIkmsFmwst1oB4nNxfqgIdeEbc_8xiXpWIok
+    pinned: WCXJvnrfqCp0
