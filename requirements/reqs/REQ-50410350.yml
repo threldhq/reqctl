@@ -5,8 +5,8 @@ assessed:
   REQ-57367860: Ru8k-xWkVYxOm_vpuW8ZCzMid813EjVKH-zXhOkkfkA
   evidence_block: NNko08RAUvAJqcGRAdeATWRx5Y8WVwAV-KnqN8BjJ3U
 citations:
-  53uvyo: Wff3S2jkph0XpoDPQLPyDRpHQ8OiWYdbbSqWjkym2R0
-  japrql: PiFwH0o8JJ0zWNo7E8I_UqzWj7_-d36l23cQrXKmU7I
+  53uvyo: Vja6sc9eIUTEsPiNnX9JE9IIOa975MEvuxiwIFzA_Qc
+  japrql: yoohlNJtsb94XaV0Pk4aPAiHO02JQ_QmjSbkerYh12w
 priority: medium
 relations:
   REQ-26348048: depends_on

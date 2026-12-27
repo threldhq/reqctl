@@ -10,7 +10,8 @@ from itertools import groupby
 from pathlib import Path
 from re import _constants as sre, _parser
 
-from citations import read, touched
+from citations import read
+from reqctl import cite, corpus
 
 ROOT = Path(__file__).resolve().parents[2]
 SPAN = re.compile(r"`([^`]+)`")
@@ -307,9 +308,11 @@ def main():
     # @req+ GUARD-21296330@1vKKetZd35C0 ijk324
     base = os.environ.get("BASE_REF", "")
     if base:
-        changed = touched(base, [(row["id"], row["path"],
-                                  f"{row['address']}@{row['pinned']} {row['id']}", None)
-                                 for row in citations if row["uid"] in data])
+        try:
+            changed = cite.altered(corpus.find_root(), f"origin/{base}",
+                                   [row for row in citations if row["uid"] in data])
+        except corpus.ReqctlError as unread:
+            raise SystemExit(f"cannot compare against origin/{base}: {unread}") from unread
         citations = [row for row in citations if row["id"] in changed]
     # @req- ijk324
     cited = sorted({row["uid"] for row in citations} & data)

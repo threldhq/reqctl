@@ -480,7 +480,7 @@ PLUGIN_ROOT = Path(__file__).resolve().parent.parent
 FINGERPRINTS = frozenset({
     "2037076c010393230e2059a68b1e266143ec21d2001f2a5893e9a095bd47b475",
     "84fd4303509617b24dfbfc416c0456b5ca5e56bf937b016d54379c66dc77f0a8",
-    "cb53d5fd66bbfce2e4717a93d4b601e235584bf8ac1ca66d0b572a42b567469d",
+    "ba0907c9c970eb90b504ef2fe28ab77a3f32d89402dc8dd4dceff3da06fe8a2c",
 })
 # @req- kbbyh4
 PLUGIN_SPELLINGS = {str(PLUGIN_ROOT), os.path.abspath(Path(__file__).parent.parent)}

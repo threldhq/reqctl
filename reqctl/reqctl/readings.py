@@ -404,7 +404,7 @@ def prompts(store, root, ref):
     return {uid: prompt(store, root, uid, here) for uid in touches}
 
 
-# @req> REQ-30077988@Ugzat0welz0c 7rvm24
+# @req> REQ-30077988@viQSErqpSmmD 7rvm24
 # @req> REQ-20612769@_5z20K3chhuG vup552
 def unsettled(store, root, ref):
     held, merges = records(root), Merges(root)
@@ -422,16 +422,19 @@ def unsettled(store, root, ref):
 
 
 # @req> REQ-23123938@pNzjD3R4wwAe g3ymgd
-# @req> REQ-30077988@Ugzat0welz0c uowvyt
+# @req> REQ-30077988@viQSErqpSmmD uowvyt
+# @req> REQ-97448674@7nYNwvtD7kYb prhtib
 def record(store, root, ref):
     traced = graph.trace(store, root, base=ref)
-    faults = [f"reqctl {name} reports a problem -- run it and fix what it names"
-              for name, failed in (("validate", validate.run(root)),
-                                   ("trace", traced["problems"] or traced["stale"]))
-              if failed]
+    behind = [f"behind the corpus, refusing no pass: {graph.outdated(row)}"
+              for row in traced["stale"]]
+    faults = (["reqctl validate reports a problem -- run it and fix what it names"]
+              if validate.run(root) else [])
+    faults += [f"reqctl trace --base {ref} reports: {problem}"
+               for problem in traced["problems"]]
     faults += unsettled(store, root, ref)
     if faults:
-        raise corpus.ReqctlError("no pass record is written:\n" + "\n".join(faults))
+        raise corpus.ReqctlError("\n".join(["no pass record is written:", *faults, *behind]))
     head = cite._git(root, "rev-parse", "HEAD").strip()
     corpus.atomic_write(root / PASS, json.dumps({"commit": head}) + "\n")
-    return head
+    return head, behind
