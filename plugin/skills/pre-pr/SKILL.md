@@ -134,13 +134,13 @@ each requirement, guard, parameter and data item the branch touches, and names
 each item that needs a reading.
 <!-- @req- 5k4yld -->
 
-<!-- @req+ REQ-85663008@aLQ2O3iMghLv vyfku6 -->
+<!-- @req+ REQ-85663008@_f7HN9KOqkI- vyfku6 -->
 The reading workflows it writes hold one reading agent for each item it names
 as needing a reading, and none for an item read before as satisfied from an
 identical prompt: by a reading agent, or by a searching reader while every file
 its reply named is unchanged. They hold none either for an item whose code the
-owner accepted against an identical prompt while every file the acceptance was
-recorded against is unchanged since the acceptance was given.
+owner accepted, where the acceptance was last recorded against an identical
+prompt and every file it was recorded against is unchanged since that recording.
 <!-- @req- vyfku6 -->
 
 <!-- @req+ REQ-17805226@pdUrFTsMz_Wx ryz5cx -->
