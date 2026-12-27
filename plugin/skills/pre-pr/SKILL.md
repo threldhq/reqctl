@@ -52,11 +52,12 @@ rule; cite what is missing with `reqctl tag` before going on. Where no guard
 states the rule, stop the pass and ask the owner to create one.
 <!-- @req- f7v7yc -->
 
-<!-- @req+ REQ-78788058@k3hmt9gXlpDt ec6fz5 -->
+<!-- @req+ REQ-78788058@4eAP9HR8vUco ec6fz5 -->
 A lockfile, a dependency manifest or a configuration file the branch changes is
-held whole by the `GUARD` whose rule it serves -- `reqctl tag PATH --req UID`,
-naming no lines -- before going on. Where no guard states that rule, stop the
-pass and ask the owner to create one.
+held whole by each requirement and `GUARD` whose rule it serves --
+`reqctl tag PATH --req UID`, naming no lines -- before going on. Where no
+requirement or guard states such a rule, stop the pass and ask the owner to
+create one.
 <!-- @req- ec6fz5 -->
 
 <!-- @req+ REQ-34984028@_psCZf8dpJ_A j6i32e -->
