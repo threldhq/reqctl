@@ -42,7 +42,7 @@ acceptance_criteria:
   then: the acceptance does not count for the [item](item)
   when: the product is asked to record a pass
 assessed:
-  REQ-18193596: UopUXdRz5j8F4TrNJ48v9Grp78j2_xrl10UUnMppcFA
+  REQ-18193596: fOV4fAfb6wphRqfZj0P1z1_glDvmPLykk10gWla7Vqc
   REQ-56883985: rqfysDa6zJsO0DBvs5g6uXZefCkWd5KWw1yS-2sJuqk
   code_base: y1cf7eHuIAHXRld-3oBf5Rp5TuF2gDR6VPrYyzRjeGw
   item: FvNNWi7MdIeN5TLzARp-qIvYrE3_lw78ZJz-adXgK-M

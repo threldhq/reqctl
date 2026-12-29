@@ -1,0 +1,19 @@
+acceptance_criteria:
+- given: a statement referencing a [data item](data_item) and no [entry](entry) or
+    field of it
+  then: the record carries for the reference the list of the [data item](data_item)'s
+    [entry](entry) keys and, beside the list, each [entry](entry) with each field
+    it holds and the value of that field
+  when: reqctl --json context is run for the statement
+assessed:
+  data_item: R2a_21pAMA2Qfr2iFrbxGloDOODxv2ewkvL0QizPwqo
+  entry: cJzXnTSmNBnh6OxDVmTrX2445NU0y49PucCEKi5FWf0
+priority: medium
+relations: {}
+status: approved
+text: When reqctl context shows a reference that names a [data item](data_item) and
+  no [entry](entry) or field of it, the product shall show beside the reference each
+  [entry](entry) of the [data item](data_item), each field the [entry](entry) holds
+  and the value that field holds.
+type: functional
+verification: inspection
