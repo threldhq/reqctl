@@ -1602,7 +1602,8 @@ def discarded(subcommand, rest, place, unread, alone):
         if dry or not (forced or asked):
             return None, False, False, False
         if alone and not unread and not valued and all(
-                re.fullmatch(r"-[dfixX]*[dfixXe]|--force|--interactive", f) for f in flags) and (
+                re.fullmatch(r"-[dfxX]*[dfxXe]|--force" if forced else r"-[dixX]*[dixXe]|--interactive", f)
+                for f in flags) and (
                 git_reads(["clean", "--dry-run", *rest], place) == ""):
             return None, False, False, False
         excludes = short_flagged(flags, "e") or any(f.startswith("--e") for f in flags)
@@ -1632,15 +1633,13 @@ def tilde_expanded(word, place):
         reached = Path(os.path.normpath(path))
         return any(folder.exists() and folder.samefile(top) for folder in (reached, *reached.parents))
 
-    prefix = word.partition("/")[0]
-    if prefix == "~+":
-        return place[0] + word[2:]
-    if not prefix.startswith("~") or not any(
-            re.search(r"(?<![^\s{,])~", masked(text)) for text in CALL_TEXT["said"]):
+    if not word.startswith("~") or not any(
+            re.search(r"(?<![^\s{,}])~", masked(text)) for text in CALL_TEXT["said"]):
         return word
     top = git_sees(["rev-parse", "--show-toplevel"], place).removesuffix("\n")
-    if "(" in word or re.fullmatch(r"~(?:-|[+-]?\d+)", prefix) or any(
-            re.search(r"(?<![$\w{])HOME\b", spoken(text)) for text in CALL_TEXT["said"]):
+    said = spoken("\n".join(CALL_TEXT["said"]))
+    if "(" in word or re.match(r"~(?:-|[+-]?\d+)(?![^/])", word) or re.search(
+            r"(?<![$\w{])HOME\b", said) or "nullglob" in said and GLOB_CHAR.search(word):
         return top
     spelled = os.path.expanduser(word)
     if inside(spelled):
@@ -1660,20 +1659,24 @@ def refuse_discarding_work(words, here):
             place) != "true\n"):
         rest = ["-f", *rest]
     written = rest
-    rest = [tilde_expanded(alt, place) for word in rest for alt in bounded(word)]
+    rest = [here + alt[2:] if alt == "~+" or alt.startswith("~+/") else alt
+            for word in rest for alt in bounded(word)]
     if found := next(filter(expands, rest), None):
         deny(UNREADABLE.format(what="the braces of " + found))
-    sayings = [rest, written]
-    if subcommand in ("clean", "restore"):
-        sayings += [[word if word.startswith("-") else "-" for word in said[:said.index("--")]]
-                    + said[said.index("--"):] for said in sayings if "--" in said[:-1]]
     unread = any(map(STDIN_ARGUMENTS.search, words)) or any(
         "$" in word or "`" in word for word in rest)
-    tilde = r"(?<= )~(?![+-]?\d|-)" if subcommand == "clean" else "(?<= )~"
-    alone = all(text.split() == words and re.fullmatch(rf"git (?:[\w ./=:@+,%-]|{tilde})*", text)
-                for text in CALL_TEXT["said"]) and not any("~" in word for word in words[:len(words) - len(written)])
-    readings = [reading for said in dict.fromkeys(map(tuple, sayings))
-                if (reading := discarded(subcommand, said, place, unread, alone))[0] is not None]
+    alone, tilded = (
+        all(text.split() == words and re.fullmatch(rf"git (?:[\w ./=:@+,%-]|{tilde})*", text)
+            for text in CALL_TEXT["said"]) and not any("~" in word for word in words[:len(words) - len(written)])
+        for tilde in (r"~\+(?![^\s/])", r"(?<= )~(?![+-]?\d|-)" if subcommand == "clean" else "(?<= )~"))
+    sayings = []
+    for told, exact in (([rest, written], alone), ([[tilde_expanded(word, place) for word in rest]], tilded)):
+        if subcommand in ("clean", "restore"):
+            told += [[word if word.startswith("-") else "-" for word in said[:said.index("--")]]
+                     + said[said.index("--"):] for said in told if "--" in said[:-1]]
+        sayings += [(tuple(said), exact) for said in told]
+    readings = [reading for said, exact in dict.fromkeys(sayings)
+                if (reading := discarded(subcommand, said, place, unread, exact))[0] is not None]
     if not readings:
         return
     if found := next((word for word in rest if "{}" in word), None):
