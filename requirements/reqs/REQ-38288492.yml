@@ -38,5 +38,5 @@ type: functional
 verification: inspection
 whole_file_citations:
   plugin/.claude-plugin/plugin.json:
-    digest: Nc6z9yzwS0zVMN9EVaMDY3l0cdAfZEXjukkunAFR9Tg
+    digest: v9dhjBPAZqwPU7znLE8GrShYawsvJVMQkbWtuy0KUHA
     pinned: 4l6tMNjp19tH
