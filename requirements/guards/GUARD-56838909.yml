@@ -16,6 +16,9 @@ status: approved
 text: The build shall refuse a Claude Code plugin whose version differs from the version
   of the [reqctl wheel](reqctl_wheel).
 whole_file_citations:
+  plugin/.claude-plugin/plugin.json:
+    digest: Nc6z9yzwS0zVMN9EVaMDY3l0cdAfZEXjukkunAFR9Tg
+    pinned: xIKhRXKhnYS1
   reqctl/pyproject.toml:
     digest: lggixmsE5H6v0wBveEJXJFC7a7CnOGP5DGPDu-Ja9wE
     pinned: xIKhRXKhnYS1

@@ -13,3 +13,7 @@ relations: {}
 status: approved
 text: The build shall keep the sources of the Claude Code plugin in the repository
   that holds the sources of reqctl.
+whole_file_citations:
+  .claude-plugin/marketplace.json:
+    digest: KBsAxC0CaUoZkw6yhGFVTRgZeins2DEZQg3JCP42yL8
+    pinned: myxez9Yz6SOi

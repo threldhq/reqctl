@@ -8,3 +8,10 @@ status: approved
 text: If a change touches reqctl/pyproject.toml or a file under reqctl whose name
   begins requirements, and pip-audit reports a known vulnerability in a package reqctl/requirements-lock.txt
   or reqctl/requirements-dev-lock.txt holds, then the build shall refuse the change.
+whole_file_citations:
+  reqctl/requirements-dev-lock.txt:
+    digest: FFXKeXlJJtrdrrO5LnUdvORqb-mYzer8DL2iMV73ZX8
+    pinned: N8arWm_QVCXZ
+  reqctl/requirements-lock.txt:
+    digest: aFrK6SeiIkmsFmwst1oB4nNxfqgIdeEbc_8xiXpWIok
+    pinned: N8arWm_QVCXZ
