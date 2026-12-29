@@ -1628,20 +1628,24 @@ def discarded(subcommand, rest, place, unread, alone):
 
 
 def tilde_expanded(word, place):
-    prefix, slash, path = word.partition("/")
+    def inside(path):
+        reached = Path(os.path.normpath(path))
+        return any(folder.exists() and folder.samefile(top) for folder in (reached, *reached.parents))
+
+    prefix = word.partition("/")[0]
     if prefix == "~+":
-        return place[0] + slash + path
+        return place[0] + word[2:]
     if not prefix.startswith("~") or not any(
             re.search(r"(?<![^\s{,])~", masked(text)) for text in CALL_TEXT["said"]):
         return word
     top = git_sees(["rev-parse", "--show-toplevel"], place).removesuffix("\n")
-    if re.fullmatch(r"~(?:-|[+-]?\d+)", prefix) or any(
+    if "(" in word or re.fullmatch(r"~(?:-|[+-]?\d+)", prefix) or any(
             re.search(r"(?<![$\w{])HOME\b", spoken(text)) for text in CALL_TEXT["said"]):
         return top
     spelled = os.path.expanduser(word)
-    reached = Path(os.path.normpath(spelled))
-    return spelled if any(folder.exists() and folder.samefile(top)
-                          for folder in (reached, *reached.parents)) else word
+    if inside(spelled):
+        return spelled
+    return top if any(map(inside, matches(spelled))) else word
 
 
 def refuse_discarding_work(words, here):
