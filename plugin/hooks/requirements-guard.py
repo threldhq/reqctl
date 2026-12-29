@@ -1639,8 +1639,9 @@ def tilde_expanded(word, place):
             for text in CALL_TEXT["said"]):
         return [word]
     top = git_sees(["rev-parse", "--show-toplevel"], place).removesuffix("\n")
-    if "(" in word or re.match(r"~(?:-|[+-]?\d+)(?![^/])", word) or CALL["changes_environment"] or (
-            GLOB_CHAR.search(word) and "glob" in spoken("\n".join(CALL_TEXT["said"])).lower()):
+    said = spoken("\n".join(CALL_TEXT["said"]))
+    if "(" in word or re.match(r"~(?:-|[+-]?\d+)(?![^/])", word) or ENV_CHANGE.search(said) or (
+            "glob" in said.lower() and GLOB_CHAR.search(word)):
         return [top]
     spelled = os.path.expanduser(word)
     forms = (spelled, *bounded(re.sub(r"(?<![^/])\.[^/]*[*?[][^/]*", dotted, spelled)))
