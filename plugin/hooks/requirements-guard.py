@@ -1639,10 +1639,10 @@ def tilde_expanded(word, place):
     top = git_sees(["rev-parse", "--show-toplevel"], place).removesuffix("\n")
     said = spoken("\n".join(CALL_TEXT["said"]))
     if "(" in word or re.match(r"~(?:-|[+-]?\d+)(?![^/])", word) or re.search(
-            r"(?<![$\w{])HOME\b", said) or "glob" in said and GLOB_CHAR.search(word):
+            r"(?<![$\w{])HOME\b", said) or "glob" in said.lower() and GLOB_CHAR.search(word):
         return [top]
-    spelled = os.path.expanduser(word)
-    return [path for path in (spelled, *matches(spelled)) if inside(path)] or [word]
+    spelled = re.sub(r"(?<![^/])\.[^/]*[*?[][^/]*", dotted, os.path.expanduser(word))
+    return [path for form in bounded(spelled) for path in (form, *matches(form)) if inside(path)] or [word]
 
 
 def refuse_discarding_work(words, here):
