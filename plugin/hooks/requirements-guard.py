@@ -1628,13 +1628,15 @@ def discarded(subcommand, rest, place, unread, alone):
     return None, False, False, False
 
 
-def tilde_expanded(word, mask, place):
+def tilde_expanded(word, place):
     def inside(path):
         reached = Path(os.path.normpath(path))
         return any(os.path.exists(folder) and os.path.samefile(folder, top)
                    for folder in (reached, *reached.parents))
 
-    if not word.startswith("~") or not re.search(r"(?<![^{,}])~", mask):
+    if not word.startswith("~") or not any(
+            re.search(rf"(?<![^\s{{,}}])~(?:[{{,}}'\"\\]|{re.escape(word[1:2])})", masked(text))
+            for text in CALL_TEXT["said"]):
         return [word]
     top = git_sees(["rev-parse", "--show-toplevel"], place).removesuffix("\n")
     said = spoken("\n".join(CALL_TEXT["said"]))
@@ -1646,7 +1648,7 @@ def tilde_expanded(word, mask, place):
     return [path for form in forms for path in (form, *matches(form)) if inside(path)] or [word]
 
 
-def refuse_discarding_work(words, here, unquoted):
+def refuse_discarding_work(words, here):
     # @req+ REQ-36282702@FNMFiPoGZnDK uivqls
     subcommand, rest = git_subcommand(words)
     if subcommand not in RESTORES:
@@ -1658,9 +1660,8 @@ def refuse_discarding_work(words, here, unquoted):
             place) != "true\n"):
         rest = ["-f", *rest]
     written = rest
-    spelled = [(here + alt[2:] if alt == "~+" or alt.startswith("~+/") else alt, mask)
-               for word, mask in zip(rest, unquoted[len(words) - len(rest):]) for alt in bounded(word)]
-    rest = [word for word, _ in spelled]
+    rest = [here + alt[2:] if alt == "~+" or alt.startswith("~+/") else alt
+            for word in rest for alt in bounded(word)]
     if found := next(filter(expands, rest), None):
         deny(UNREADABLE.format(what="the braces of " + found))
     unread = any(map(STDIN_ARGUMENTS.search, words)) or any(
@@ -1671,7 +1672,7 @@ def refuse_discarding_work(words, here, unquoted):
         for tilde in (r"~\+(?![^\s/])", r"(?<= )~(?!\+?\d|-)" if subcommand == "clean" else "(?<= )~"))
     sayings = []
     for told, exact in (([rest, written], alone), (
-            [[path for word, mask in spelled for path in tilde_expanded(word, mask, place)]], tilded)):
+            [[path for word in rest for path in tilde_expanded(word, place)]], tilded)):
         if subcommand in ("clean", "restore"):
             told += [[word if word.startswith("-") else "-" for word in said[:said.index("--")]]
                      + said[said.index("--"):] for said in told if "--" in said[:-1]]
@@ -2970,7 +2971,7 @@ def judge_command(said, here, stdin=(), fed=(), passed=""):
     refuse_api_write(words, here, said)
     # @req> REQ-38681394@OH393HQiAa22 ty4woi
     refuse_unheld_script(words, here, fed)
-    refuse_discarding_work(words, here, unquoted if len(unquoted) == len(words) else words)
+    refuse_discarding_work(words, here)
     # @req+ REQ-59919160@eEBU6tuB77Dq 3oiu7h
     sent = argv(passed)[0]
     # @req> REQ-38681394@OH393HQiAa22 aimxum
