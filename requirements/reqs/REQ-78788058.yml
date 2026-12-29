@@ -1,26 +1,56 @@
 acceptance_criteria:
-- given: a branch changing a configuration file whose rule a behaviour of the governed
-    software depends on, stated by a requirement
-  then: the requirement holds a [whole-file citation](whole_file_citation) of the
-    file before the pass goes on
+- given: a branch changing a configuration file and a guard whose statement is about
+    what the file declares, such as where a plugin's sources are, without naming the
+    file
+  then: the guard holds a [whole-file citation](whole_file_citation) of the file before
+    the pass goes on
   when: the pre-pr skill makes its pass over the branch
-- given: a branch changing a lockfile whose rule only the repository's own check depends
-    on, stated by a guard
-  then: the guard holds a [whole-file citation](whole_file_citation) of the lockfile
-    before the pass goes on
+- given: a branch changing a file that configures a tool a guard's rule runs, the
+    guard's statement fixing nothing the file must contain
+  then: the guard holds a [whole-file citation](whole_file_citation) of the file before
+    the pass goes on
   when: the pre-pr skill makes its pass over the branch
-- given: a branch changing a configuration file whose rules a requirement and a guard
-    each state
+- given: a branch changing a lockfile whose contents a requirement's statement and
+    a guard's statement each fix
   then: the requirement and the guard each hold a [whole-file citation](whole_file_citation)
-    of the file before the pass goes on
+    of the lockfile before the pass goes on
   when: the pre-pr skill makes its pass over the branch
-- given: a branch changing a configuration file whose rule no requirement or guard
-    states
+- given: a branch changing a configuration file that a guard's check only reads a
+    value from to enforce a rule about something else
+  then: the pass adds no [whole-file citation](whole_file_citation) of the file to
+    the guard
+  when: the pre-pr skill makes its pass over the branch
+- given: a branch changing a configuration file that a requirement's statement needs
+    only to exist
+  then: the pass adds no [whole-file citation](whole_file_citation) of the file to
+    the requirement
+  when: the pre-pr skill makes its pass over the branch
+- given: a branch changing a configuration file that a guard's statement needs only
+    to wire the hook carrying out its rule
+  then: the pass adds no [whole-file citation](whole_file_citation) of the file to
+    the guard
+  when: the pre-pr skill makes its pass over the branch
+- given: a branch changing a configuration file whose contents no requirement's or
+    guard's statement fixes and which configures no tool a requirement's or guard's
+    rule runs
   then: the pass stops, and the owner is asked to create one
+  when: the pre-pr skill makes its pass over the branch
+- given: a branch changing a file a requirement already holds whole, the requirement's
+    statement fixing nothing the file must contain and its rule running no tool the
+    file configures
+  then: the pass removes no [whole-file citation](whole_file_citation) of the file
+    from the requirement
+  when: the pre-pr skill makes its pass over the branch
+- given: a branch changing a dependency manifest or a lockfile, and a requirement
+    that states what the product does with the manifests or lockfiles of whatever
+    repository it judges and names no file of this repository
+  then: no [whole-file citation](whole_file_citation) of the file is added to that
+    requirement
   when: the pre-pr skill makes its pass over the branch
 assessed:
   REQ-38288492: 4l6tMNjp19tHWkQ-hdjWGsk1nF7xt13STtYleHnWmkg
   REQ-40478019: _dwqsOpSOQXApZibMHwg6RcRIjoNhjzsWbckDoVO2sI
+  REQ-50816200: bSNoIFAba5NsHSqoJrhvSV7bc4IJYsin3TveMjxCLQ0
   REQ-83468274: 0xeqDjC8CkiLRmCr-dN6t8s5D2O-vdpENUbPdIxZzpY
   plugin_components: s2dyMv0bqBLikol-bQSG8IugVKPeykK_j4LeT8CL0Js
   plugin_components.pre_pr_skill: SWg1vHvY_pJtM0SDIkMQKTDAvtr1N6ywBauzHbON7gI
@@ -31,12 +61,14 @@ priority: medium
 relations:
   REQ-38288492: derives_from
   REQ-40478019: depends_on
+  REQ-50816200: depends_on
   REQ-83468274: depends_on
 status: approved
 text: When the ${plugin_components.pre_pr_skill} makes its pass over a branch that
   changes a lockfile, a dependency manifest or a configuration file, the product shall
-  have each requirement and guard whose rule the file serves hold a [whole-file citation](whole_file_citation)
-  of the file, or, where no requirement or guard states such a rule, stop the pass
-  and ask the owner to create one.
+  have each requirement and guard whose statement fixes what the file must contain,
+  or whose rule runs a tool the file configures, hold a [whole-file citation](whole_file_citation)
+  of the file, or, where there is no such requirement or guard, stop the pass and
+  ask the owner to create one.
 type: functional
 verification: inspection
