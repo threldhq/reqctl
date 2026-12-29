@@ -119,8 +119,9 @@ DEADLINE = time.monotonic() + 30
 JUDGED = ("git", "rm", "patch", "find", "eval", *SHELLS)
 DASHED_GIT = re.compile(r"git-[A-Za-z0-9][\w-]*")
 BASH_SEQUENCE = re.compile(r"\{(?:[+-]?\d+\.\.[+-]?\d+|[A-Za-z]\.\.[A-Za-z])(?:\.\.[+-]?\d+)?\}")
+# @req> REQ-36282702@FNMFiPoGZnDK 5ioead
 LONG_FLAGS = ("--force", "--hard", "--merge", "--discard-changes", "--dry-run", "--staged",
-              "--worktree")
+              "--worktree", "--interactive")
 NO_COMMIT = {"merge": ("--ff-only", "--no-commit", "--squash", "--abort", "--quit"),
              "cherry-pick": ("-n", "--no-commit", "--abort", "--quit", "--skip"),
              "revert": ("-n", "--no-commit", "--abort", "--quit", "--skip"),
@@ -1587,16 +1588,22 @@ def discarded(subcommand, rest, place, unread, alone):
     if subcommand == "reset":
         return WHOLE_TREE if {"--hard", "--merge"} & set(flags) else None, False, False, False
     if subcommand == "clean":
-        dry = False
+        dry = asked = False
         for flag in flags:
-            if flag == "--dry-run" or not flag.startswith("--") and "n" in flag[1:].split("e", 1)[0]:
+            letters = "" if flag.startswith("--") else flag[1:].split("e", 1)[0]
+            if flag == "--dry-run" or "n" in letters:
                 dry = True
             elif flag.startswith("--no-d") and "--no-dry-run".startswith(flag):
                 dry = False
-        if not forced or dry:
+            if flag == "--interactive" or "i" in letters:
+                asked = True
+            elif flag.startswith("--no-i") and "--no-interactive".startswith(flag):
+                asked = False
+        if dry or not (forced or asked):
             return None, False, False, False
         if alone and not unread and not valued and all(
-                re.fullmatch(r"-[dfxX]*[dfxXe]|--force", f) for f in flags) and (
+                re.fullmatch(r"-[dfxX]*[dfxXe]|--force" if forced else r"-[dixX]*[dixXe]|--interactive", f)
+                for f in flags) and (
                 git_reads(["clean", "--dry-run", *rest], place) == ""):
             return None, False, False, False
         excludes = short_flagged(flags, "e") or any(f.startswith("--e") for f in flags)
@@ -1621,6 +1628,26 @@ def discarded(subcommand, rest, place, unread, alone):
     return None, False, False, False
 
 
+def tilde_expanded(word, place):
+    def inside(path):
+        reached = Path(os.path.normpath(path))
+        return any(os.path.exists(folder) and os.path.samefile(folder, top)
+                   for folder in (reached, *reached.parents))
+
+    if not word.startswith("~") or not any(
+            re.search(rf"(?<![^\s{{,}}])~(?:[{{,}}'\"\\]|{re.escape(word[1:2])})", masked(text))
+            for text in CALL_TEXT["said"]):
+        return [word]
+    top = git_sees(["rev-parse", "--show-toplevel"], place).removesuffix("\n")
+    said = spoken("\n".join(CALL_TEXT["said"]))
+    if "(" in word or re.match(r"~(?:-|[+-]?\d+)(?![^/])", word) or ENV_CHANGE.search(said) or (
+            "glob" in said.lower() and GLOB_CHAR.search(word)):
+        return [top]
+    spelled = os.path.expanduser(word)
+    forms = (spelled, *bounded(re.sub(r"(?<![^/])\.[^/]*[*?[][^/]*", dotted, spelled)))
+    return [path for form in forms for path in (form, *matches(form)) if inside(path)] or [word]
+
+
 def refuse_discarding_work(words, here):
     # @req+ REQ-36282702@FNMFiPoGZnDK uivqls
     subcommand, rest = git_subcommand(words)
@@ -1637,16 +1664,21 @@ def refuse_discarding_work(words, here):
             for word in rest for alt in bounded(word)]
     if found := next(filter(expands, rest), None):
         deny(UNREADABLE.format(what="the braces of " + found))
-    sayings = [rest, written]
-    if subcommand in ("clean", "restore"):
-        sayings += [[word if word.startswith("-") else "-" for word in said[:said.index("--")]]
-                    + said[said.index("--"):] for said in sayings if "--" in said[:-1]]
     unread = any(map(STDIN_ARGUMENTS.search, words)) or any(
         "$" in word or "`" in word for word in rest)
-    alone = all(text.split() == words and re.fullmatch(r"git (?:[\w ./=:@+,%-]|~\+(?![^\s/]))*", text)
-                for text in CALL_TEXT["said"]) and not any("~" in word for word in words[:len(words) - len(written)])
-    readings = [reading for said in dict.fromkeys(map(tuple, sayings))
-                if (reading := discarded(subcommand, said, place, unread, alone))[0] is not None]
+    alone, tilded = (
+        all(text.split() == words and re.fullmatch(rf"git (?:[\w ./=:@+,%-]|{tilde})*", text)
+            for text in CALL_TEXT["said"]) and not any("~" in word for word in words[:len(words) - len(written)])
+        for tilde in (r"~\+(?![^\s/])", r"(?<= )~(?!\+?\d|-)" if subcommand == "clean" else "(?<= )~"))
+    sayings = []
+    for told, exact in (([rest, written], alone), (
+            [[path for word in rest for path in tilde_expanded(word, place)]], tilded)):
+        if subcommand in ("clean", "restore"):
+            told += [[word if word.startswith("-") else "-" for word in said[:said.index("--")]]
+                     + said[said.index("--"):] for said in told if "--" in said[:-1]]
+        sayings += [(tuple(said), exact) for said in told]
+    readings = [reading for said, exact in dict.fromkeys(sayings)
+                if (reading := discarded(subcommand, said, place, unread, exact))[0] is not None]
     if not readings:
         return
     if found := next((word for word in rest if "{}" in word), None):
