@@ -1635,16 +1635,14 @@ def tilde_expanded(word, place):
 
     if not word.startswith("~") or not any(
             re.search(r"(?<![^\s{,}])~", masked(text)) for text in CALL_TEXT["said"]):
-        return word
+        return [word]
     top = git_sees(["rev-parse", "--show-toplevel"], place).removesuffix("\n")
     said = spoken("\n".join(CALL_TEXT["said"]))
     if "(" in word or re.match(r"~(?:-|[+-]?\d+)(?![^/])", word) or re.search(
-            r"(?<![$\w{])HOME\b", said) or "nullglob" in said and GLOB_CHAR.search(word):
-        return top
+            r"(?<![$\w{])HOME\b", said) or "glob" in said and GLOB_CHAR.search(word):
+        return [top]
     spelled = os.path.expanduser(word)
-    if inside(spelled):
-        return spelled
-    return top if any(map(inside, matches(spelled))) else word
+    return [path for path in (spelled, *matches(spelled)) if inside(path)] or [word]
 
 
 def refuse_discarding_work(words, here):
@@ -1670,7 +1668,7 @@ def refuse_discarding_work(words, here):
             for text in CALL_TEXT["said"]) and not any("~" in word for word in words[:len(words) - len(written)])
         for tilde in (r"~\+(?![^\s/])", r"(?<= )~(?![+-]?\d|-)" if subcommand == "clean" else "(?<= )~"))
     sayings = []
-    for told, exact in (([rest, written], alone), ([[tilde_expanded(word, place) for word in rest]], tilded)):
+    for told, exact in (([rest, written], alone), ([[path for word in rest for path in tilde_expanded(word, place)]], tilded)):
         if subcommand in ("clean", "restore"):
             told += [[word if word.startswith("-") else "-" for word in said[:said.index("--")]]
                      + said[said.index("--"):] for said in told if "--" in said[:-1]]
