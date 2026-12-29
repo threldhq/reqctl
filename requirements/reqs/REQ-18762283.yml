@@ -12,8 +12,13 @@ acceptance_criteria:
 - given: a requirement whose statement names a parameter
   then: the prompt holds no value type of the parameter
   when: the prompt of its [reading agent](reading_agent) is built
+- given: a requirement whose statement names one [entry](entry) of a [data item](data_item)
+    and nowhere names the [data item](data_item) without an [entry](entry) or field
+  then: the prompt holds that [entry](entry) as reqctl context prints it and no other
+    [entry](entry) of the [data item](data_item)
+  when: the prompt of its [reading agent](reading_agent) is built
 assessed:
-  REQ-18193596: UopUXdRz5j8F4TrNJ48v9Grp78j2_xrl10UUnMppcFA
+  REQ-18193596: fOV4fAfb6wphRqfZj0P1z1_glDvmPLykk10gWla7Vqc
   citation_digest: z5BRKV4RmOb-2dZOlekouuNooD3w_jc8YbCgDoSAYy0
   code_base: y1cf7eHuIAHXRld-3oBf5Rp5TuF2gDR6VPrYyzRjeGw
   data_item: R2a_21pAMA2Qfr2iFrbxGloDOODxv2ewkvL0QizPwqo
@@ -37,14 +42,15 @@ text: The product shall hold in the prompt of a [reading agent](reading_agent) n
   criteria, value and [entries](entry) that reqctl context prints for the [item](item)
   the [reading agent](reading_agent) is spawned for and for each ${item_statuses.approved}
   [item](item) that records a ${relation_kinds.constrains} relation toward that [item](item),
-  the value of each parameter and [data item](data_item) and the definition of each
-  term that reqctl context prints as named by the [item](item) the [reading agent](reading_agent)
-  is spawned for, the code that the [citation digest](citation_digest) of each [statement
-  citation](statement_citation) of the [item](item) the [reading agent](reading_agent)
-  is spawned for takes in, whether or not the branch touches the [statement citation](statement_citation),
-  each file that a [whole-file citation](whole_file_citation) of the [item](item)
-  the [reading agent](reading_agent) is spawned for holds, and, where the [item](item)
-  the [reading agent](reading_agent) is spawned for is a parameter, the unit and the
-  value type that reqctl context prints for that [item](item).
+  the value of each parameter and the definition of each term that reqctl context
+  prints as named by the [item](item) the [reading agent](reading_agent) is spawned
+  for, each [entry](entry) and field that reqctl context prints of a [data item](data_item)
+  that [item](item) names, with what it holds, the code that the [citation digest](citation_digest)
+  of each [statement citation](statement_citation) of the [item](item) the [reading
+  agent](reading_agent) is spawned for takes in, whether or not the branch touches
+  the [statement citation](statement_citation), each file that a [whole-file citation](whole_file_citation)
+  of the [item](item) the [reading agent](reading_agent) is spawned for holds, and,
+  where the [item](item) the [reading agent](reading_agent) is spawned for is a parameter,
+  the unit and the value type that reqctl context prints for that [item](item).
 type: functional
 verification: inspection

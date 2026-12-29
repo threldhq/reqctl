@@ -3,8 +3,8 @@ acceptance_criteria:
   then: the prompt marks where that code starts and where it ends
   when: the prompt of its [reading agent](reading_agent) is built
 assessed:
-  REQ-18193596: UopUXdRz5j8F4TrNJ48v9Grp78j2_xrl10UUnMppcFA
-  REQ-18762283: MfOlbmhWaLtZmZmzCjHQHU6BSwMpA1XIAQl43sTZvwM
+  REQ-18193596: fOV4fAfb6wphRqfZj0P1z1_glDvmPLykk10gWla7Vqc
+  REQ-18762283: JyCgM1cYyhgcI4QPX56JqygMdDOO54scLx51xruh1mA
   item: FvNNWi7MdIeN5TLzARp-qIvYrE3_lw78ZJz-adXgK-M
   reading_agent: bmpUd0mf1EBlgv0bsmZbAEFjFEJrGJYOmVh_84iUCAg
 citations:

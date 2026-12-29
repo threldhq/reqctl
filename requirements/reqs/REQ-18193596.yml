@@ -28,8 +28,15 @@ acceptance_criteria:
   then: the prompt holds the text and acceptance criteria of each of the two as reqctl
     context prints them
   when: the prompt of its [reading agent](reading_agent) is built
+- given: a requirement whose statement names a [data item](data_item) and no [entry](entry)
+    or field of it
+  then: the prompt holds each [entry](entry) of the [data item](data_item), each field
+    the [entry](entry) holds and the value of that field, as reqctl context prints
+    them
+  when: the prompt of its [reading agent](reading_agent) is built
 assessed:
   REQ-38288492: 4l6tMNjp19tHWkQ-hdjWGsk1nF7xt13STtYleHnWmkg
+  REQ-78218495: V4oILPh35F5yuh_i8swS2zn7Bg62td90CFNXjfLHV7c
   REQ-85663008: _f7HN9KOqkI-hNYpuPEi6gePk15Na0gVojUM0CEBH5A
   citation_digest: z5BRKV4RmOb-2dZOlekouuNooD3w_jc8YbCgDoSAYy0
   code_base: y1cf7eHuIAHXRld-3oBf5Rp5TuF2gDR6VPrYyzRjeGw
@@ -59,6 +66,7 @@ citations:
 priority: medium
 relations:
   REQ-38288492: depends_on
+  REQ-78218495: depends_on
   REQ-85663008: depends_on
 status: approved
 text: When the ${plugin_components.pre_pr_skill} spawns a [reading agent](reading_agent)
@@ -66,9 +74,10 @@ text: When the ${plugin_components.pre_pr_skill} spawns a [reading agent](readin
   by a script from the text, acceptance criteria, value and [entries](entry) that
   reqctl context prints for the [item](item) and for each ${item_statuses.approved}
   [item](item) that records a ${relation_kinds.constrains} relation toward the [item](item),
-  the value of each parameter and [data item](data_item) and the definition of each
-  term that reqctl context prints as named by the [item](item), the code that the
-  [citation digest](citation_digest) of each [statement citation](statement_citation)
+  the value of each parameter and the definition of each term that reqctl context
+  prints as named by the [item](item), each [entry](entry) and field that reqctl context
+  prints of a [data item](data_item) the [item](item) names, with what it holds, the
+  code that the [citation digest](citation_digest) of each [statement citation](statement_citation)
   of the [item](item) takes in, whether or not the branch touches the [statement citation](statement_citation),
   each file that a [whole-file citation](whole_file_citation) of the [item](item)
   holds, and, where the [item](item) is a parameter, the unit and the value type that
