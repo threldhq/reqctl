@@ -32,7 +32,3 @@ text: When the product spawns an agent that the Claude Code plugin ships, the pr
   shall name the agent the way the session registers it.
 type: functional
 verification: inspection
-whole_file_citations:
-  plugin/.claude-plugin/plugin.json:
-    digest: Nc6z9yzwS0zVMN9EVaMDY3l0cdAfZEXjukkunAFR9Tg
-    pinned: EA982CV9V8L5

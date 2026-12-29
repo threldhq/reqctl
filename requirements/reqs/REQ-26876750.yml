@@ -18,7 +18,3 @@ text: If a pull request of a calling repository fails any of the ${corpus_gates}
   then the product shall refuse the pull request through a reusable workflow.
 type: functional
 verification: inspection
-whole_file_citations:
-  reqctl/requirements-lock.txt:
-    digest: aFrK6SeiIkmsFmwst1oB4nNxfqgIdeEbc_8xiXpWIok
-    pinned: p5bO3gEKEYCb

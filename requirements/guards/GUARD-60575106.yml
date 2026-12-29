@@ -29,13 +29,3 @@ text: When a change that reaches the default branch first pins the Claude Code p
   in the plugin marketplace of the repository, to a [release tag](release_tag) that
   has not been pushed to the repository, the build shall push that [release tag](release_tag)
   at the commit of that change.
-whole_file_citations:
-  .claude-plugin/marketplace.json:
-    digest: KBsAxC0CaUoZkw6yhGFVTRgZeins2DEZQg3JCP42yL8
-    pinned: cyDaQHsIDZhK
-  plugin/.claude-plugin/plugin.json:
-    digest: Nc6z9yzwS0zVMN9EVaMDY3l0cdAfZEXjukkunAFR9Tg
-    pinned: cyDaQHsIDZhK
-  reqctl/pyproject.toml:
-    digest: lggixmsE5H6v0wBveEJXJFC7a7CnOGP5DGPDu-Ja9wE
-    pinned: cyDaQHsIDZhK

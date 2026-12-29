@@ -33,16 +33,3 @@ text: While a [release tag](release_tag) stands at the commit of a change that h
   attach the [reqctl wheel](reqctl_wheel) built at that [release tag](release_tag)
   to a GitHub release for that [release tag](release_tag), creating that release where
   none exists.
-whole_file_citations:
-  .claude-plugin/marketplace.json:
-    digest: KBsAxC0CaUoZkw6yhGFVTRgZeins2DEZQg3JCP42yL8
-    pinned: T01UILpAY633
-  plugin/.claude-plugin/plugin.json:
-    digest: Nc6z9yzwS0zVMN9EVaMDY3l0cdAfZEXjukkunAFR9Tg
-    pinned: T01UILpAY633
-  reqctl/pyproject.toml:
-    digest: lggixmsE5H6v0wBveEJXJFC7a7CnOGP5DGPDu-Ja9wE
-    pinned: T01UILpAY633
-  reqctl/requirements-dev-lock.txt:
-    digest: FFXKeXlJJtrdrrO5LnUdvORqb-mYzer8DL2iMV73ZX8
-    pinned: T01UILpAY633
