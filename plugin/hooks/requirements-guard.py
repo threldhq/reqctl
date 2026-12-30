@@ -1867,7 +1867,7 @@ def refuse_losing_work(words, here):
         verb = {"stash": "clear", "reflog": "drop", "worktree": "remove"}.get(subcommand)
     piped_in = any(map(STDIN_ARGUMENTS.search, words)) or switched(flags, "--stdin")
     spelled_out, dry = switched(flags, "--force", "f"), switched(flags, "--dry-run", "n")
-    forced = spelled_out or any(re.match(r"(?:-\w*|--)?[$`]", word) for word in rest[:ended])
+    forced = spelled_out or any(re.match(r"(?:-[\w-]*)?[$`]", word) for word in rest[:ended])
     deleting = deletes_stash(subcommand, verb, flags, operands, piped_in)
     if not deleting and not {
             "rm": forced and not dry and not switched(flags, "--cached"),
