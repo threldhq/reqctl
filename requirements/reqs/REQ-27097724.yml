@@ -9,9 +9,15 @@ acceptance_criteria:
   then: the product reports no line of that function
   when: trace is given a base branch
 - given: a repository whose [settings file](settings_file) sets the uncited-code mode
-    to changed_lines, and an [uncited line](uncited_line) the branch moves past another
-    line of code in its file without changing its text
+    to changed_lines, and one [uncited line](uncited_line) that the branch moves past
+    two or more neighbouring lines of code of its file without changing its text,
+    moving no other line
   then: the product reports the moved line as a problem
+  when: trace is given a base branch
+- given: a repository whose [settings file](settings_file) sets the uncited-code mode
+    to changed_lines, and two neighbouring [uncited lines](uncited_line) that the
+    branch makes swap places without changing the text of either
+  then: the product reports one of the two lines as a problem and not the other
   when: trace is given a base branch
 - given: a repository whose [settings file](settings_file) sets the uncited-code mode
     to changed_lines, and an uncited function the branch moves to another file
@@ -33,6 +39,9 @@ assessed:
   REQ-31471659: hKmNhTkU9xOAFkZt4GkdGC-Prnfl7nQD1cBEFSp2-so
   REQ-36428128: pWyff7uDBZIKbIhTGaXFVm15vu9rsKCTSN2VWnceoec
   REQ-40478019: _dwqsOpSOQXApZibMHwg6RcRIjoNhjzsWbckDoVO2sI
+  REQ-42668747: CRvKDa_F_lxEalWi74bFZiyexLdfBYBkTckgMyRZQtI
+  REQ-45330509: Y50_uyNNrnLTeilVuyOI2Nh5IKc6yX5KP-32uZC053Y
+  REQ-52925332: 8dtaEN9KH9jOCxXzVNUpq9dtMqRSzwFE4cYId13itu4
   REQ-56906371: MY8qqza1NAlvWQXv1Y3zwABxWfPZE96aYQkpm1QKuYc
   REQ-58348893: GQ3L2sQGRlkWYuSQBNYBploS5pLF6smXPVr4ab0sTMY
   REQ-59827868: VUQQ5OsZyU_43AoSjJv2n1x389kJMUU-CaTUOrk_ab8
@@ -59,6 +68,9 @@ relations:
   REQ-31471659: depends_on
   REQ-36428128: depends_on
   REQ-40478019: depends_on
+  REQ-42668747: depends_on
+  REQ-45330509: depends_on
+  REQ-52925332: depends_on
   REQ-56906371: depends_on
   REQ-58348893: depends_on
   REQ-59827868: depends_on
@@ -66,10 +78,11 @@ relations:
 status: approved
 text: Where ${uncited_code.check.mode} is changed_lines, when trace is given a base
   branch, the product shall report as a problem each line of code the branch adds
-  or changes, or moves past another line of code or from another file, in a file the
-  product scans for [statement citations](statement_citation), other than an [unknown-syntax
-  file](unknown_syntax_file), that no [statement citation](statement_citation) covers,
-  that no [citation digest](citation_digest) takes in, and that lies in no file an
-  [item](item) holds a [whole-file citation](whole_file_citation) of.
+  or changes, or moves past another line of code or from another file, taking the
+  lines of only one of two neighbouring runs of lines of code that swap places as
+  moved, in a file the product scans for [statement citations](statement_citation),
+  other than an [unknown-syntax file](unknown_syntax_file), that no [statement citation](statement_citation)
+  covers, that no [citation digest](citation_digest) takes in, and that lies in no
+  file an [item](item) holds a [whole-file citation](whole_file_citation) of.
 type: functional
 verification: inspection
