@@ -197,6 +197,12 @@ def against(held, text):
     return [was for key, was in held.items() if accepted(was) and was.get("prompt", key) == at]
 
 
+# @req> REQ-44390140@c_fr4hx9wrZQ uadyx3
+def filed(root, held, text):
+    was = corpus.mapping(corpus.mapping(held, corpus.digest(text)), "filed")
+    return was.get("issue") if resting(root, was) else None
+
+
 def resting(root, was):
     rests = was.get("rests")
     return isinstance(rests, dict) and all(
@@ -426,12 +432,12 @@ def prompts(store, root, ref):
     return {uid: prompt(store, root, uid, here) for uid in touches}
 
 
-# @req> REQ-30077988@viQSErqpSmmD 7rvm24
+# @req> REQ-30077988@4xCKpYtAW0_A 7rvm24
 # @req> REQ-20612769@_5z20K3chhuG vup552
 def unsettled(store, root, ref):
     held, merges = records(root), Merges(root)
     for uid, text in prompts(store, root, ref).items():
-        if standing(root, held, text):
+        if standing(root, held, text) or filed(root, held, text):
             continue
         causes = [cause for _, cause in acceptances(store, root, merges, held, uid, text)]
         if None in causes:
@@ -440,11 +446,12 @@ def unsettled(store, root, ref):
         yield (f"{uid}: {read['verdict'].replace('_', ' ') if read else 'no verdict'}, and "
                + (f"the owner's acceptance has lapsed: {'; '.join(causes)}" if causes
                   else "no acceptance by the owner that counts")
-               + " -- run the pre-pr pass's reading of it, or record the owner's acceptance")
+               + " -- run the pre-pr pass's reading of it, record the owner's acceptance, or "
+               "record the issue that holds a fault origin's default branch already holds")
 
 
 # @req> REQ-23123938@pNzjD3R4wwAe g3ymgd
-# @req> REQ-30077988@viQSErqpSmmD uowvyt
+# @req> REQ-30077988@4xCKpYtAW0_A uowvyt
 # @req> REQ-97448674@7nYNwvtD7kYb prhtib
 def record(store, root, ref):
     traced = graph.trace(store, root, base=ref)

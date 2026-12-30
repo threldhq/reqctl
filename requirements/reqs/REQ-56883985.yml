@@ -55,10 +55,10 @@ assessed:
   reading_verdicts.not_satisfied: hJrfvOGIh4krB2NsmrG9_2Vuj6Udn5FgswvfqbXu_rk
   searching_reader: NtIQrINtdWd7ufvfaFL0LLir-8Qv_uuHHpMTJ3Epm7w
 citations:
-  myeme6: q2LJg16B0_bLe5k4486Q75xRGxnEOEvy3WmlQ3tiNtw
-  nvnhdq: Hhfk_GQrkbGX5d7O7_SDMg1NIb7JtD4iDa5_xi_00YM
-  oyxth4: rl88vsjalV903RbgrQkvaRWsInNrwdL8r_9Yjh7WVeQ
-  ua6x7y: tBfFW3-e3AoyqAmcMyJ08kEu_KhKf2MRVk3oz02xOqo
+  myeme6: 6NdwJRRRl8s5vSVCIq5gYe80Rt_2iDDMrIqS5iUzR9I
+  nvnhdq: HJskeX1i0OMslxNoiKJA0vyzzQNeLOiwUtnvsmp7uZM
+  oyxth4: SyvZeei_gprZXz_tvZzG9KSYBVMc8BNOHPpNJpLXH34
+  ua6x7y: zVm3Et7QSIimlFub6vWLODgcgXPCW8bJavmyGJetfN0
 priority: medium
 relations:
   REQ-16376491: derives_from

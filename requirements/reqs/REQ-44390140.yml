@@ -22,6 +22,12 @@ assessed:
   reading_verdicts: zONb2w_VInrYqQMCITQ7KD1J3Z9GgzKa42WWoqMcIxo
   reading_verdicts.not_satisfied: hJrfvOGIh4krB2NsmrG9_2Vuj6Udn5FgswvfqbXu_rk
   searching_reader: NtIQrINtdWd7ufvfaFL0LLir-8Qv_uuHHpMTJ3Epm7w
+citations:
+  57btjj: 11Zo26VEqjCKV27wD9ccj71KRD7ERIrveXE8zV52pwo
+  b74e2u: jQw6wWU1Adb2wtrfxm5xdnk8FsTQB-GcwPwbi-ADwBA
+  f4sa6f: W-vH5Wa3znq-TrHYiGMAYLWrGju7QKEd7E8GQnZrTMo
+  niocmo: KPw_MIDJKcfAx9h6WPefvzuTjZ996e6U39o7NrLEX6E
+  uadyx3: S0mjlGJsp8iw7caXp1R5npSWeZvrj0Xx7hp_f-JMC0w
 priority: medium
 relations:
   REQ-18193596: depends_on
