@@ -1,0 +1,26 @@
+acceptance_criteria:
+- given: an open issue that already holds the fault
+  then: the session adds it to that issue and opens no other
+  when: the session files the fault
+assessed:
+  REQ-38288492: 4l6tMNjp19tHWkQ-hdjWGsk1nF7xt13STtYleHnWmkg
+  REQ-44896681: FCh2zmbW3zIb4rEl_BPte1ZSuYRxCzr9O0EJbCz5kdU
+  REQ-77379732: dFXrgstPkXaLHM1VlbQU0iyrLEQAn5XKp8cz41Q_IfE
+  REQ-85663008: _f7HN9KOqkI-hNYpuPEi6gePk15Na0gVojUM0CEBH5A
+  plugin_components: s2dyMv0bqBLikol-bQSG8IugVKPeykK_j4LeT8CL0Js
+  plugin_components.pre_pr_skill: SWg1vHvY_pJtM0SDIkMQKTDAvtr1N6ywBauzHbON7gI
+  reading_agent: bmpUd0mf1EBlgv0bsmZbAEFjFEJrGJYOmVh_84iUCAg
+  searching_reader: NtIQrINtdWd7ufvfaFL0LLir-8Qv_uuHHpMTJ3Epm7w
+priority: medium
+relations:
+  REQ-38288492: depends_on
+  REQ-44896681: depends_on
+  REQ-77379732: depends_on
+  REQ-85663008: depends_on
+status: approved
+text: The product shall state, in the ${plugin_components.pre_pr_skill}, that the
+  session files as an issue each fault that a [reading agent](reading_agent) or a
+  [searching reader](searching_reader) finds and that the session has proved origin's
+  default branch already holds.
+type: functional
+verification: inspection

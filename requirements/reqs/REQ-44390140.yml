@@ -1,0 +1,41 @@
+acceptance_criteria:
+- given: an issue recorded for an [item](item), whose prompt, as the script builds
+    it, and every file the issue was recorded against are unchanged since
+  then: the issue counts for the [item](item)
+  when: the product is asked to record a pass
+- given: an issue recorded for an [item](item) whose prompt, as the script builds
+    it, or a file the issue was recorded against has changed since
+  then: the issue does not count for the [item](item)
+  when: the product is asked to record a pass
+- given: an [item](item) that no [searching reader](searching_reader) read against
+    the prompt
+  then: the issue is recorded against the [item](item) and the prompt alone
+  when: the product records an issue for the [item](item)
+assessed:
+  REQ-18193596: fOV4fAfb6wphRqfZj0P1z1_glDvmPLykk10gWla7Vqc
+  REQ-18486982: ovAUIy1DmRVvn6lbZorbECuNxyFkOkl2-JZXBS0fedg
+  REQ-18882967: W34Ole45XgJEtF5epRLjcWdo5ANNNULWQTmbsNyRwxU
+  REQ-77379732: dFXrgstPkXaLHM1VlbQU0iyrLEQAn5XKp8cz41Q_IfE
+  code_base: y1cf7eHuIAHXRld-3oBf5Rp5TuF2gDR6VPrYyzRjeGw
+  item: FvNNWi7MdIeN5TLzARp-qIvYrE3_lw78ZJz-adXgK-M
+  reading_agent: bmpUd0mf1EBlgv0bsmZbAEFjFEJrGJYOmVh_84iUCAg
+  reading_verdicts: zONb2w_VInrYqQMCITQ7KD1J3Z9GgzKa42WWoqMcIxo
+  reading_verdicts.not_satisfied: hJrfvOGIh4krB2NsmrG9_2Vuj6Udn5FgswvfqbXu_rk
+  searching_reader: NtIQrINtdWd7ufvfaFL0LLir-8Qv_uuHHpMTJ3Epm7w
+priority: medium
+relations:
+  REQ-18193596: depends_on
+  REQ-18486982: depends_on
+  REQ-18882967: depends_on
+  REQ-77379732: depends_on
+status: approved
+text: When the product is asked to record an issue as holding a fault that origin's
+  default branch already holds, the product shall record the issue against the [item](item)
+  whose verdict of ${reading_verdicts.not_satisfied} rests on the fault, the prompt
+  that the script built for the [reading agent](reading_agent) of the [item](item),
+  and each file of the [code base](code_base) outside the corpus and the folder .reqctl
+  that the reply of the last [searching reader](searching_reader) to read the [item](item)
+  against that prompt names, each as it stands when the issue is recorded, a file
+  that cannot then be read included as one that cannot be read.
+type: functional
+verification: inspection

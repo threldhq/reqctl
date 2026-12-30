@@ -2,6 +2,10 @@ acceptance_criteria:
 - given: a step whose every finding the session fixed
   then: the step counts as clean
   when: the session would open the pull request
+- given: a step whose every finding the session fixed, other than a fault that origin's
+    default branch already holds and that the product recorded an issue for
+  then: the step counts as clean
+  when: the session would open the pull request
 assessed:
   REQ-38288492: 4l6tMNjp19tHWkQ-hdjWGsk1nF7xt13STtYleHnWmkg
   plugin_components: s2dyMv0bqBLikol-bQSG8IugVKPeykK_j4LeT8CL0Js
