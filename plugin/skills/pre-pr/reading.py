@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import difflib
 import json
 import os
 import re
@@ -19,6 +20,7 @@ from reqctl.readings import (
     against,
     at_issue,
     digested,
+    filed,
     kept,
     last,
     of_corpus,
@@ -28,6 +30,7 @@ from reqctl.readings import (
     rested,
     sound,
     standing,
+    taken,
     unchanged,
     wording,
 )
@@ -124,8 +127,12 @@ def touched(args):
     return store, root, prompts(store, root, ref)
 
 
-# @req> REQ-56883985@rqfysDa6zJsO ua6x7y
+# @req> REQ-56883985@mfHZm-LdtD7- ua6x7y
 def counted(store, root, merges, held, uid, text):
+    if number := filed(root, held, text):
+        print(f"{uid}: the recorded issue #{number} counts -- ask the owner nothing about the "
+              "fault it holds")
+        return True
     again = any(cause is None for _, cause in
                 acceptances(store, root, merges, held, uid, text))
     if again:
@@ -201,8 +208,9 @@ def take(_):
         if read is None and again and "searching" in was:
             print(f"{uid}: its searching reader's reply is taken already")
             continue
+        # @req> REQ-44390140@c_fr4hx9wrZQ f4sa6f
         held[at] = {"uid": uid, "head": head, **(read or {"verdict": None, "lines": []}),
-                    **({"files": was["files"]} if "files" in was else {}),
+                    **{key: was[key] for key in ("files", "filed") if key in was},
                     **accepted(was)}
         # @req- vbzmow
         print("\n".join(shown(uid, read)) if read else f"{uid}: no verdict")
@@ -222,7 +230,7 @@ def take(_):
     if not built:
         print("No prompt was built.")
     corpus.atomic_write(root / RECORD, json.dumps(held, indent=1, sort_keys=True) + "\n")
-    # @req> REQ-56883985@rqfysDa6zJsO myeme6
+    # @req> REQ-56883985@mfHZm-LdtD7- myeme6
     for uid, text in unsettled.items():
         counted(store, root, merges, held, uid, text)
     return 0
@@ -295,13 +303,92 @@ def searched(_):
         if read is None or read["verdict"] != "satisfied":
             taken[uid] = text
     corpus.atomic_write(root / RECORD, json.dumps(held, indent=1, sort_keys=True) + "\n")
-    # @req> REQ-56883985@rqfysDa6zJsO nvnhdq
+    # @req> REQ-56883985@mfHZm-LdtD7- nvnhdq
     # @req> REQ-42425794@kH6UyKxI05Jq p34jiq
     for uid, text in taken.items():
         if (not counted(store, root, merges, held, uid, text)
                 and against(held, text)):
             print(f"{uid}: the owner's acceptance does not count, and this reading does "
                   "not make it count -- accept again")
+    return 0
+
+
+def prompted(root, held, uid):
+    where = root / FOLDER / f"{uid}.md"
+    if not where.is_file():
+        raise corpus.ReqctlError(f"no prompt is built for {uid} -- run build on a "
+                                 "branch that touches it")
+    text = corpus.read_text(where)
+    was = held.get(corpus.digest(text))
+    was = was if isinstance(was, dict) else {}
+    files = was.get("files") if isinstance(was.get("files"), dict) else {}
+    return text, was, {name: digested(root, name)[1] for name in files if rested(root, name)}
+
+
+def added(was, now):
+    rows = now.split("\n")
+    matcher = difflib.SequenceMatcher(None, was.split("\n"), rows, autojunk=False)
+    return {at + 1: rows[at].strip() for tag, _, _, first, last in matcher.get_opcodes()
+            if tag != "equal" for at in range(first, last)}
+
+
+# @req> REQ-54290034@MQOMwkqJNIV4 h6337o
+def changed_by_branch(root, merges, uid, read, text):
+    compared, here = cite.compare(root, merges.default), merges.here
+    if cites := sorted(row["path"] for row in (*compared["citations"], *compared["files"])
+                       if row["uid"] == uid and {"added", "re-pinned"} & {*row["state"]}):
+        return f"the branch adds or re-pins a citation of it in {', '.join(cites)}"
+    fork = merges.tree(compared["base"])
+    cited = {**taken(uid, here.citations, here.reach),
+             **dict.fromkeys(corpus.mapping(here.item(uid), corpus.WHOLE_FILES))}
+    for one in read["lines"]:
+        place, line = ("prompt", one) if isinstance(one, str) else (one["file"], one["line"])
+        paths = cited if place == "prompt" else {
+            Path(os.path.relpath(root / place, root)).as_posix(): None}
+        said = text if place == "prompt" else here.read(place)
+        rows = {row.strip() for row in (said or "").split("\n")}
+        parts = {part.strip() for part in line.split("\n")} - {""}
+        if said is not None and not all(any(part in row for row in rows) for part in parts):
+            return (f"a line that shows the verdict does not stand in `{place}`, so whether the "
+                    f"branch changed it cannot be told: {line.strip()}")
+        for path, numbers in paths.items():
+            now = here.read(path)
+            if now is None:
+                if (root / path).is_file() and fork.blobs.get(path) == cite._git(
+                        root, "hash-object", "--", path).strip():
+                    continue
+                return (f"{path} cannot be read, so whether the branch changed a line of it that "
+                        f"shows the verdict cannot be told: {line.strip()}")
+            if any(part == row if part in rows else part in row
+                   for at, row in added(fork.read(path) or "", now).items()
+                   if numbers is None or at in numbers for part in parts):
+                return (f"the branch adds or changes a line of {path} that shows the verdict: "
+                        f"{line.strip()}")
+    return None
+
+
+# @req> REQ-44390140@c_fr4hx9wrZQ b74e2u
+def file_issue(args):
+    store, root = corpus.load()
+    uid, held, merges = corpus.find(store, args.uid).uid, records(root), Merges(root)
+    if args.number < 1:
+        raise corpus.ReqctlError(f"#{args.number} is no issue -- give the number of the issue that "
+                                 "holds the fault")
+    text, was, rests = prompted(root, held, uid)
+    read = last(was, text)
+    if read is None or read["verdict"] != "not_satisfied":
+        raise corpus.ReqctlError(f"no verdict of not satisfied is taken for {uid} against the "
+                                 "prompt built for it -- run take or searched, or ask the owner")
+    if merges.default is None:
+        raise corpus.ReqctlError("no remote is named origin, so what its default branch holds "
+                                 "cannot be told -- add it with `git remote add origin URL`")
+    # @req> REQ-54290034@MQOMwkqJNIV4 uyyvjl
+    if cause := changed_by_branch(root, merges, uid, read, text):
+        raise corpus.ReqctlError(f"no issue is recorded for {uid}: {cause} -- fix the code, or ask "
+                                 "the owner")
+    was["filed"] = {"issue": args.number, "rests": rests}
+    corpus.atomic_write(root / RECORD, json.dumps(held, indent=1, sort_keys=True) + "\n")
+    counted(store, root, merges, held, uid, text)
     return 0
 
 
@@ -317,15 +404,9 @@ def accept(args):
         raise corpus.ReqctlError(f"no reason is given for accepting the code as "
                                  f"satisfying {uid} -- give the owner's with --reason")
     # @req- w6daxd
-    held, where = records(root), root / FOLDER / f"{uid}.md"
-    if not where.is_file():
-        raise corpus.ReqctlError(f"no prompt is built for {uid} -- run build on a "
-                                 "branch that touches it")
-    text = corpus.read_text(where)
+    held = records(root)
+    text, was, rests = prompted(root, held, uid)
     at = corpus.digest(text)
-    was = held.get(at) if isinstance(held.get(at), dict) else {}
-    files = was.get("files") if isinstance(was.get("files"), dict) else {}
-    rests = {name: digested(root, name)[1] for name in files if rested(root, name)}
     if (carried := accepted(was)).get("prompt", at) != at:
         held[corpus.digest(carried)] = {"uid": uid, **carried}
     for earlier in against(held, text):
@@ -374,12 +455,12 @@ def worded(read):
 def reported(args):
     store, root, built = touched(args)
     held, merges = records(root), Merges(root)
-    lines, verdicts, counting = ["### Readings", ""], {}, 0
+    lines, verdicts, counting, issues = ["### Readings", ""], {}, 0, []
     # @req+ REQ-51001407@GvpZAKZF85ji hasgvw
     for uid, text in built.items():
         was = held.get(corpus.digest(text))
         was = was if isinstance(was, dict) else {}
-        # @req+ REQ-66893176@J38isER4hCvT mays4b
+        # @req+ REQ-66893176@V9DAQlt8yi8g mays4b
         read, final = sound(was, text), last(was, text) or {}
         verdicts[uid] = (final.get("verdict") if final.get("verdict") != "satisfied"
                          or standing(root, held, text) else None)
@@ -399,7 +480,7 @@ def reported(args):
         # @req> REQ-10332610@PasOmU-vFPCg 356kqr
         # @req> REQ-53124994@w1dpyrf-mrY8 6n7nbe
         # @req> REQ-83866154@cMu_MhyJCIu_ cwlojy
-        # @req> REQ-66893176@J38isER4hCvT 5xwl42
+        # @req> REQ-66893176@V9DAQlt8yi8g 5xwl42
         # @req> REQ-65477188@mKbEj2Nwoz2i uls754
         for one, cause in acceptances(store, root, merges, held, uid, text):
             reason = one.get("reason") or "no reason was recorded"
@@ -415,17 +496,23 @@ def reported(args):
                           *(f"    - At issue {when}: {given['issue']}" for when, given in
                             (("when accepted", one["reading"]), ("when carried", carried))
                             if given.get("issue"))]
+        # @req> REQ-66893176@V9DAQlt8yi8g 55kfbh
+        if number := filed(root, held, text):
+            issues.append(f"{uid} in #{number}")
+            lines.append(f"  - Issue #{number} holds the fault, as one that origin's default "
+                         "branch already holds")
     if not built:
         lines.append("No item was touched.")
     # @req- hasgvw
     print("\n".join(lines))
-    # @req+ REQ-66893176@J38isER4hCvT dz46k7
+    # @req+ REQ-66893176@V9DAQlt8yi8g dz46k7
     tally = ", ".join(f"{list(verdicts.values()).count(verdict)} "
                       f"{(verdict or 'no verdict').replace('_', ' ')}"
                       for verdict in (*VERDICTS, None))
     unsatisfied = [uid for uid, verdict in verdicts.items() if verdict != "satisfied"]
     print(f"Readings: {tally}; {counting} acceptance(s) by the owner count; not read as "
-          f"satisfied: {', '.join(unsatisfied) or 'none'}", file=sys.stderr)
+          f"satisfied: {', '.join(unsatisfied) or 'none'}; faults origin's default branch "
+          f"already holds: {', '.join(issues) or 'none'}", file=sys.stderr)
     # @req- dz46k7
     return 0
 
@@ -446,9 +533,14 @@ def main(argv=None):
     accepting.add_argument("--reason")
     # @req> REQ-63323162@oqZWbBwgcGlA xtdpvc
     steps.add_parser("stated").add_argument("--base", metavar="REF")
+    # @req+ REQ-44390140@c_fr4hx9wrZQ niocmo
+    filing = steps.add_parser("issue")
+    filing.add_argument("uid")
+    filing.add_argument("number", type=int)
+    # @req- niocmo
     args = parsed.parse_args(argv)
     return {"build": build, "take": take, "searched": searched, "accept": accept,
-            "stated": reported}[args.step](args)
+            "issue": file_issue, "stated": reported}[args.step](args)
 
 
 # @req> REQ-92715984@izHQzbW23L0y qwkkhk

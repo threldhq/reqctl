@@ -44,9 +44,10 @@ Where code already cites a requirement, extend it rather than writing a second
 function, class or file for that requirement.
 <!-- @req- 4gxzve -->
 
-<!-- @req+ REQ-16376491@pLH6qM9Dx4wh hr6rvl -->
+<!-- @req+ REQ-16376491@VNmZcfV2cPYL hr6rvl -->
 Where code a statement citation covers does not satisfy the item the citation
-names, put a question for the owner: change the code, or revise the item. Where
+names, other than as a reading agent or a searching reader of a `/pre-pr` pass
+finds, put a question for the owner: change the code, or revise the item. Where
 that item is deprecated, ask nothing, and remove the citation with
 `reqctl untag ID`.
 <!-- @req- hr6rvl -->
