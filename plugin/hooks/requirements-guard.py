@@ -1720,11 +1720,12 @@ def meeting(names):
     return meets
 
 
-def shell_spelled(word, here, cwd):
+def shell_spelled(word, here):
     if word == "~+" or word.startswith("~+/"):
         word = here + word[2:]
     word = os.path.expanduser(word)
-    return [word, *matches(os.path.join(cwd, word))] if GLOB_CHAR.search(word) else [word]
+    return [word, *(path if os.path.isabs(word) else os.path.relpath(path, here)
+                    for path in matches(os.path.join(here, word)))] if GLOB_CHAR.search(word) else [word]
 
 
 def lost_to_rm(spelled, place):
@@ -1898,7 +1899,7 @@ def refuse_losing_work(words, here):
         return
     cwd = functools.reduce(os.path.join, [
         value for flag, value in itertools.pairwise(place[1]) if flag == "-C"], here)
-    spelled = [shell_spelled(word, here, cwd) for word in operands]
+    spelled = [shell_spelled(word, here) for word in operands]
     if unread or any(name.startswith("~") for names in spelled for name in names) or (
             CALL["changes_environment"] and any(word.startswith("~") for word in operands)) or (
             any(map(GLOB_CHAR.search, operands))
