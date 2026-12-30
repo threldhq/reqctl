@@ -135,7 +135,7 @@ def counted(store, root, merges, held, uid, text):
 
 
 # @req> REQ-85663008@_f7HN9KOqkI- ajo3rv
-# @req> REQ-18193596@UopUXdRz5j8F dt63ke
+# @req> REQ-18193596@fOV4fAfb6wph dt63ke
 def build(args):
     _, root, built = touched(args)
     held, folder = records(root), root / FOLDER
@@ -430,7 +430,7 @@ def reported(args):
     return 0
 
 
-# @req> REQ-18193596@UopUXdRz5j8F rswytl
+# @req> REQ-18193596@fOV4fAfb6wph rswytl
 def main(argv=None):
     # @req> REQ-66969682@cz1F6um1nDLN igabum
     release.compare()

@@ -10,13 +10,13 @@ from .merges import Merges
 
 # @req> reading_verdicts@HpeJsZ_Iw3sd 6k34lr
 VERDICTS: dict[str, dict] = {"satisfied": {}, "not_satisfied": {}, "cannot_tell": {}}
-# @req> REQ-18193596@UopUXdRz5j8F pbcpee
+# @req> REQ-18193596@fOV4fAfb6wph pbcpee
 OWN = re.compile(r"(text|acceptance criteria|value|entries)\s{2,}")
 MEASURE = re.compile(r"(unit|value type)\s{2,}")
-# @req> REQ-18193596@UopUXdRz5j8F vibeld
+# @req> REQ-18193596@fOV4fAfb6wph vibeld
 NAMED = ("parameters", "concepts")
-ROW = re.compile(r"(  \S+  .*?)(   [A-Z]+ -- not approved)?"
-                 r"(   SUSPECT -- reread, then revise \S+ --ack \S+)?")
+ROW = re.compile(r"^(  \S+  .*?)(?:   [A-Z]+ -- not approved)?"
+                 r"(?:   SUSPECT -- reread, then revise \S+ --ack \S+)?$((?:\n {6}.*)*)", re.M)
 FOLDER = Path(".reqctl") / "readings"
 RECORD = Path(".reqctl") / "readings.json"
 PASS = Path(".reqctl") / "pass.json"
@@ -24,7 +24,7 @@ LAYOUT = "layout"
 UNSTATED = ("assessed", "relations", "status", corpus.CITATION_LIST, corpus.WHOLE_FILES)
 
 
-# @req> REQ-18193596@UopUXdRz5j8F ctq62o
+# @req> REQ-18193596@fOV4fAfb6wph ctq62o
 def printed(uid):
     try:
         done = subprocess.run(["reqctl", "context", uid], capture_output=True,
@@ -40,7 +40,7 @@ def printed(uid):
     return done.stdout
 
 
-# @req> REQ-18193596@UopUXdRz5j8F iiyl4x
+# @req> REQ-18193596@fOV4fAfb6wph iiyl4x
 def stated(uid):
     head, *blocks = printed(uid).split("\n\n")
     lines = [line for line in head.split("\n") if OWN.match(line) or MEASURE.match(line)]
@@ -51,8 +51,7 @@ def stated(uid):
                                  "release this plugin ships with")
     for block in blocks:
         title, _, body = block.strip("\n").partition("\n")
-        named = title in NAMED and [kept[1] for row in body.split("\n")
-                                    if (kept := ROW.fullmatch(row))]
+        named = title in NAMED and [row + entries for row, entries in ROW.findall(body)]
         if named:
             lines += ["", title, *named]
     return lines
@@ -69,7 +68,7 @@ def constraining(store, uid):
     return lines
 
 
-# @req> REQ-18193596@UopUXdRz5j8F tkgt6p
+# @req> REQ-18193596@fOV4fAfb6wph tkgt6p
 def taken(uid, citations, reach):
     wanted = {}
     for held in citations.values():
@@ -84,7 +83,7 @@ def taken(uid, citations, reach):
             for path, lines in wanted.items()}
 
 
-# @req> REQ-18193596@UopUXdRz5j8F wr2xfv
+# @req> REQ-18193596@fOV4fAfb6wph wr2xfv
 def code(root, uid, files, citations, reach, texts):
     lines = []
     for path, numbers in sorted(taken(uid, citations, reach).items()):
@@ -104,8 +103,8 @@ def code(root, uid, files, citations, reach, texts):
     return lines
 
 
-# @req> REQ-18193596@UopUXdRz5j8F 3qt2h3
-# @req> REQ-18762283@MfOlbmhWaLtZ p3h6ie
+# @req> REQ-18193596@fOV4fAfb6wph 3qt2h3
+# @req> REQ-18762283@JyCgM1cYyhgc p3h6ie
 # @req> REQ-13632010@magDohgvXtNz mkchz3
 def prompt(store, root, uid, tree):
     files = corpus.mapping(corpus.find(store, uid).data, corpus.WHOLE_FILES)
