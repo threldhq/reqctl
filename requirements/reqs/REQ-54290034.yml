@@ -1,0 +1,36 @@
+acceptance_criteria:
+- given: a verdict of not satisfied shown by one line the branch leaves as it is and
+    one line the branch changes
+  then: the product refuses
+  when: the product is asked to record an issue for it
+- given: an [item](item) whose statement the corpus changed, and a branch that re-pins
+    a citation of the [item](item) to the [stamp](stamp) it now carries
+  then: the product refuses
+  when: the product is asked to record an issue for the [item](item)
+- given: an [item](item) the branch touches only by changing cited lines that do not
+    show the verdict
+  then: the product does not refuse it on that ground
+  when: the product is asked to record an issue for it
+assessed:
+  REQ-18486982: ovAUIy1DmRVvn6lbZorbECuNxyFkOkl2-JZXBS0fedg
+  REQ-18882967: W34Ole45XgJEtF5epRLjcWdo5ANNNULWQTmbsNyRwxU
+  REQ-44390140: c_fr4hx9wrZQf4w5Kdd3MnRRc0q8Q8tPauBj9b_wIa8
+  REQ-56906371: MY8qqza1NAlvWQXv1Y3zwABxWfPZE96aYQkpm1QKuYc
+  item: FvNNWi7MdIeN5TLzARp-qIvYrE3_lw78ZJz-adXgK-M
+  reading_verdicts: zONb2w_VInrYqQMCITQ7KD1J3Z9GgzKa42WWoqMcIxo
+  reading_verdicts.not_satisfied: hJrfvOGIh4krB2NsmrG9_2Vuj6Udn5FgswvfqbXu_rk
+  stamp: FYb0WF5d184xbqnB3zNnFBdXkgsSPy3TRv4iv6zgdw8
+priority: medium
+relations:
+  REQ-18486982: depends_on
+  REQ-18882967: depends_on
+  REQ-44390140: constrains
+  REQ-56906371: depends_on
+status: approved
+text: If the product is asked to record an issue as holding a fault that origin's
+  default branch already holds, and the branch adds or changes a line of code that
+  shows the verdict of ${reading_verdicts.not_satisfied} for the [item](item), adds
+  a citation of the [item](item) or re-pins one to another [stamp](stamp), then the
+  product shall refuse to record the issue.
+type: functional
+verification: inspection
