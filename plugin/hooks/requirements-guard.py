@@ -370,12 +370,12 @@ UNMADE_FOLDER = UNREADABLE.replace(TELL_OWNER, "Clone or create the folder in a 
 
 WHOLE_TREE: list[str] = []
 FORCE = ("-f", "--force", "--discard-changes")
-# @req> worktree_commands@PiGBxgdsSWQd 3qwrc6
-# @req> REQ-87066486@AtzPEAcAbJ1v tixovl
+# @req+ worktree_commands@PiGBxgdsSWQd idsfal
+# @req+ REQ-87066486@AtzPEAcAbJ1v bputo3
 RESTORES = ("checkout", "restore", "reset", "clean", "switch")
-# @req> worktree_commands@PiGBxgdsSWQd 36zl7o
-# @req> REQ-87066486@AtzPEAcAbJ1v 4ja6w2
 LOSES = ("checkout-index", "mv", "read-tree", "reflog", "rm", "stash", "update-ref", "worktree")
+# @req- bputo3
+# @req- idsfal
 JUDGED_GIT = ("push", "commit", "apply", "am", "remote", "symbolic-ref", "update-ref", "fetch",
               "branch", *NO_COMMIT, *RESTORES)
 UNTRACKED = ("??", "!!")
@@ -1867,6 +1867,8 @@ def refuse_losing_work(words, here):
     flags, operands = options(rest[:ended], LOSING_VALUED.get(subcommand, ()))
     operands += rest[ended + 1:]
     verb = rest[0] if rest else ""
+    if UNREAD_WORD.search(verb):
+        verb = {"stash": "clear", "reflog": "drop", "worktree": "remove"}.get(subcommand)
     piped_in = any(map(STDIN_ARGUMENTS.search, words)) or switched(flags, "--stdin")
     forced, dry = switched(flags, "--force", "f"), switched(flags, "--dry-run", "n")
     deleting = deletes_stash(subcommand, verb, flags, operands, piped_in)
@@ -1888,7 +1890,8 @@ def refuse_losing_work(words, here):
         return
     if subcommand == "read-tree":
         refuse_submodules(subcommand, rest, place)
-        refuse_losing(lost_to_read_tree(operands or ["$"] * piped_in, flags, place))
+        refuse_losing(lost_to_read_tree(
+            ["$"] if piped_in or any(word.startswith("-") for word in operands) else operands, flags, place))
         return
     cwd = functools.reduce(os.path.join, [
         value for flag, value in itertools.pairwise(place[1]) if flag == "-C"], here)
