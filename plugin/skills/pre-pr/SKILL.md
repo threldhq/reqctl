@@ -103,9 +103,10 @@ over that code before the owner answers.
 
 <!-- @req+ REQ-61212158@EISsRx_ntdvz bd2fgi -->
 `python .github/verify.py`, where the repository carries it: it reads every
-step of the `check` job from `.github/workflows/ci.yml` and runs the ones CI
-would run for this tree, resolving the base-ref expression and computing the
-`touched` outputs first. Where it carries none, run each step its CI
+step of every job from `.github/workflows/ci.yml` and
+`.github/workflows/corpus-gates.yml` and runs the ones CI would run for this
+tree, resolving the base-ref expression and computing the `touched` outputs
+first. Where it carries none, run each step its CI
 workflows state, copied from those files. Never retype the steps from memory:
 they are more than a session recalls, and recalling them is how a run reports
 green having invoked the wrong thing.
