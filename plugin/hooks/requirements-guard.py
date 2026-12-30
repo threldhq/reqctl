@@ -1751,8 +1751,9 @@ def lost_to_checkout_index(spelled, flags, place):
     if not (every or spelled):
         return []
     here, options, settings = place
+    place = here, [*options, "--literal-pathspecs", "-c", "core.quotePath=false"], settings
     written = git_sees(["ls-files", "--full-name", "--", *itertools.chain(*[] if every else spelled)],
-                       (here, [*options, "--literal-pathspecs"], settings)).splitlines()
+                       place).splitlines()
     prefix = dict(flags).get("--prefix", "")
     if UNREAD_WORD.search(prefix):
         return uncommitted(place)
@@ -1776,7 +1777,7 @@ def lost_to_read_tree(trees, flags, place):
         name.strip('"') for text in listed for name in text.splitlines()) for listed in (held, apart))
     return [line for line in uncommitted(place, (), "--no-renames", f"--untracked-files={'all' if reset else 'no'}")
             if (not meets or meets(line) if line[:2] in UNTRACKED
-                else (reset or line[0] != " ") and (not moved or moved(line)))]
+                else (reset or len(trees) == 1 and line[0] != " ") and (not moved or moved(line)))]
 
 
 def lost_to_worktree_removal(spelled, place, cwd):
@@ -1817,9 +1818,11 @@ def deletes_stash(subcommand, verb, flags, operands, piped_in):
 def stashes_lost(words, verb, flags, operands, unread, place):
     if not git_sees(["for-each-ref", "refs/stash"], place):
         return []
-    held = [line.split("\t", 2) for line in git_sees(
-        ["log", "-g", "--no-show-signature", "--format=%H%x09%P%x09%gs", "refs/stash", "--"],
-        place).splitlines()]
+    held = [line.split("\t", 2) for line in (git_sees(
+        ["log", "-g", "--no-show-signature", "--format=%H%x09%P%x09%gs", "refs/stash", "--"], place)
+        or verb not in ("drop", "delete", "expire") and git_sees(
+            ["log", "-1", "--no-show-signature", "--format=%H%x09%P%x09%s", "refs/stash", "--"], place)
+        or "").splitlines()]
     doomed = every = range(len(held))
     if not unread and (verb == "delete" or git_subcommand(words)[0] == "stash" and verb == "drop"):
         kept, doomed = [*every], []
@@ -1872,7 +1875,8 @@ def refuse_losing_work(words, here):
             "rm": forced and not dry and not switched(flags, "--cached"),
             "mv": forced and not dry,
             "checkout-index": forced and not switched(flags, "--temp") and ("--stage", "all") not in flags,
-            "read-tree": not dry and switched(flags, "", "u") and switched(flags, "--reset", "m"),
+            "read-tree": not dry and switched(flags, "", "u") and (
+                switched(flags, "--reset") or switched(flags, "", "m")),
             "worktree": forced and verb == "remove"}.get(subcommand):
         return
     place = located(run, here)
