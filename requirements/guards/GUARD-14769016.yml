@@ -33,3 +33,7 @@ text: While a [release tag](release_tag) stands at the commit of a change that h
   attach the [reqctl wheel](reqctl_wheel) built at that [release tag](release_tag)
   to a GitHub release for that [release tag](release_tag), creating that release where
   none exists.
+whole_file_citations:
+  reqctl/pyproject.toml:
+    digest: rEz25wJMc2tNG1ZUX2cjqf8mzJZ4bZafLr66SCZzP84
+    pinned: T01UILpAY633
