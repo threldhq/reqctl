@@ -1,0 +1,66 @@
+acceptance_criteria:
+- given: a folder that holds the [corpus root](corpus_root)
+  then: the product refuses the [tool call](tool_call)
+  when: a [tool call](tool_call) runs git checkout REV -- ., git checkout REV ., git
+    checkout REV -- '*.yml', git restore --source=REV ., git read-tree -u or git checkout-index
+    -f --all in it
+- given: a folder that holds the [corpus root](corpus_root)
+  then: the product refuses the [tool call](tool_call)
+  when: a [tool call](tool_call) extracts an archive into it with tar or unzip, or
+    copies the files of a folder into it with rsync or cp
+- given: a folder that holds the folder of the Claude Code plugin whose ${plugin_components.requirements_guard_hook}
+    judges the [tool call](tool_call)
+  then: the product refuses the [tool call](tool_call)
+  when: the [tool call](tool_call) extracts an archive into it with tar or unzip,
+    or copies the files of a folder into it with rsync or cp
+- given: a folder that holds neither the [corpus root](corpus_root) nor the folder
+    of the Claude Code plugin whose ${plugin_components.requirements_guard_hook} judges
+    the [tool call](tool_call)
+  then: the product does not refuse it on that ground
+  when: the [tool call](tool_call) runs one of the ${overwrite_commands} writing into
+    that folder
+- given: a folder that holds the [corpus root](corpus_root)
+  then: the product does not refuse it on that ground
+  when: a [tool call](tool_call) runs git stash pop, git stash apply, git merge or
+    git cherry-pick with -X theirs, or, with nothing unsaved, git reset --hard in
+    it
+- given: a folder that holds the [corpus root](corpus_root)
+  then: the product does not refuse it on that ground
+  when: a [tool call](tool_call) runs git checkout or git switch only to move to another
+    branch or commit in it
+- given: a folder that holds the [corpus root](corpus_root)
+  then: the product does not refuse it on that ground
+  when: a [tool call](tool_call) runs one of the ${overwrite_commands} there in a
+    form that overwrites no file, such as listing an archive, a dry run or skipping
+    the files that exist
+- given: one code file that a [tool call](tool_call) names
+  then: the product does not refuse it on that ground
+  when: the [tool call](tool_call) restores the file from a revision, copies another
+    file over it, deletes it or edits it by line number
+assessed:
+  REQ-22704490: u7IClIQOfStAss5hIWQrPe_jxv9hNQ4JUr1VPuJ3SWM
+  REQ-36925311: iX2i16E_7qvduH95Y5WF0mTtddwIPNkz730O6lBKMTQ
+  REQ-38288492: 4l6tMNjp19tHWkQ-hdjWGsk1nF7xt13STtYleHnWmkg
+  REQ-59919160: eEBU6tuB77DqBnglgYPhL4IaiS1xIp3KsAXMhKD3oQA
+  REQ-60211288: pREpt1tBYPFJbqe7SPNIYqmg7tNtJfoexy-x99eZFF0
+  corpus_root: 42bG48UKHE6pEK2n1CytM02Q6UihwojWiCoUcm-gEPw
+  overwrite_commands: 1sP55cHvuEppgcu43Dn6_kK4WYWipuBaskgfdU2Rd7w
+  overwrite_commands.*: 7qWsIGIq5sMrzRDrPxPhuViXBksfLpiCNC9S4pCAjs4
+  plugin_components: s2dyMv0bqBLikol-bQSG8IugVKPeykK_j4LeT8CL0Js
+  plugin_components.requirements_guard_hook: zXFOhtOCSUbgeVVtEWlK5WTi-d9snkymrXlsD8bgOmU
+  tool_call: ZMfAa1CHka2FiHdMEeZ4mEgAm6zaeSCeqHOxr65tyyA
+priority: medium
+relations:
+  REQ-22704490: derives_from
+  REQ-36925311: depends_on
+  REQ-38288492: depends_on
+  REQ-59919160: derives_from
+  REQ-60211288: depends_on
+status: approved
+text: If a [tool call](tool_call) would run one of the ${overwrite_commands} in a
+  way that overwrites files the [tool call](tool_call) does not name, and the folder
+  it would write them into holds, at any depth, the [corpus root](corpus_root) or
+  the folder of the Claude Code plugin whose ${plugin_components.requirements_guard_hook}
+  judges the [tool call](tool_call), then the product shall refuse the [tool call](tool_call).
+type: functional
+verification: inspection
