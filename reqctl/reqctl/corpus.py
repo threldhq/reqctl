@@ -232,8 +232,8 @@ def _spelling(where, found):
             f"'{found[0].value}'")
 
 
+# @req> REQ-19913588@hBNJrpn4vtZe ght4yx
 def loads(text, where, aliases=True, reading=Loader, spellings=True):
-    # @req+ REQ-19913588@hBNJrpn4vtZe kvplpy
     loader = None
     try:
         loader = reading(text)
@@ -307,7 +307,6 @@ def loads(text, where, aliases=True, reading=Loader, spellings=True):
     finally:
         if loader:
             loader.dispose()
-    # @req- kvplpy
 
 
 def _looped(text):
