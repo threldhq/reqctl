@@ -20,10 +20,12 @@ acceptance_criteria:
   then: the product refuses it
   when: a [tool call](tool_call) runs git checkout, switch, reset, clean or restore
 assessed:
+  REQ-36925311: iX2i16E_7qvduH95Y5WF0mTtddwIPNkz730O6lBKMTQ
   REQ-38288492: 4l6tMNjp19tHWkQ-hdjWGsk1nF7xt13STtYleHnWmkg
+  REQ-60211288: pREpt1tBYPFJbqe7SPNIYqmg7tNtJfoexy-x99eZFF0
   tool_call: ZMfAa1CHka2FiHdMEeZ4mEgAm6zaeSCeqHOxr65tyyA
-  worktree_commands: rID7DXP6f3qw1--5Os9Hu0MBUVN7p_pFMUP-_ucue2w
-  worktree_commands.*: EiAhLq9p9eimxUhOO9ezdNB_wt99GSc_rRj2fmIFYiY
+  worktree_commands: ogv2lbcplu71SPcN4RAsg8kCqbU5fAXOtZELm_ZuHsk
+  worktree_commands.*: PEzcL2_NowBtijn3uxKctXmIPC4-HLX7L_4fOORNI-w
 citations:
   5ioead: r7-6BHPG7cn66SsCIjlLaV69Gv3BZ6ddLRLNPiNa8BA
   7quncd: hVjgmfMB_rK-0HC6L1DrJNIMaSxDBWxTd4cd6zsHaxU
@@ -38,7 +40,9 @@ citations:
   uivqls: YP3YwYXre6PYaUnl2BvFu35h1uFefj40NEkdQzBCwwA
 priority: medium
 relations:
+  REQ-36925311: depends_on
   REQ-38288492: depends_on
+  REQ-60211288: depends_on
 status: approved
 text: If a [tool call](tool_call) would run one of the git ${worktree_commands} in
   a way that discards uncommitted or untracked work, then the product shall refuse
