@@ -8,6 +8,9 @@ acceptance_criteria:
 assessed:
   data_item: R2a_21pAMA2Qfr2iFrbxGloDOODxv2ewkvL0QizPwqo
   entry: cJzXnTSmNBnh6OxDVmTrX2445NU0y49PucCEKi5FWf0
+citations:
+  4vobp6: wxW6k_Su5EBQd2P7jQ3PIGYYxZaWaUJgj6NiaRAvuwI
+  pkivny: Qs8h9hIT4UzL93UGS-U15GWzmYQg5XzMuNBLbodWRzQ
 priority: medium
 relations: {}
 status: approved
