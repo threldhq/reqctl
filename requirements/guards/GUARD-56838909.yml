@@ -19,6 +19,3 @@ whole_file_citations:
   plugin/.claude-plugin/plugin.json:
     digest: geCaTMJN6TbIvbxSIPj6_aHSl_LSLvib0LSHjf2rlRw
     pinned: xIKhRXKhnYS1
-  reqctl/pyproject.toml:
-    digest: NYk6sZHp1O06YpeA64O_02STmq02E5MZufxNbTAVhuI
-    pinned: xIKhRXKhnYS1
