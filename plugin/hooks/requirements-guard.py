@@ -1894,7 +1894,7 @@ def refuse_losing_work(words, here):
     if subcommand == "read-tree":
         refuse_submodules(subcommand, rest, place)
         refuse_losing(lost_to_read_tree(
-            ["$"] if piped_in or any(word.startswith("-") for word in operands) else operands, flags, place))
+            ["$"] if unread or any(word.startswith("-") for word in operands) else operands, flags, place))
         return
     cwd = functools.reduce(os.path.join, [
         value for flag, value in itertools.pairwise(place[1]) if flag == "-C"], here)
