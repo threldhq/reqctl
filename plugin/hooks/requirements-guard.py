@@ -1820,7 +1820,7 @@ def stashes_lost(words, verb, flags, operands, unread, place):
         return []
     held = [line.split("\t", 2) for line in (git_sees(
         ["log", "-g", "--no-show-signature", "--format=%H%x09%P%x09%gs", "refs/stash", "--"], place)
-        or verb not in ("drop", "delete", "expire") and git_sees(
+        or git_subcommand(words)[0] != "reflog" and git_sees(
             ["log", "-1", "--no-show-signature", "--format=%H%x09%P%x09%s", "refs/stash", "--"], place)
         or "").splitlines()]
     doomed = every = range(len(held))
