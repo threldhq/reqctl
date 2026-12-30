@@ -1695,32 +1695,27 @@ def losing_call(words):
     return words
 
 
-def uncommitted(place, paths=(), untracked="normal"):
-    return git_sees([*unfiltered(place), "status", "--porcelain", "--no-renames",
-                     f"--untracked-files={untracked}", "--ignore-submodules=dirty",
-                     *(["--", *paths] if paths else [])], place).splitlines()
+def uncommitted(place, paths=(), *flags):
+    return git_sees([*unfiltered(place), "status", "--porcelain", "--untracked-files=normal",
+                     "--ignore-submodules=dirty", *flags, *(["--", *paths] if paths else [])],
+                    place).splitlines()
 
 
 def refuse_submodules(subcommand, rest, place):
-    source = recursion(subcommand, rest, place)
-    if source:
+    if source := recursion(subcommand, rest, place):
         top = git_sees(["rev-parse", "--show-cdup"], place).strip() or "."
         staged = git_reads(["ls-files", "--stage", "--", top], place)
         if staged is None or any(line.startswith("160000 ") for line in staged.splitlines()):
             deny(INTO_SUBMODULES.format(source=source))
 
 
-def folders_above(path):
-    return list(itertools.accumulate(path.split("/")[:-1], "{}/{}".format))
-
-
 def meeting(names):
     held = set(names)
-    above = {folder for name in held for folder in folders_above(name)}
+    above = {str(folder) for name in held for folder in Path(name).parents}
 
     def meets(line):
         path = line[3:].strip('"').rstrip("/")
-        return path in held or path in above or any(folder in held for folder in folders_above(path))
+        return path in held or path in above or not held.isdisjoint(map(str, Path(path).parents))
 
     return meets
 
@@ -1733,34 +1728,32 @@ def shell_spelled(word, here, cwd):
 
 
 def lost_to_rm(spelled, place):
-    paths = None if spelled is None else list(itertools.chain.from_iterable(spelled))
-    return [] if paths == [] else [
-        line for line in uncommitted(place, paths or ())
-        if line[:2] not in UNTRACKED and not {*line[:2]} <= {*" D"}]
+    return [] if spelled == [] else [
+        line for line in uncommitted(place, spelled and [*itertools.chain(*spelled)], "--untracked-files=no")
+        if line[:2].strip(" D")]
 
 
 def lost_to_mv(spelled, place, cwd):
     targets = None if spelled is None else [
         target for dest in (spelled or [[]])[-1]
         for target in ([os.path.join(dest, os.path.basename(os.path.normpath(source)))
-                        for sources in spelled[:-1] or spelled for source in sources]
+                        for source in itertools.chain(*spelled[:-1] or spelled)]
                        if os.path.isdir(os.path.join(cwd, dest)) else [dest])
         if not os.path.isdir(os.path.join(cwd, target))]
     here, options, settings = place
     return [] if targets == [] else [
-        line for line in uncommitted((here, [*options, "--literal-pathspecs"], settings), targets or ())
-        if not {*line[:2]} <= {*" D"}]
+        line for line in uncommitted((here, [*options, "--literal-pathspecs"], settings), targets)
+        if line[:2].strip(" D")]
 
 
 def lost_to_checkout_index(spelled, flags, place):
     every = spelled is None or switched(flags, "--all", "a")
-    if not every and not spelled:
+    if not (every or spelled):
         return []
     here, options, settings = place
-    written = git_sees(["ls-files", "--full-name", "--", *(
-        [] if every else itertools.chain.from_iterable(spelled))],
-        (here, [*options, "--literal-pathspecs"], settings)).splitlines()
-    prefix = next((value for name, value in reversed(flags) if name == "--prefix"), "")
+    written = git_sees(["ls-files", "--full-name", "--", *itertools.chain(*[] if every else spelled)],
+                       (here, [*options, "--literal-pathspecs"], settings)).splitlines()
+    prefix = dict(flags).get("--prefix", "")
     if UNREAD_WORD.search(prefix):
         return uncommitted(place)
     top = os.path.realpath(git_sees(["rev-parse", "--show-toplevel"], place).removesuffix("\n"))
@@ -1768,7 +1761,8 @@ def lost_to_checkout_index(spelled, flags, place):
     if not lead.startswith(top + "/"):
         return []
     meets = meeting(lead[len(top) + 1:] + name.strip('"') for name in written)
-    return [line for line in uncommitted(place, untracked="all") if line[1] != " " and meets(line)]
+    return [line for line in uncommitted(place, (), "--no-renames", "--untracked-files=all")
+            if line[1] != " " and meets(line)]
 
 
 def lost_to_read_tree(trees, flags, place):
@@ -1780,25 +1774,23 @@ def lost_to_read_tree(trees, flags, place):
     apart = [git_reads(["diff-tree", "-r", "--name-only", *trees], place) if len(trees) == 2 else None]
     meets, moved = (None if None in listed else meeting(
         name.strip('"') for text in listed for name in text.splitlines()) for listed in (held, apart))
-    return [line for line in uncommitted(place, untracked="all")
-            if (reset and (not meets or meets(line)) if line[:2] in UNTRACKED
+    return [line for line in uncommitted(place, (), "--no-renames", f"--untracked-files={'all' if reset else 'no'}")
+            if (not meets or meets(line) if line[:2] in UNTRACKED
                 else (reset or line[0] != " ") and (not moved or moved(line)))]
 
 
 def lost_to_worktree_removal(spelled, place, cwd):
     held = [line.removeprefix("worktree ") for line in git_sees(
         ["worktree", "list", "--porcelain"], place).splitlines() if line.startswith("worktree ")][1:]
-    named = held if spelled is None else [
-        path for path in held for names in spelled for name in names
-        if path.endswith("/" + name.strip("/"))
-        or os.path.realpath(path) == os.path.realpath(os.path.join(cwd, name))]
-    return [line for path in dict.fromkeys(named) if os.path.isdir(path)
-            for line in uncommitted((path, [], {}))]
+    return [line for path in held if os.path.isdir(path) and (spelled is None or any(
+        path.endswith("/" + name.strip("/"))
+        or os.path.realpath(path) == os.path.realpath(os.path.join(cwd, name))
+        for name in itertools.chain(*spelled))) for line in uncommitted((path, [], {}))]
 
 
 def head_holds(commit, place):
     for version, base in ((commit, f"{commit}^1"), (f"{commit}^2", f"{commit}^1"), (f"{commit}^3", None)):
-        if not base and git_reads(["rev-parse", "--verify", "-q", version], place) is None:
+        if not base and not named_object(version, place):
             continue
         changed = git_reads(["diff-tree", "-r", "--name-only", base, version] if base else
                             ["ls-tree", "-r", "--name-only", "--full-tree", version], place)
@@ -1821,7 +1813,7 @@ def deletes_stash(subcommand, verb, flags, operands, piped_in):
 
 
 def stashes_lost(words, verb, flags, operands, unread, place):
-    if git_reads(["rev-parse", "--verify", "-q", "refs/stash"], place) is None:
+    if not named_object("refs/stash", place):
         return []
     held = [line.partition(" ") for line in git_sees(
         ["log", "-g", "--no-show-signature", "--format=%H %gs", "refs/stash", "--"], place).splitlines()]
@@ -1849,8 +1841,8 @@ def stashes_lost(words, verb, flags, operands, unread, place):
 
 def stashed_in_call(place):
     pushed = [found[1] for text in CALL_TEXT["said"] for found in STASHED_IN_CALL.finditer(spoken(text))]
-    return pushed and [line for line in uncommitted(place) if line[:2] not in UNTRACKED
-                       or any(map(STASHES_UNTRACKED.search, pushed))]
+    return pushed and uncommitted(place, (), "--untracked-files=" + (
+        "normal" if any(map(STASHES_UNTRACKED.search, pushed)) else "no"))
 
 
 def refuse_losing(lost, refusal=DISCARDS_WORK):
@@ -1866,7 +1858,7 @@ def refuse_losing_work(words, here):
     ended = rest.index("--") if "--" in rest else len(rest)
     flags, operands = options(rest[:ended], LOSING_VALUED.get(subcommand, ()))
     operands += rest[ended + 1:]
-    verb = rest[0] if rest else ""
+    verb = "".join(rest[:1])
     if UNREAD_WORD.search(verb):
         verb = {"stash": "clear", "reflog": "drop", "worktree": "remove"}.get(subcommand)
     piped_in = any(map(STDIN_ARGUMENTS.search, words)) or switched(flags, "--stdin")
@@ -1947,18 +1939,9 @@ def refuse_discarding_work(words, here):
     refuse_submodules(subcommand, rest, place)
     for paths, sweeps_untracked, swept, from_index in readings:
         swept = swept or UNTRACKED_ONLY
-        args = [*unfiltered(place), "status", "--porcelain", "--untracked-files=normal",
-                "--ignore-submodules=dirty"]
-        if "!!" in swept:
-            args.append("--ignored")
-        if paths:
-            args += ["--", *paths]
-        said = git_sees(args, place)
-        at_risk = [f"  {line}" for line in said.splitlines() if line.strip()
-                   and (line[:2] in swept) == sweeps_untracked
-                   and not (from_index and line[1] == " ")]
-        if at_risk:
-            deny(DISCARDS_WORK.format(listing="\n".join(at_risk)))
+        refuse_losing([line for line in uncommitted(place, paths, *["--ignored"] * ("!!" in swept))
+                       if (line[:2] in swept) == sweeps_untracked
+                       and not (from_index and line[1] == " ")])
     # @req- uivqls
 
 
