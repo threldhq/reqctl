@@ -19,7 +19,3 @@ relations: {}
 status: approved
 text: When a session starts, the build shall state the body, and no comment, of the
   issue that CLAUDE.md names as the current-state issue.
-whole_file_citations:
-  .claude/settings.json:
-    digest: 5RJFvF46G3uS94QV_Xovqe5prRs5mYuomsQbjfpYPdU
-    pinned: T_llmuK_AirZ
