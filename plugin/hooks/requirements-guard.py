@@ -1881,8 +1881,8 @@ def refuse_losing_work(words, here):
     git_sees(["rev-parse", "--git-dir"], place)
     operands = operands[subcommand == "worktree":]
     if not (deleting or spelled_out or subcommand == "read-tree"):
-        operands, piped_in = [*itertools.takewhile(
-            lambda word: not UNREAD_WORD.search(word), reversed(operands))][::-1], False
+        aimed = subcommand != "mv" or not any(map(UNREAD_WORD.search, operands[-1:]))
+        operands, piped_in = [word for word in operands if aimed and not UNREAD_WORD.search(word)], False
     unread = piped_in or any(map(UNREAD_WORD.search, operands))
     if deleting:
         refuse_losing(stashed_in_call(place))
