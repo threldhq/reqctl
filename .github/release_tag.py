@@ -53,7 +53,7 @@ def released(repo, tag):
         raise
 
 
-# @req> GUARD-14769016@T01UILpAY633 z2onys
+# @req> GUARD-14769016@IphMIMfgXP1m z2onys
 def attach(repo, tag, commit):
     if ran("git", "rev-parse", "HEAD").stdout.strip() != commit:
         raise Refused(f"the checkout is not at {commit}, the commit {tag} "
@@ -96,7 +96,7 @@ def fetched(repo, tag, commit, into):
     return f"fetched the wheel the release for {tag} carries into {into}"
 
 
-# @req> GUARD-14769016@T01UILpAY633 jbc37v
+# @req> GUARD-14769016@IphMIMfgXP1m jbc37v
 # @req> GUARD-60575106@cyDaQHsIDZhK liioj5
 # @req> GUARD-37876391@588H-w2rsk8r cbqwhi
 def main(before, after, into):
@@ -113,7 +113,7 @@ def main(before, after, into):
             print(f"pushed {tag} at {after}")
             held = after
         # @req- nc7w6k
-        # @req> GUARD-14769016@T01UILpAY633 huv5w6
+        # @req> GUARD-14769016@IphMIMfgXP1m huv5w6
         if held == after:
             print(attach(repo, tag, after))
             print(fetched(repo, tag, after, into))
@@ -123,7 +123,7 @@ def main(before, after, into):
     return 0
 
 
-# @req> GUARD-14769016@T01UILpAY633 7jpjuz
+# @req> GUARD-14769016@IphMIMfgXP1m 7jpjuz
 # @req> GUARD-60575106@cyDaQHsIDZhK fbgjwt
 # @req> GUARD-37876391@588H-w2rsk8r dqtsbn
 def cli(argv):
@@ -133,7 +133,7 @@ def cli(argv):
     return main(argv[1], argv[2], argv[3])
 
 
-# @req> GUARD-14769016@T01UILpAY633 66daiq
+# @req> GUARD-14769016@IphMIMfgXP1m 66daiq
 # @req> GUARD-60575106@cyDaQHsIDZhK xx4o4g
 # @req> GUARD-37876391@588H-w2rsk8r c7wfm5
 if __name__ == "__main__":
