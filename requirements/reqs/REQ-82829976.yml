@@ -1,6 +1,8 @@
 acceptance_criteria: []
 assessed:
   REQ-38288492: 4l6tMNjp19tHWkQ-hdjWGsk1nF7xt13STtYleHnWmkg
+  REQ-44390140: c_fr4hx9wrZQf4w5Kdd3MnRRc0q8Q8tPauBj9b_wIa8
+  REQ-44896681: FCh2zmbW3zIb4rEl_BPte1ZSuYRxCzr9O0EJbCz5kdU
   REQ-76006040: TkSC3b2dW_YSz1HpuvfbOlzgAtJDDu2VPO5sA0qmiqc
   plugin_components: s2dyMv0bqBLikol-bQSG8IugVKPeykK_j4LeT8CL0Js
   plugin_components.pre_pr_skill: SWg1vHvY_pJtM0SDIkMQKTDAvtr1N6ywBauzHbON7gI
@@ -9,9 +11,13 @@ citations:
 priority: medium
 relations:
   REQ-38288492: depends_on
+  REQ-44390140: depends_on
+  REQ-44896681: depends_on
   REQ-76006040: depends_on
 status: approved
 text: The product shall state, in the ${plugin_components.pre_pr_skill}, that the
-  session fixes what a step of its pass finds before starting the next step.
+  session fixes what a step of its pass finds, other than a fault that origin's default
+  branch already holds and that the product recorded an issue for, before starting
+  the next step.
 type: functional
 verification: inspection

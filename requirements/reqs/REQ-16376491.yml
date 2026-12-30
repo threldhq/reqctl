@@ -4,7 +4,9 @@ acceptance_criteria:
   then: it asks the owner whether to change the code or revise the requirement
   when: the ${plugin_components.implement_skill} reads the code
 - given: the ${plugin_components.pre_pr_skill} finding cited code that does not satisfy
-    the requirement its [statement citation](statement_citation) names
+    the requirement its [statement citation](statement_citation) names, other than
+    a finding that a [reading agent](reading_agent) or a [searching reader](searching_reader)
+    makes in a pass of the ${plugin_components.pre_pr_skill}
   then: it asks the owner whether to change the code or revise the requirement, and
     writes no pull request body before the owner answers
   when: the pass reaches that finding
@@ -13,6 +15,10 @@ acceptance_criteria:
   then: no [question for the owner](question_for_the_owner) is raised for it, and
     the [statement citation](statement_citation) is removed
   when: either skill reads it
+- given: a [reading agent](reading_agent) or a [searching reader](searching_reader)
+    of a pass finding cited code that does not satisfy the requirement
+  then: this [question for the owner](question_for_the_owner) is not raised for it
+  when: the pass reaches that finding
 assessed:
   REQ-12222066: fbTfN4X4xFUsT0UJ-iirP903TKdzi0sUW3za8cPioMc
   REQ-51001407: GvpZAKZF85jic3rX_UY48yJlTOSb5PcJLCI-1jkMgZE
@@ -22,6 +28,8 @@ assessed:
   plugin_components.implement_skill: 5hkrbYkTWWxIYISzmXI8yAAHPAqgg1ySzemSatgXU-0
   plugin_components.pre_pr_skill: SWg1vHvY_pJtM0SDIkMQKTDAvtr1N6ywBauzHbON7gI
   question_for_the_owner: _K-QXRdAUjK5uw-93kVCDMze0rpiDcH1g9GkOYINgmo
+  reading_agent: bmpUd0mf1EBlgv0bsmZbAEFjFEJrGJYOmVh_84iUCAg
+  searching_reader: NtIQrINtdWd7ufvfaFL0LLir-8Qv_uuHHpMTJ3Epm7w
   stamp: FYb0WF5d184xbqnB3zNnFBdXkgsSPy3TRv4iv6zgdw8
   statement_citation: APYD4GmY1GSiHqi1bntb5y7Hs2Xco_NU6OX_CZiAZzs
 citations:
@@ -35,7 +43,9 @@ status: approved
 text: When the ${plugin_components.implement_skill} or the ${plugin_components.pre_pr_skill}
   reads code a [statement citation](statement_citation) covers and finds that the
   code does not satisfy the [item](item) the [statement citation](statement_citation)
-  names, the product shall raise as a [question for the owner](question_for_the_owner)
-  whether to change the code or to revise the [item](item).
+  names, other than a finding that a [reading agent](reading_agent) or a [searching
+  reader](searching_reader) makes in a pass of the ${plugin_components.pre_pr_skill},
+  the product shall raise as a [question for the owner](question_for_the_owner) whether
+  to change the code or to revise the [item](item).
 type: functional
 verification: inspection

@@ -43,7 +43,7 @@ acceptance_criteria:
   when: the product is asked to record a pass
 assessed:
   REQ-18193596: fOV4fAfb6wphRqfZj0P1z1_glDvmPLykk10gWla7Vqc
-  REQ-56883985: rqfysDa6zJsO0DBvs5g6uXZefCkWd5KWw1yS-2sJuqk
+  REQ-56883985: mfHZm-LdtD7-9-ycijBiNbbEluhLP09t_HkalltDXz8
   code_base: y1cf7eHuIAHXRld-3oBf5Rp5TuF2gDR6VPrYyzRjeGw
   item: FvNNWi7MdIeN5TLzARp-qIvYrE3_lw78ZJz-adXgK-M
   reading_agent: bmpUd0mf1EBlgv0bsmZbAEFjFEJrGJYOmVh_84iUCAg

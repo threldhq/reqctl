@@ -1,0 +1,33 @@
+acceptance_criteria:
+- given: a fault that running the code shows
+  then: the session shows the fault by running the code of origin's default branch
+  when: the session proves it
+- given: a fault that running the code cannot show
+  then: the session shows the lines that hold the fault as origin's default branch
+    carries them, nothing the branch changed bearing on the fault
+  when: the session proves it
+- given: a fault that a change of the branch causes in lines the branch leaves as
+    they are
+  then: the session does not take the fault as one that origin's default branch already
+    holds
+  when: the session looks for the fault on origin's default branch
+assessed:
+  REQ-12678136: 0uDF0n6a2v1jvWcSd1TeSJRZm1h-c3IEg11yj4YQmUY
+  REQ-18486982: ovAUIy1DmRVvn6lbZorbECuNxyFkOkl2-JZXBS0fedg
+  REQ-38288492: 4l6tMNjp19tHWkQ-hdjWGsk1nF7xt13STtYleHnWmkg
+  plugin_components: s2dyMv0bqBLikol-bQSG8IugVKPeykK_j4LeT8CL0Js
+  plugin_components.pre_pr_skill: SWg1vHvY_pJtM0SDIkMQKTDAvtr1N6ywBauzHbON7gI
+  reading_agent: bmpUd0mf1EBlgv0bsmZbAEFjFEJrGJYOmVh_84iUCAg
+  searching_reader: NtIQrINtdWd7ufvfaFL0LLir-8Qv_uuHHpMTJ3Epm7w
+priority: medium
+relations:
+  REQ-12678136: depends_on
+  REQ-18486982: depends_on
+  REQ-38288492: depends_on
+status: approved
+text: The product shall state, in the ${plugin_components.pre_pr_skill}, that the
+  session takes a fault that a [reading agent](reading_agent) or a [searching reader](searching_reader)
+  finds as one that origin's default branch already holds only once the session has
+  proved that origin's default branch holds the fault.
+type: functional
+verification: inspection
