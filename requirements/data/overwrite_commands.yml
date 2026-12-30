@@ -1,0 +1,25 @@
+assessed: {}
+entries:
+  cp:
+    definition: cp copying the files of a folder
+  git_checkout:
+    definition: git checkout naming a revision and a path, which restores that revision's
+      files
+  git_checkout_index:
+    definition: git checkout-index with -f, which writes the files the index holds
+  git_read_tree:
+    definition: git read-tree with -u, which updates the working tree to the tree
+      read
+  git_restore:
+    definition: git restore with --source, which restores a revision's files
+  rsync:
+    definition: rsync copying a folder
+  tar:
+    definition: tar extracting an archive
+  unzip:
+    definition: unzip extracting an archive
+kind: data
+name: overwrite_commands
+status: approved
+text: the commands that write files their text does not name, each in the form that
+  overwrites files
