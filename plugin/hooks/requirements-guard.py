@@ -1780,8 +1780,7 @@ def lost_to_read_tree(trees, flags, place):
 
 
 def lost_to_worktree_removal(spelled, place, cwd):
-    held = [line.removeprefix("worktree ") for line in git_sees(
-        ["worktree", "list", "--porcelain"], place).splitlines() if line.startswith("worktree ")]
+    held = re.findall("(?m)^worktree (.*)", git_sees(["worktree", "list", "--porcelain"], place))
 
     def named(path, name):
         ending = [other for other in held if other.endswith("/" + name.rstrip("/"))]
@@ -1873,8 +1872,7 @@ def refuse_losing_work(words, here):
             "rm": forced and not dry and not switched(flags, "--cached"),
             "mv": forced and not dry,
             "checkout-index": forced and not switched(flags, "--temp") and ("--stage", "all") not in flags,
-            "read-tree": not dry and switched(flags, "", "u") and (
-                switched(flags, "--reset") or switched(flags, "", "m")),
+            "read-tree": not dry and switched(flags, "", "u") and switched(flags, "--reset", "m"),
             "worktree": forced and verb == "remove"}.get(subcommand):
         return
     place = located(run, here)
