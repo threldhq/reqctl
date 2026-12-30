@@ -1809,7 +1809,7 @@ def deletes_stash(subcommand, verb, flags, operands, piped_in):
     named = piped_in or any(STASH.fullmatch(word) or UNREAD_WORD.search(word) for word in (
         operands[:1] if subcommand == "update-ref" else operands[1:]))
     if subcommand == "update-ref":
-        return named and (switched(flags, "--delete", "d")
+        return named and (piped_in or switched(flags, "--delete", "d")
                           or bool(operands[1:]) and {*operands[1]} == {"0"})
     return subcommand == "reflog" and not switched(flags, "--dry-run", "n") and (
         verb == "delete" and named or verb in ("expire", "drop") and (named or switched(flags, "--all")))
