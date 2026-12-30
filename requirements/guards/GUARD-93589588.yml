@@ -28,6 +28,3 @@ whole_file_citations:
   .claude/hooks/session-start.sh:
     digest: A-UiNJZOEgKi917RRd6LqV8Iv-k0MF7Ab2wbo3Oh5ec
     pinned: yH4bykpGUeLb
-  .claude/settings.json:
-    digest: 5RJFvF46G3uS94QV_Xovqe5prRs5mYuomsQbjfpYPdU
-    pinned: yH4bykpGUeLb

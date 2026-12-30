@@ -36,7 +36,3 @@ status: approved
 text: The product shall ship a Claude Code plugin holding each of the ${plugin_components}.
 type: functional
 verification: inspection
-whole_file_citations:
-  plugin/.claude-plugin/plugin.json:
-    digest: v9dhjBPAZqwPU7znLE8GrShYawsvJVMQkbWtuy0KUHA
-    pinned: 4l6tMNjp19tH
