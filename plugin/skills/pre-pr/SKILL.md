@@ -277,9 +277,10 @@ reader returns, and nothing about an item whose searching reader returned
 satisfied. Ask nothing about an item the pass spawned no reading agent for:
 `build` names it as read before or as accepted by the owner. Ask nothing again
 about an item for which `take` or `searched` prints that the owner's acceptance
-counts again: the owner has answered it. Ask nothing about an item for which
-`issue`, `take` or `searched` prints that a recorded issue counts; where `issue`
-refuses to record one, ask.
+counts again: the owner has answered it. Where either prints to build and read
+again, run the pass from `build` before you ask. Ask nothing about an item for
+which `issue`, `take` or `searched` prints that a recorded issue counts; where
+`issue` refuses to record one, ask.
 <!-- @req- oyxth4 -->
 
 <!-- @req+ REQ-16376491@VNmZcfV2cPYL k7ufxh -->

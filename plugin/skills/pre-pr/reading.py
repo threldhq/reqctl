@@ -14,6 +14,7 @@ from reqctl.merges import Merges
 from reqctl.readings import (
     FOLDER,
     RECORD,
+    UNREAD,
     VERDICTS,
     acceptances,
     accepted,
@@ -132,12 +133,15 @@ def counted(store, root, merges, held, uid, text):
     if number := filed(root, held, text):
         print(f"{uid}: the recorded issue #{number} counts -- ask the owner nothing about it")
         return True
-    again = any(cause is None for _, cause in
-                acceptances(store, root, merges, held, uid, text))
-    if again:
+    causes = [cause for _, cause in acceptances(store, root, merges, held, uid, text)]
+    if None in causes:
         print(f"{uid}: the owner's acceptance counts again after a merge of origin's default "
               "branch -- ask the owner nothing about it")
-    return again
+        return True
+    if unread := any(UNREAD in cause for cause in causes):
+        print(f"{uid}: this reading is of the tree as it stood before a later commit, so it does "
+              "not make the owner's acceptance count -- build and read again before you ask")
+    return unread
 
 
 # @req> REQ-85663008@_f7HN9KOqkI- ajo3rv
