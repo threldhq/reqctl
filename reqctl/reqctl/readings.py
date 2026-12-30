@@ -21,6 +21,7 @@ FOLDER = Path(".reqctl") / "readings"
 RECORD = Path(".reqctl") / "readings.json"
 PASS = Path(".reqctl") / "pass.json"
 LAYOUT = "layout"
+UNREAD = "the item was not read again since"
 UNSTATED = ("assessed", "relations", "status", corpus.CITATION_LIST, corpus.WHOLE_FILES)
 
 
@@ -369,7 +370,7 @@ def carry_fault(store, root, merges, was, now, text):
                      f"{', '.join(names)}" for merge, names in brought) or "its prompt changed"
     if not all(isinstance(now.get("head"), str) and merges.holds(now["head"], merge)
                for merge, _ in brought) or text != prompt(store, root, item.uid, merges.here):
-        return f"{said}, and the item was not read again since"
+        return f"{said}, and {UNREAD}"
     read, gave = last(now, text), was["reading"]
     if read is None or (read["verdict"] == "cannot_tell" and "searching" not in now):
         return f"{said}, and no verdict settles the item since"
