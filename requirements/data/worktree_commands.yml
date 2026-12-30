@@ -4,15 +4,31 @@ citations:
 entries:
   checkout:
     definition: git checkout
+  checkout_index:
+    definition: git checkout-index
   clean:
     definition: git clean
+  mv:
+    definition: git mv
+  read_tree:
+    definition: git read-tree
+  reflog:
+    definition: git reflog
   reset:
     definition: git reset
   restore:
     definition: git restore
+  rm:
+    definition: git rm
+  stash:
+    definition: git stash
   switch:
     definition: git switch
+  update_ref:
+    definition: git update-ref
+  worktree:
+    definition: git worktree
 kind: data
 name: worktree_commands
 status: approved
-text: the git subcommands that can discard uncommitted or untracked work
+text: the git subcommands that can discard uncommitted, untracked or stashed work

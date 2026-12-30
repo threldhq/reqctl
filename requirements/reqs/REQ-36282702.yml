@@ -9,21 +9,64 @@ acceptance_criteria:
 - given: an ignored file
   then: the product refuses it
   when: a [tool call](tool_call) runs a forced git clean with -x or -X
-- given: a working tree holding nothing the command would discard
-  then: the product does not refuse it on that ground
-  when: a [tool call](tool_call) runs git checkout, switch, reset, clean or restore
 - given: uncommitted changes
   then: the product does not refuse it
   when: a [tool call](tool_call) runs git reset --soft, git restore --staged, git
     clean -n or a git checkout that only switches branch
+- given: a tracked file holding uncommitted changes that the command would discard
+  then: the product refuses it and lists those changes
+  when: a [tool call](tool_call) runs git rm -f, git read-tree -u --reset, git checkout-index
+    -f or git mv -f
+- given: an untracked file that git does not ignore and the command would overwrite
+    or delete
+  then: the product refuses it and lists the file
+  when: a [tool call](tool_call) runs git read-tree -u --reset, git checkout-index
+    -f or git mv -f
+- given: another worktree holding uncommitted changes, or an untracked file that git
+    does not ignore
+  then: the product refuses it and lists those changes and files
+  when: a [tool call](tool_call) runs git worktree remove --force naming that worktree
+- given: a stash holding a change that the commit HEAD names does not hold
+  then: the product refuses it and names the stash
+  when: a [tool call](tool_call) runs git stash drop, git stash clear, git update-ref
+    -d refs/stash, git reflog delete or git reflog expire in a way that deletes the
+    stash
+- given: one or more stashes whose every change, in the working tree version, the
+    staged version and the untracked files, the commit HEAD names already holds
+  then: the product does not refuse it on that ground
+  when: a [tool call](tool_call) runs a command that deletes those stashes and no
+    other stash
+- given: a stash
+  then: the product does not refuse it on that ground
+  when: a [tool call](tool_call) runs git stash pop or git stash branch
+- given: a tracked file holding uncommitted changes
+  then: the product does not refuse it on that ground
+  when: a [tool call](tool_call) runs git rm without -f, git rm --cached with or without
+    -f, or git read-tree without -u
+- given: a file that git ignores, and no other work that the command would discard
+  then: the product does not refuse it on that ground
+  when: a [tool call](tool_call) runs git read-tree -u, git checkout-index -f, git
+    mv -f or git worktree remove --force
+- given: a submodule holding uncommitted changes, and no other work that the command
+    would discard
+  then: the product does not refuse it on that ground
+  when: a [tool call](tool_call) runs git rm -f naming the submodule
+- given: no uncommitted, untracked or stashed work that the command would discard
+  then: the product does not refuse it on that ground
+  when: a [tool call](tool_call) runs one of the git ${worktree_commands}
 - given: a repository the product cannot read
   then: the product refuses it
-  when: a [tool call](tool_call) runs git checkout, switch, reset, clean or restore
+  when: a [tool call](tool_call) runs git checkout, switch, reset, clean or restore,
+    or git rm -f, git read-tree -u --reset, git checkout-index -f, git mv -f, git
+    worktree remove --force, git stash drop, git stash clear, git update-ref -d refs/stash,
+    git reflog delete naming a stash, or git reflog expire naming refs/stash or --all
 assessed:
+  REQ-36925311: iX2i16E_7qvduH95Y5WF0mTtddwIPNkz730O6lBKMTQ
   REQ-38288492: 4l6tMNjp19tHWkQ-hdjWGsk1nF7xt13STtYleHnWmkg
+  REQ-60211288: pREpt1tBYPFJbqe7SPNIYqmg7tNtJfoexy-x99eZFF0
   tool_call: ZMfAa1CHka2FiHdMEeZ4mEgAm6zaeSCeqHOxr65tyyA
-  worktree_commands: rID7DXP6f3qw1--5Os9Hu0MBUVN7p_pFMUP-_ucue2w
-  worktree_commands.*: EiAhLq9p9eimxUhOO9ezdNB_wt99GSc_rRj2fmIFYiY
+  worktree_commands: ogv2lbcplu71SPcN4RAsg8kCqbU5fAXOtZELm_ZuHsk
+  worktree_commands.*: PEzcL2_NowBtijn3uxKctXmIPC4-HLX7L_4fOORNI-w
 citations:
   5ioead: r7-6BHPG7cn66SsCIjlLaV69Gv3BZ6ddLRLNPiNa8BA
   7quncd: hVjgmfMB_rK-0HC6L1DrJNIMaSxDBWxTd4cd6zsHaxU
@@ -38,10 +81,12 @@ citations:
   uivqls: YP3YwYXre6PYaUnl2BvFu35h1uFefj40NEkdQzBCwwA
 priority: medium
 relations:
+  REQ-36925311: depends_on
   REQ-38288492: depends_on
+  REQ-60211288: depends_on
 status: approved
 text: If a [tool call](tool_call) would run one of the git ${worktree_commands} in
-  a way that discards uncommitted or untracked work, then the product shall refuse
-  the [tool call](tool_call).
+  a way that discards uncommitted, untracked or stashed work, then the product shall
+  refuse the [tool call](tool_call).
 type: functional
 verification: inspection
