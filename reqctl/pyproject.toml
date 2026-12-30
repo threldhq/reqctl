@@ -1,6 +1,6 @@
 [project]
 name = "reqctl"
-version = "0.1.95"
+version = "0.1.96"
 description = "Requirements control: schema, impact closure, baselines, traceability."
 license = "Apache-2.0"
 requires-python = ">=3.13"
