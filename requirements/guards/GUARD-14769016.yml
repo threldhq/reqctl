@@ -11,6 +11,12 @@ acceptance_criteria:
   then: releases/download/reqctl--v0.1.6/reqctl-0.1.6-py3-none-any.whl of the repository
     serves the [reqctl wheel](reqctl_wheel) built at that merge commit
   when: the build runs on that change again
+- given: a [release tag](release_tag) that stands at the commit of a change that has
+    reached the default branch, where nothing in the plugin marketplace of the repository
+    at that commit pins the Claude Code plugin to that [release tag](release_tag)
+  then: the build attaches no [reqctl wheel](reqctl_wheel) to a GitHub release for
+    that [release tag](release_tag)
+  when: the build runs on that change
 assessed:
   GUARD-60575106: cyDaQHsIDZhKvI_k7z0nyfMVUPzfsgOz9El4ta0v_Pc
   release_tag: RsZIoLH5IxofpiVrimUhynfl1rVX4ezMIZpf3hyytUo
@@ -26,8 +32,9 @@ citations:
 relations:
   GUARD-60575106: depends_on
 status: approved
-text: While a [release tag](release_tag) stands at the commit of a change that has
-  reached the default branch, whether pushed before the build runs on that change
+text: While the plugin marketplace of the repository, at the commit of a change that
+  has reached the default branch, pins the Claude Code plugin to a [release tag](release_tag)
+  that stands at that commit, whether pushed before the build runs on that change
   or while it does, and no GitHub release for that [release tag](release_tag) carries
   a [reqctl wheel](reqctl_wheel), when the build runs on that change, the build shall
   attach the [reqctl wheel](reqctl_wheel) built at that [release tag](release_tag)
