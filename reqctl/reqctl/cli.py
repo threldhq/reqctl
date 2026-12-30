@@ -6,6 +6,7 @@ import io
 import json
 import os
 import sys
+import textwrap
 import threading
 import webbrowser
 from pathlib import Path
@@ -570,6 +571,12 @@ def _shown_pins(row):
     return "".join(history.lines(pin) for pin in row.get("pins", ()))
 
 
+def _shown_entries(row):
+    if not row.get("entries"):
+        return ""
+    return "\n" + textwrap.indent(corpus.dump(row["entries"]), " " * 6, bool).rstrip("\n")
+
+
 def _context(store, item, dependents, tags, past):
     uid = item.uid
     kinds = corpus.mapping(item.data, "relations")
@@ -601,6 +608,7 @@ def _context(store, item, dependents, tags, past):
     ]
 
     lookup = corpus.data_lookup(store)
+    # @req+ REQ-78218495@V4oILPh35F5y pkivny
     parameters = []
     for address in corpus.references(item.data):
         target, rest = corpus.split_address(address)
@@ -626,7 +634,10 @@ def _context(store, item, dependents, tags, past):
                          missing=False, **_pins(store, past, item, sorted(
                              corpus.expand_address(lookup, address))))
         # @req- pgeszq
+        if rest is None and fields and corpus.kind_of(target, fields) == "data":
+            entry["entries"] = corpus.entries(fields) or {}
         parameters.append(entry)
+    # @req- pkivny
 
     concepts = []
     for address in corpus.concept_references(item.data):
@@ -680,6 +691,7 @@ def _context(store, item, dependents, tags, past):
     # @req> REQ-59306961@EGz7Ll3e9FKA yoxktl
     # @req> REQ-82027237@R-XinrGfTNzL wmao62
     blocks = [_render({**described, "last_updated": updated or "unknown"})]
+    # @req+ REQ-78218495@V4oILPh35F5y 4vobp6
     linked = (
         ("parameters", "parameter", parameters,
          lambda r: f"{r['name']} = {_value(r['value'], r['unit'])}"),
@@ -697,10 +709,12 @@ def _context(store, item, dependents, tags, past):
                        if r["status"] != "approved" else "")
                     + ("   SUSPECT -- reread, then revise "
                        f"{uid} --ack {r['uid']}" if r["suspect"] else "")
+                    + _shown_entries(r)
                     + _shown_pins(r)
                     for r in rows
                 )
             )
+    # @req- 4vobp6
     if outgoing:
         blocks.append(
             "\ndepends on\n"
