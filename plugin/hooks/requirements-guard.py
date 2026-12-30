@@ -1781,17 +1781,20 @@ def lost_to_read_tree(trees, flags, place):
 
 def lost_to_worktree_removal(spelled, place, cwd):
     held = [line.removeprefix("worktree ") for line in git_sees(
-        ["worktree", "list", "--porcelain"], place).splitlines() if line.startswith("worktree ")][1:]
-    return [line for path in held if os.path.isdir(path) and (spelled is None or any(
-        path.endswith("/" + name.strip("/"))
-        or os.path.realpath(path) == os.path.realpath(os.path.join(cwd, name))
-        for name in itertools.chain(*spelled))) for line in uncommitted((path, [], {}))]
+        ["worktree", "list", "--porcelain"], place).splitlines() if line.startswith("worktree ")]
+
+    def named(path, name):
+        ending = [other for other in held if other.endswith("/" + name.rstrip("/"))]
+        return ending == [path] if len(ending) == 1 else (
+            os.path.realpath(path) == os.path.realpath(os.path.join(cwd, name)))
+
+    return [line for path in held[1:] if os.path.isdir(path) and (
+        spelled is None or any(named(path, name) for name in itertools.chain(*spelled)))
+            for line in uncommitted((path, [], {}))]
 
 
-def head_holds(commit, place):
-    for version, base in ((commit, f"{commit}^1"), (f"{commit}^2", f"{commit}^1"), (f"{commit}^3", None)):
-        if not base and not named_object(version, place):
-            continue
+def head_holds(commit, parents, place):
+    for version, base in ((commit, parents[0]), *zip(parents[1:], (parents[0], None))):
         changed = git_reads(["diff-tree", "-r", "--name-only", base, version] if base else
                             ["ls-tree", "-r", "--name-only", "--full-tree", version], place)
         differing = git_reads(["diff-tree", "-r", "--name-only", "HEAD", version], place)
@@ -1813,10 +1816,11 @@ def deletes_stash(subcommand, verb, flags, operands, piped_in):
 
 
 def stashes_lost(words, verb, flags, operands, unread, place):
-    if not named_object("refs/stash", place):
+    if not git_sees(["for-each-ref", "refs/stash"], place):
         return []
-    held = [line.partition(" ") for line in git_sees(
-        ["log", "-g", "--no-show-signature", "--format=%H %gs", "refs/stash", "--"], place).splitlines()]
+    held = [line.split("\t", 2) for line in git_sees(
+        ["log", "-g", "--no-show-signature", "--format=%H%x09%P%x09%gs", "refs/stash", "--"],
+        place).splitlines()]
     doomed = every = range(len(held))
     if not unread and (verb == "delete" or git_subcommand(words)[0] == "stash" and verb == "drop"):
         kept, doomed = [*every], []
@@ -1836,7 +1840,7 @@ def stashes_lost(words, verb, flags, operands, unread, place):
         if len(verdicts) == len(held):
             doomed = [at for at, line in zip(reversed(every), verdicts) if not line.startswith("keep ")]
     return [f"stash@{{{at}}}: {held[at][2]}" for at in sorted(doomed)
-            if not head_holds(held[at][0], place)]
+            if not head_holds(held[at][0], held[at][1].split(), place)]
 
 
 def stashed_in_call(place):
@@ -1862,7 +1866,8 @@ def refuse_losing_work(words, here):
     if UNREAD_WORD.search(verb):
         verb = {"stash": "clear", "reflog": "drop", "worktree": "remove"}.get(subcommand)
     piped_in = any(map(STDIN_ARGUMENTS.search, words)) or switched(flags, "--stdin")
-    forced, dry = switched(flags, "--force", "f"), switched(flags, "--dry-run", "n")
+    spelled_out, dry = switched(flags, "--force", "f"), switched(flags, "--dry-run", "n")
+    forced = spelled_out or any(re.match(r"-?[$`]", word) for word in rest[:ended])
     deleting = deletes_stash(subcommand, verb, flags, operands, piped_in)
     if not deleting and not {
             "rm": forced and not dry and not switched(flags, "--cached"),
@@ -1874,6 +1879,10 @@ def refuse_losing_work(words, here):
         return
     place = located(run, here)
     git_sees(["rev-parse", "--git-dir"], place)
+    operands = operands[subcommand == "worktree":]
+    if not (deleting or spelled_out or subcommand == "read-tree"):
+        operands, piped_in = [*itertools.takewhile(
+            lambda word: not UNREAD_WORD.search(word), reversed(operands))][::-1], False
     unread = piped_in or any(map(UNREAD_WORD.search, operands))
     if deleting:
         refuse_losing(stashed_in_call(place))
@@ -1887,7 +1896,7 @@ def refuse_losing_work(words, here):
         return
     cwd = functools.reduce(os.path.join, [
         value for flag, value in itertools.pairwise(place[1]) if flag == "-C"], here)
-    spelled = [shell_spelled(word, here, cwd) for word in operands[subcommand == "worktree":]]
+    spelled = [shell_spelled(word, here, cwd) for word in operands]
     if unread or any(name.startswith("~") for names in spelled for name in names) or (
             CALL["changes_environment"] and any(word.startswith("~") for word in operands)) or (
             any(map(GLOB_CHAR.search, operands))
