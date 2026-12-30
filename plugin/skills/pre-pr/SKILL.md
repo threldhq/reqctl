@@ -52,11 +52,25 @@ rule; cite what is missing with `reqctl tag` before going on. Where no guard
 states the rule, stop the pass and ask the owner to create one.
 <!-- @req- f7v7yc -->
 
-<!-- @req+ REQ-78788058@4eAP9HR8vUco ec6fz5 -->
+<!-- @req+ REQ-78788058@tzR4mOT0Z44U ec6fz5 -->
 A lockfile, a dependency manifest or a configuration file the branch changes is
-held whole by each requirement and `GUARD` whose rule it serves --
-`reqctl tag PATH --req UID`, naming no lines -- before going on. Where no
-requirement or guard states such a rule, stop the pass and ask the owner to
+held whole by each requirement and each `GUARD` whose statement fixes what the
+file must contain, even without naming it, or whose rule runs a tool the file
+configures. Add each such holding the file lacks with
+`reqctl tag PATH --req UID`, naming no lines, before going on.
+
+Add none to a requirement or guard on another ground:
+
+- its check only reads a value from the file, to enforce a rule about something
+  else;
+- its statement needs the file only to exist, or only to wire the hook carrying
+  out its rule;
+- it states what the product does with the manifests or lockfiles of whatever
+  repository it judges, and names no file of this one.
+
+Remove none, not even one held on such a ground. Where no requirement or guard
+has a statement that fixes what the file must contain or a rule that runs a tool
+the file configures, whatever holds the file, stop the pass and ask the owner to
 create one.
 <!-- @req- ec6fz5 -->
 
