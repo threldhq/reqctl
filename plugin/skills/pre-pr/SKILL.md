@@ -56,22 +56,21 @@ states the rule, stop the pass and ask the owner to create one.
 A lockfile, a dependency manifest or a configuration file the branch changes is
 held whole by each requirement and each `GUARD` whose statement fixes what the
 file must contain, even without naming it, or whose rule runs a tool the file
-configures. Add each such holding the file lacks with
-`reqctl tag PATH --req UID`, naming no lines, before going on.
+configures. Before going on, add each of these holdings that is missing with
+`reqctl tag PATH --req UID`, naming no lines.
 
-Add none to a requirement or guard on another ground:
+Add no holding on any other ground, such as:
 
-- its check only reads a value from the file, to enforce a rule about something
-  else;
-- its statement needs the file only to exist, or only to wire the hook carrying
-  out its rule;
-- it states what the product does with the manifests or lockfiles of whatever
-  repository it judges, and names no file of this one.
+- a check that only reads a value from the file, to enforce a rule about
+  something else;
+- a statement that needs the file only to exist, or only to wire the hook
+  carrying out its rule;
+- a requirement stating what the product does with the manifests or lockfiles of
+  whatever repository it judges, naming no file of this one.
 
-Remove none, not even one held on such a ground. Where no requirement or guard
-has a statement that fixes what the file must contain or a rule that runs a tool
-the file configures, whatever holds the file, stop the pass and ask the owner to
-create one.
+Remove no holding, not even one on such a ground. Where no requirement or guard
+meets either test of the first sentence, even if one holds the file, stop the
+pass and ask the owner to create one.
 <!-- @req- ec6fz5 -->
 
 <!-- @req+ REQ-34984028@_psCZf8dpJ_A j6i32e -->

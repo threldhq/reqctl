@@ -56,7 +56,7 @@ assessed:
   plugin_components.pre_pr_skill: SWg1vHvY_pJtM0SDIkMQKTDAvtr1N6ywBauzHbON7gI
   whole_file_citation: J5ZlUEB5u9Rx2CAHW4Sh2ecGjgZwH4RyHyVKM9CkB3Q
 citations:
-  ec6fz5: YsOVYpekaDYQEsAQQy8EFOwCaCb9a7oK3lrhYZJ0RFY
+  ec6fz5: fvbP5GApqBrvFkpbLGb_7HkqQDlp2WmwZbJcXChpWy0
 priority: medium
 relations:
   REQ-38288492: derives_from
