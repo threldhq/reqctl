@@ -119,7 +119,7 @@ DEADLINE = time.monotonic() + 30
 JUDGED = ("git", "rm", "patch", "find", "eval", *SHELLS)
 DASHED_GIT = re.compile(r"git-[A-Za-z0-9][\w-]*")
 BASH_SEQUENCE = re.compile(r"\{(?:[+-]?\d+\.\.[+-]?\d+|[A-Za-z]\.\.[A-Za-z])(?:\.\.[+-]?\d+)?\}")
-# @req> REQ-36282702@FNMFiPoGZnDK 5ioead
+# @req> REQ-36282702@AWulwIzGtu9G 5ioead
 LONG_FLAGS = ("--force", "--hard", "--merge", "--discard-changes", "--dry-run", "--staged",
               "--worktree", "--interactive")
 NO_COMMIT = {"merge": ("--ff-only", "--no-commit", "--squash", "--abort", "--quit"),
@@ -308,6 +308,12 @@ DISCARDS_WORK = (
     "Commit it first, then run the command -- or ask the owner."
 )
 
+DELETES_STASH = (
+    "This deletes stashed work that the commit HEAD names does not hold:\n"
+    "{listing}\n"
+    "Bring it back with git stash branch NAME or git stash pop, then commit it -- or ask the owner."
+)
+
 INTO_SUBMODULES = (
     "Discard into submodules through {source} blocked: the guard does not read inside "
     "submodules.\n"
@@ -364,14 +370,17 @@ UNMADE_FOLDER = UNREADABLE.replace(TELL_OWNER, "Clone or create the folder in a 
 
 WHOLE_TREE: list[str] = []
 FORCE = ("-f", "--force", "--discard-changes")
-# @req> worktree_commands@EtNKXLNk8TvY 3qwrc6
+# @req> worktree_commands@PiGBxgdsSWQd 3qwrc6
 # @req> REQ-87066486@AtzPEAcAbJ1v tixovl
 RESTORES = ("checkout", "restore", "reset", "clean", "switch")
+# @req> worktree_commands@PiGBxgdsSWQd 36zl7o
+# @req> REQ-87066486@AtzPEAcAbJ1v 4ja6w2
+LOSES = ("checkout-index", "mv", "read-tree", "reflog", "rm", "stash", "update-ref", "worktree")
 JUDGED_GIT = ("push", "commit", "apply", "am", "remote", "symbolic-ref", "update-ref", "fetch",
               "branch", *NO_COMMIT, *RESTORES)
 UNTRACKED = ("??", "!!")
 UNTRACKED_ONLY = ("??",)
-# @req> REQ-36282702@FNMFiPoGZnDK gupdwd
+# @req> REQ-36282702@AWulwIzGtu9G gupdwd
 IGNORED_ONLY = ("!!",)
 
 # @req+ REQ-30013664@ijHTWP75cTcK rmhljp
@@ -1648,10 +1657,259 @@ def tilde_expanded(word, place):
     return [path for form in forms for path in (form, *matches(form)) if inside(path)] or [word]
 
 
+# @req+ REQ-36282702@AWulwIzGtu9G whwn3l
+LOSING_VALUED = {"checkout-index": ("--prefix", "--stage"),
+                 "read-tree": ("--prefix", "--index-output", "--exclude-per-directory"),
+                 "reflog": ("--expire", "--expire-unreachable"), "update-ref": ("-m",)}
+UNREAD_WORD = re.compile(r"[$`]|\{\}")
+STASH = re.compile(r"(?:refs/)?stash(?:@.*)?")
+STASH_NUMBER = re.compile(r"(?:(?:refs/)?stash@\{)?(\d+)\}?")
+STASHED_IN_CALL = re.compile(
+    r"\bgit\b[^;&|\n]*\sstash(?=\s*(?:$|[;&|)\n]|-|push\b|save\b))([^;&|\n]*)"
+    r"(?=[\s\S]*\b(?:drop|clear|delete|expire|update-ref)\b)")
+STASHES_UNTRACKED = re.compile(r"\s-(?:-i|-a|\w*[ua])")
+
+
+def switched(flags, full, letter=""):
+    on = False
+    for name, _ in flags:
+        if name.startswith("--"):
+            if len(name) > 2 and full.startswith(name):
+                on = True
+            elif len(name) > 5 and f"--no-{full[2:]}".startswith(name):
+                on = False
+        elif letter and letter in name[1:]:
+            on = True
+    return on
+
+
+def losing_call(words):
+    if git_subcommand(words)[0]:
+        return words
+    for at, (tool, subcommand) in enumerate(itertools.pairwise(words)):
+        if os.path.basename(tool) in WRITES_NOTHING:
+            break
+        if subcommand in LOSES and (os.path.basename(tool) == "git" or EXPANSION.search(tool)
+                                    and subcommand not in ("rm", "mv")):
+            return [*filter(ASSIGNMENT.match, words[:at]), "git", *words[at + 1:]]
+    return words
+
+
+def uncommitted(place, paths=(), untracked="normal"):
+    return git_sees([*unfiltered(place), "status", "--porcelain", "--no-renames",
+                     f"--untracked-files={untracked}", "--ignore-submodules=dirty",
+                     *(["--", *paths] if paths else [])], place).splitlines()
+
+
+def refuse_submodules(subcommand, rest, place):
+    source = recursion(subcommand, rest, place)
+    if source:
+        top = git_sees(["rev-parse", "--show-cdup"], place).strip() or "."
+        staged = git_reads(["ls-files", "--stage", "--", top], place)
+        if staged is None or any(line.startswith("160000 ") for line in staged.splitlines()):
+            deny(INTO_SUBMODULES.format(source=source))
+
+
+def folders_above(path):
+    return list(itertools.accumulate(path.split("/")[:-1], "{}/{}".format))
+
+
+def meeting(names):
+    held = set(names)
+    above = {folder for name in held for folder in folders_above(name)}
+
+    def meets(line):
+        path = line[3:].strip('"').rstrip("/")
+        return path in held or path in above or any(folder in held for folder in folders_above(path))
+
+    return meets
+
+
+def shell_spelled(word, here, cwd):
+    if word == "~+" or word.startswith("~+/"):
+        word = here + word[2:]
+    word = os.path.expanduser(word)
+    return [word, *matches(os.path.join(cwd, word))] if GLOB_CHAR.search(word) else [word]
+
+
+def lost_to_rm(spelled, place):
+    paths = None if spelled is None else list(itertools.chain.from_iterable(spelled))
+    return [] if paths == [] else [
+        line for line in uncommitted(place, paths or ())
+        if line[:2] not in UNTRACKED and not {*line[:2]} <= {*" D"}]
+
+
+def lost_to_mv(spelled, place, cwd):
+    targets = None if spelled is None else [
+        target for dest in (spelled or [[]])[-1]
+        for target in ([os.path.join(dest, os.path.basename(os.path.normpath(source)))
+                        for sources in spelled[:-1] or spelled for source in sources]
+                       if os.path.isdir(os.path.join(cwd, dest)) else [dest])
+        if not os.path.isdir(os.path.join(cwd, target))]
+    here, options, settings = place
+    return [] if targets == [] else [
+        line for line in uncommitted((here, [*options, "--literal-pathspecs"], settings), targets or ())
+        if not {*line[:2]} <= {*" D"}]
+
+
+def lost_to_checkout_index(spelled, flags, place):
+    every = spelled is None or switched(flags, "--all", "a")
+    if not every and not spelled:
+        return []
+    here, options, settings = place
+    written = git_sees(["ls-files", "--full-name", "--", *(
+        [] if every else itertools.chain.from_iterable(spelled))],
+        (here, [*options, "--literal-pathspecs"], settings)).splitlines()
+    prefix = next((value for name, value in reversed(flags) if name == "--prefix"), "")
+    if UNREAD_WORD.search(prefix):
+        return uncommitted(place)
+    top = os.path.realpath(git_sees(["rev-parse", "--show-toplevel"], place).removesuffix("\n"))
+    lead = os.path.realpath(os.path.join(top, prefix + "x"))[:-1]
+    if not lead.startswith(top + "/"):
+        return []
+    meets = meeting(lead[len(top) + 1:] + name.strip('"') for name in written)
+    return [line for line in uncommitted(place, untracked="all") if line[1] != " " and meets(line)]
+
+
+def lost_to_read_tree(trees, flags, place):
+    if not trees:
+        return []
+    reset = switched(flags, "--reset")
+    held = [git_reads(["ls-tree", "-r", "--name-only", "--full-tree", tree], place)
+            for tree in trees[1:] or trees]
+    apart = [git_reads(["diff-tree", "-r", "--name-only", *trees], place) if len(trees) == 2 else None]
+    meets, moved = (None if None in listed else meeting(
+        name.strip('"') for text in listed for name in text.splitlines()) for listed in (held, apart))
+    return [line for line in uncommitted(place, untracked="all")
+            if (reset and (not meets or meets(line)) if line[:2] in UNTRACKED
+                else (reset or line[0] != " ") and (not moved or moved(line)))]
+
+
+def lost_to_worktree_removal(spelled, place, cwd):
+    held = [line.removeprefix("worktree ") for line in git_sees(
+        ["worktree", "list", "--porcelain"], place).splitlines() if line.startswith("worktree ")][1:]
+    named = held if spelled is None else [
+        path for path in held for names in spelled for name in names
+        if path.endswith("/" + name.strip("/"))
+        or os.path.realpath(path) == os.path.realpath(os.path.join(cwd, name))]
+    return [line for path in dict.fromkeys(named) if os.path.isdir(path)
+            for line in uncommitted((path, [], {}))]
+
+
+def head_holds(commit, place):
+    for version, base in ((commit, f"{commit}^1"), (f"{commit}^2", f"{commit}^1"), (f"{commit}^3", None)):
+        if not base and git_reads(["rev-parse", "--verify", "-q", version], place) is None:
+            continue
+        changed = git_reads(["diff-tree", "-r", "--name-only", base, version] if base else
+                            ["ls-tree", "-r", "--name-only", "--full-tree", version], place)
+        differing = git_reads(["diff-tree", "-r", "--name-only", "HEAD", version], place)
+        if None in (changed, differing) or {*changed.splitlines()} & {*differing.splitlines()}:
+            return False
+    return True
+
+
+def deletes_stash(subcommand, verb, flags, operands, piped_in):
+    if subcommand == "stash":
+        return verb in ("drop", "clear")
+    named = piped_in or any(STASH.fullmatch(word) or UNREAD_WORD.search(word) for word in (
+        operands[:1] if subcommand == "update-ref" else operands[1:]))
+    if subcommand == "update-ref":
+        return named and (switched(flags, "--delete", "d")
+                          or bool(operands[1:]) and {*operands[1]} == {"0"})
+    return subcommand == "reflog" and not switched(flags, "--dry-run", "n") and (
+        verb == "delete" and named or verb in ("expire", "drop") and (named or switched(flags, "--all")))
+
+
+def stashes_lost(words, verb, flags, operands, unread, place):
+    if git_reads(["rev-parse", "--verify", "-q", "refs/stash"], place) is None:
+        return []
+    held = [line.partition(" ") for line in git_sees(
+        ["log", "-g", "--no-show-signature", "--format=%H %gs", "refs/stash", "--"], place).splitlines()]
+    doomed = every = range(len(held))
+    if not unread and (verb == "delete" or git_subcommand(words)[0] == "stash" and verb == "drop"):
+        kept, doomed = [*every], []
+        for spec in filter(STASH.fullmatch, operands[1:]) if verb == "delete" else operands[1:] or ["0"]:
+            number = STASH_NUMBER.fullmatch(spec)
+            if not number:
+                doomed = every
+                break
+            if int(number[1]) < len(kept):
+                doomed.append(kept.pop(int(number[1])))
+    if not unread and verb == "expire" and not config_named(words):
+        verdicts = [line for line in (git_reads(
+            ["reflog", "expire", "--dry-run", "--verbose", *(
+                f"{name}={value}" for name, value in flags if name in LOSING_VALUED["reflog"]),
+             "refs/stash"], place) or "").splitlines()
+            if line.startswith(("prune ", "would prune ", "keep "))]
+        if len(verdicts) == len(held):
+            doomed = [at for at, line in zip(reversed(every), verdicts) if not line.startswith("keep ")]
+    return [f"stash@{{{at}}}: {held[at][2]}" for at in sorted(doomed)
+            if not head_holds(held[at][0], place)]
+
+
+def stashed_in_call(place):
+    pushed = [found[1] for text in CALL_TEXT["said"] for found in STASHED_IN_CALL.finditer(spoken(text))]
+    return pushed and [line for line in uncommitted(place) if line[:2] not in UNTRACKED
+                       or any(map(STASHES_UNTRACKED.search, pushed))]
+
+
+def refuse_losing(lost, refusal=DISCARDS_WORK):
+    if lost:
+        deny(refusal.format(listing="\n".join(f"  {line}" for line in lost)))
+
+
+def refuse_losing_work(words, here):
+    run = losing_call(words)
+    subcommand, rest = git_subcommand(run)
+    if subcommand not in LOSES:
+        return
+    ended = rest.index("--") if "--" in rest else len(rest)
+    flags, operands = options(rest[:ended], LOSING_VALUED.get(subcommand, ()))
+    operands += rest[ended + 1:]
+    verb = rest[0] if rest else ""
+    piped_in = any(map(STDIN_ARGUMENTS.search, words)) or switched(flags, "--stdin")
+    forced, dry = switched(flags, "--force", "f"), switched(flags, "--dry-run", "n")
+    deleting = deletes_stash(subcommand, verb, flags, operands, piped_in)
+    if not deleting and not {
+            "rm": forced and not dry and not switched(flags, "--cached"),
+            "mv": forced and not dry,
+            "checkout-index": forced and not switched(flags, "--temp") and ("--stage", "all") not in flags,
+            "read-tree": not dry and switched(flags, "", "u") and (
+                switched(flags, "--reset") or switched(flags, "", "m")),
+            "worktree": forced and verb == "remove"}.get(subcommand):
+        return
+    place = located(run, here)
+    git_sees(["rev-parse", "--git-dir"], place)
+    unread = piped_in or any(map(UNREAD_WORD.search, operands))
+    if deleting:
+        refuse_losing(stashed_in_call(place))
+        refuse_losing(stashes_lost(run, verb, flags, operands, unread or any(
+            UNREAD_WORD.search(value) for _, value in flags), place), DELETES_STASH)
+        return
+    if subcommand == "read-tree":
+        refuse_submodules(subcommand, rest, place)
+        refuse_losing(lost_to_read_tree(operands or ["$"] * piped_in, flags, place))
+        return
+    cwd = functools.reduce(os.path.join, [
+        value for flag, value in itertools.pairwise(place[1]) if flag == "-C"], here)
+    spelled = [shell_spelled(word, here, cwd) for word in operands[subcommand == "worktree":]]
+    if unread or any(name.startswith("~") for names in spelled for name in names) or (
+            CALL["changes_environment"] and any(word.startswith("~") for word in operands)) or (
+            any(map(GLOB_CHAR.search, operands))
+            and "glob" in spoken("\n".join(CALL_TEXT["said"])).lower()):
+        spelled = None
+    refuse_losing(lost_to_rm(spelled, place) if subcommand == "rm"
+                  else lost_to_mv(spelled, place, cwd) if subcommand == "mv"
+                  else lost_to_worktree_removal(spelled, place, cwd) if subcommand == "worktree"
+                  else lost_to_checkout_index(spelled, flags, place))
+# @req- whwn3l
+
+
 def refuse_discarding_work(words, here):
-    # @req+ REQ-36282702@FNMFiPoGZnDK uivqls
+    # @req+ REQ-36282702@AWulwIzGtu9G uivqls
     subcommand, rest = git_subcommand(words)
     if subcommand not in RESTORES:
+        refuse_losing_work(words, here)
         return
     place = located(words, here)
     git_sees(["rev-parse", "--git-dir"], place)
@@ -1683,12 +1941,7 @@ def refuse_discarding_work(words, here):
         return
     if found := next((word for word in rest if "{}" in word), None):
         deny(UNREADABLE.format(what="the {} in " + found))
-    source = recursion(subcommand, rest, place)
-    if source:
-        top = git_sees(["rev-parse", "--show-cdup"], place).strip() or "."
-        staged = git_reads(["ls-files", "--stage", "--", top], place)
-        if staged is None or any(line.startswith("160000 ") for line in staged.splitlines()):
-            deny(INTO_SUBMODULES.format(source=source))
+    refuse_submodules(subcommand, rest, place)
     for paths, sweeps_untracked, swept, from_index in readings:
         swept = swept or UNTRACKED_ONLY
         args = [*unfiltered(place), "status", "--porcelain", "--untracked-files=normal",
@@ -2866,7 +3119,7 @@ def judge_command(said, here, stdin=(), fed=(), passed=""):
     # @req> REQ-74982341@IIwAqzZV1bP3 e7ck3d
     # @req> REQ-76235768@1l5tlNlByWT6 vrjbnq
     # @req> REQ-30013664@ijHTWP75cTcK jxtur5
-    # @req> REQ-36282702@FNMFiPoGZnDK 7quncd
+    # @req> REQ-36282702@AWulwIzGtu9G 7quncd
     # @req> REQ-75564975@kR-BIGM3krAM b64jr6
     # @req> REQ-60587913@64oissmU4Xo2 ckab7k
     # @req> REQ-70178381@2GE_TPwGTZKU ao42pp
@@ -2876,7 +3129,7 @@ def judge_command(said, here, stdin=(), fed=(), passed=""):
     # @req> REQ-74982341@IIwAqzZV1bP3 4a5bsj
     # @req> REQ-76235768@1l5tlNlByWT6 vt4nrs
     # @req> REQ-30013664@ijHTWP75cTcK iwz7i7
-    # @req> REQ-36282702@FNMFiPoGZnDK qwtlue
+    # @req> REQ-36282702@AWulwIzGtu9G qwtlue
     # @req> REQ-75564975@kR-BIGM3krAM soebre
     # @req> REQ-60587913@64oissmU4Xo2 6qzcqn
     # @req> REQ-70178381@2GE_TPwGTZKU ivxbcb
@@ -2898,7 +3151,7 @@ def judge_command(said, here, stdin=(), fed=(), passed=""):
              "reqctl for the corpus.")
     # @req- dbuwzq
     # @req> REQ-74982341@IIwAqzZV1bP3 cqinxo
-    # @req> REQ-36282702@FNMFiPoGZnDK pojxpe
+    # @req> REQ-36282702@AWulwIzGtu9G pojxpe
     if hidden := next((word for word in unquoted[:len(words) - len(called) + 1]
                        if not word.partition("=")[0].isidentifier() and expands(word)), None) or (
             (setter := any(map(SETTER.search, words)) or "printf" in words
@@ -3031,7 +3284,7 @@ def scripts_within(words, here):
     # @req> REQ-74982341@IIwAqzZV1bP3 b75cgx
     # @req> REQ-76235768@1l5tlNlByWT6 rnakdc
     # @req> REQ-30013664@ijHTWP75cTcK lgiylq
-    # @req> REQ-36282702@FNMFiPoGZnDK j72czn
+    # @req> REQ-36282702@AWulwIzGtu9G j72czn
     # @req> REQ-75564975@kR-BIGM3krAM qnq6pl
     # @req> REQ-60587913@64oissmU4Xo2 lj6sn6
     # @req> REQ-70178381@2GE_TPwGTZKU yxuqs4
@@ -3694,7 +3947,7 @@ def refuse_searching(said, operands, excluded, cwd, tool):
 def judge_shell(raw, cwd, stdin=(), parents=True, inherited=None, fed=(), passed=None):
     # @req+ REQ-22704490@u7IClIQOfStA ak47k7
     # @req> REQ-60587913@64oissmU4Xo2 tfgxej
-    # @req> REQ-36282702@FNMFiPoGZnDK qf6nfk
+    # @req> REQ-36282702@AWulwIzGtu9G qf6nfk
     CALL_TEXT["said"].setdefault(raw)
     if (spelled := ansi_c(raw)) != raw:
         judge_shell(spelled, cwd, stdin, True, inherited, fed, passed and ansi_c(passed))
@@ -4390,10 +4643,10 @@ def decide(data: dict) -> "str | None":
     # @req> REQ-75038049@zv2WExRPUXOy hwgp36
     CALL["changes_environment"] = any(ENV_CHANGE.search(spoken(judged)) for judged in commands)
     # @req> REQ-60587913@64oissmU4Xo2 5qdzrp
-    # @req> REQ-36282702@FNMFiPoGZnDK o2rpyz
+    # @req> REQ-36282702@AWulwIzGtu9G o2rpyz
     CALL_TEXT["said"] = dict.fromkeys(commands)
     # @req> REQ-60587913@64oissmU4Xo2 fgboux
-    # @req> REQ-36282702@FNMFiPoGZnDK qegb32
+    # @req> REQ-36282702@AWulwIzGtu9G qegb32
     CALL_TEXT["identity"] = {
         tuple(words) for judged in commands
         for pipeline in scan(AMP_REDIRECT.sub(" ", flatten(unescaped(judged))))
@@ -4402,7 +4655,7 @@ def decide(data: dict) -> "str | None":
         judge_shell(judged, cwd)
         judge_citation_shell(judged, cwd)
     # @req> REQ-60587913@64oissmU4Xo2 zccpka
-    # @req> REQ-36282702@FNMFiPoGZnDK u2r5gj
+    # @req> REQ-36282702@AWulwIzGtu9G u2r5gj
     if any(CONFIG_NAMED.search(spoken(text)) for text in CALL_TEXT["said"] if text not in commands):
         judge_shell.cache_clear()
         for judged in commands:
