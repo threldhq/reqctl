@@ -4,7 +4,7 @@ acceptance_criteria:
   then: reqctl trace ends with a non-zero exit status
   when: trace is given the branch's base branch
 assessed:
-  REQ-27097724: WuK_Hn1OEs1s_m_AQxFGudO16pcqblXg-Ue-pL1GA0A
+  REQ-27097724: w5cUo5tq7I334UG5PagPxn7wnxoTY7OChhvF23HdgLQ
   REQ-57367860: Ru8k-xWkVYxOm_vpuW8ZCzMid813EjVKH-zXhOkkfkA
   item: FvNNWi7MdIeN5TLzARp-qIvYrE3_lw78ZJz-adXgK-M
   stamp: FYb0WF5d184xbqnB3zNnFBdXkgsSPy3TRv4iv6zgdw8
