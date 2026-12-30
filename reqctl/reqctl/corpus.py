@@ -233,8 +233,10 @@ def _spelling(where, found):
 
 
 def loads(text, where, aliases=True, reading=Loader, spellings=True):
-    loader = reading(text)
+    # @req+ REQ-19913588@hBNJrpn4vtZe kvplpy
+    loader = None
     try:
+        loader = reading(text)
         # @req+ REQ-49870454@KKNV-vdY6oM1 ts6cfc
         named = [] if aliases else [
             f"*{event.anchor} on line {event.start_mark.line + 1}"
@@ -260,7 +262,6 @@ def loads(text, where, aliases=True, reading=Loader, spellings=True):
                 f"{where} states {', '.join(twice)} more than once -- YAML "
                 "keeps the last, so drop the one that does not govern"
             )
-        # @req+ REQ-19913588@hBNJrpn4vtZe 3222m4
         try:
             document = loader.construct_document(node) if node is not None else None
         except (yaml.YAMLError, RecursionError):
@@ -270,7 +271,6 @@ def loads(text, where, aliases=True, reading=Loader, spellings=True):
             raise ReqctlError(f"{where} holds a value YAML cannot build, "
                               f"{type(error).__name__}: {error} -- replace the "
                               "value with plain YAML") from error
-        # @req- 3222m4
         # @req+ REQ-48650108@-jXFakmxSYbB i4wv7k
         # @req+ REQ-83085784@mB9K6Zw3dGnC lxmmuv
         folded = _folded(loader, node)
@@ -305,7 +305,9 @@ def loads(text, where, aliases=True, reading=Loader, spellings=True):
         raise ReqctlError(f"{where} nests too deeply to read -- flatten the "
                           "nesting") from error
     finally:
-        loader.dispose()
+        if loader:
+            loader.dispose()
+    # @req- kvplpy
 
 
 def _looped(text):
