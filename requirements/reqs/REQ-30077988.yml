@@ -38,8 +38,8 @@ assessed:
   stamp: FYb0WF5d184xbqnB3zNnFBdXkgsSPy3TRv4iv6zgdw8
   statement_citation: APYD4GmY1GSiHqi1bntb5y7Hs2Xco_NU6OX_CZiAZzs
 citations:
-  7rvm24: cH5roLNcpKSJidGoCWDuLUs5U5OioeWXvpTAnrsDcIg
-  uowvyt: jTser6iEmoL9r0p2YNlsluMD3imeRDztLFSIEreZZbQ
+  7rvm24: aQy688S2mQ5Gry8HxGlXwNuiTJQ5BXx0GmSn7tGq4lY
+  uowvyt: ZtL44w5IzHECQjbfjnxMm7QVz1SISv75OsduH80qC9Q
 priority: medium
 relations:
   REQ-18882967: depends_on

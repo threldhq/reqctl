@@ -20,6 +20,10 @@ assessed:
   reading_verdicts: zONb2w_VInrYqQMCITQ7KD1J3Z9GgzKa42WWoqMcIxo
   reading_verdicts.not_satisfied: hJrfvOGIh4krB2NsmrG9_2Vuj6Udn5FgswvfqbXu_rk
   stamp: FYb0WF5d184xbqnB3zNnFBdXkgsSPy3TRv4iv6zgdw8
+citations:
+  2gb2p3: uTjq59Kzyq4U5kj4amCBN_qQlP1AE_UNhbpigGm2bOk
+  h6337o: bJw_Zevf2UZHwv6LVtTvmMQ3u9442WZMBgGctVAynQk
+  uyyvjl: 8oXimSeKthfHmNvbhPqi0-vOSof7oKc5cpcKgk2ZqKA
 priority: medium
 relations:
   REQ-18486982: depends_on
