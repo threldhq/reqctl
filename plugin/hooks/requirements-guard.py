@@ -4596,8 +4596,8 @@ def judge_citation_shell(raw, cwd):
                         if not held or held & set(NAME.findall(" ".join(pipeline).translate(UNQUOTED)))
                         for part in pipeline):
         words = tokens_of(part)
-        said = words[:1] in (["echo"], ["printf"]) or all(
-            ASSIGNMENT.match(word) and not word.startswith("HOME=") for word in words)
+        said = words[:1] in (["echo"], ["printf"]) or not held and all(
+            ASSIGNMENT.match(word) and not word.startswith(("HOME=", "CDPATH=", "PATH=")) for word in words)
         found = unreadable(re.sub(r"\$(?:\{\w+\}|\w+)", "x", part) if said else part)
         if found:
             deny(UNREAD_COMMAND.format(found=found))
