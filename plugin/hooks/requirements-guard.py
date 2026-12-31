@@ -1630,7 +1630,7 @@ def discarded(subcommand, rest, place, unread, alone):
     if forced or "." in operands:
         return WHOLE_TREE, False, False, (
             alone and subcommand == "checkout" and not flags and operands[0] == ".")
-    patched = "--patch" in flags or short_flagged(flags, "p")
+    patched = "--patch" in flags or any(re.match(r"-(?!-)[^bB]*p", flag) for flag in flags)
     if subcommand == "checkout" and (operands or patched):
         source = operands and git_sees(["rev-parse", "--revs-only", operands[0]], place)
         return operands[bool(source):] or (WHOLE_TREE if patched else None), False, False, (
@@ -1988,11 +1988,11 @@ def switches_to(subcommand, rest, place, before):
     flags, operands = options(rest, (*MAKES_BRANCH, "--conflict"))
     if made := next(((name, value) for name, value in flags if name in MAKES_BRANCH), None):
         return {"" if made[0] not in ("-B", "-C", "--force-create") and UNREAD_WORD.search(made[1]) else made[1]}
+    if flagged(flags, "-d", "--detach"):
+        return {""}
     if "--" in rest[:-1] or len(operands) != 1 or flagged(flags, "-p", "--patch"):
         return None
     name = operands[0]
-    if flagged(flags, "-d", "--detach"):
-        return {""}
     if before and name in ("-", "@{-1}"):
         return before
     if re.fullmatch(r"-|@\{-\d+\}", name):
@@ -4237,7 +4237,8 @@ def feeds(part):
         texts.append(" ".join(itertools.dropwhile(ECHO_FLAGS.fullmatch, echoed[1:])))
         # @req> REQ-36282702@AWulwIzGtu9G 54rflr
         if short_flagged(itertools.takewhile(ECHO_FLAGS.fullmatch, echoed[1:]), "e"):
-            texts.append(ANSI_ESCAPE.sub(escaped, re.sub(r"\\0(?=[0-7])", r"\\", texts[-1])))
+            texts[-1] = ANSI_ESCAPE.sub(escaped, re.sub(
+                r"\\0(?=[0-7])", r"\\", re.sub(r"(?s)(?<!\\)\\c.*", "", texts[-1])))
     for word, mask, following in zip(words, bare, [*words[1:], ""]):
         if (found := REDIRECTION.match(mask)) and found[0].endswith("<<<"):
             texts.append(word[found.end():] or following)
