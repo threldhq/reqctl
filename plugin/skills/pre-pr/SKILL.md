@@ -16,8 +16,11 @@ description: >
 <!-- @req> REQ-76006040@TkSC3b2dW_YS fz5nx6 -->
 Run the steps of the pass in the order this skill gives them.
 
-<!-- @req> REQ-82829976@GA6KvnJAa1jt xh5md3 -->
-Fix what a step finds before starting the next step.
+<!-- @req+ REQ-82829976@qDWsOFcz4Aq1 4pzpf5 -->
+Fix what a step finds, other than a fault that origin's default branch already
+holds and that `reading.py issue` recorded an issue for, before starting the
+next step.
+<!-- @req- 4pzpf5 -->
 
 <!-- @req+ REQ-21326520@Xe7THRpwH02F f4rorg -->
 Where an agent the pass names does not resolve, stop the pass and put a
@@ -216,9 +219,11 @@ line remains for the verdict or for an acceptance criterion.
 <!-- @req- n3xbym -->
 <!-- @req- 7l6dgd -->
 
-<!-- @req+ REQ-57899112@64ONbe8G-1dz 7kivsv -->
+<!-- @req+ REQ-57899112@PgcYC6XuYVgl 7kivsv -->
 Open the pull request only once every step of the pass before it is clean: a
-step is clean once every finding it made is fixed.
+step is clean once every finding it made is fixed, other than a fault that
+origin's default branch already holds and that `reading.py issue` recorded an
+issue for.
 <!-- @req- 7kivsv -->
 
 <!-- @req> REQ-89729325@YaLqg2PAK0fr bti6bz -->
@@ -232,8 +237,36 @@ State in the pull request, of a step of the pass that found nothing, that it
 ran.
 <!-- @req- n6qbmv -->
 
-<!-- @req+ REQ-16376491@pLH6qM9Dx4wh zvf5ke -->
-<!-- @req+ REQ-56883985@rqfysDa6zJsO oyxth4 -->
+<!-- @req+ REQ-44896681@FCh2zmbW3zIb kjazi5 -->
+Take a fault that a reading agent or a searching reader finds as one that
+origin's default branch already holds only once you have proved it. Show the
+fault by running the code of that branch or, where running code cannot show it,
+show the lines that hold it as that branch carries them, nothing the branch under
+the pass changed bearing on it. A fault that a change of the branch causes in
+lines it leaves as they are is not one that origin's default branch already
+holds.
+<!-- @req- kjazi5 -->
+
+<!-- @req+ REQ-18402348@ulZ0U_UHIpHX wo2gjw -->
+File each fault so proved as an issue: add it to the open issue that already
+holds it, and open one only where none does.
+<!-- @req- wo2gjw -->
+
+<!-- @req+ REQ-44390140@c_fr4hx9wrZQ 57btjj -->
+Then, where the item was read as not satisfied for that fault, run
+`python3 ${CLAUDE_SKILL_DIR}/reading.py issue UID NUMBER`: it records the issue
+against the item, the prompt built for the item's reading agent, and each file
+outside the corpus and the folder .reqctl that the last searching reader of
+that prompt named, as each stands then. The issue counts for the item while that
+prompt and those files are unchanged.
+<!-- @req- 57btjj -->
+
+<!-- @req+ REQ-54290034@MQOMwkqJNIV4 2gb2p3 -->
+`issue` refuses where the branch adds or changes a line that shows the verdict,
+adds a citation of the item or re-pins one to another stamp.
+<!-- @req- 2gb2p3 -->
+
+<!-- @req+ REQ-56883985@mfHZm-LdtD7- oyxth4 -->
 Where a reading agent returns not satisfied for an item, or the item's searching
 reader returns not satisfied, cannot tell or no verdict -- a satisfied reply
 that `searched` did not take is no verdict -- put a question for the owner:
@@ -244,12 +277,18 @@ reader returns, and nothing about an item whose searching reader returned
 satisfied. Ask nothing about an item the pass spawned no reading agent for:
 `build` names it as read before or as accepted by the owner. Ask nothing again
 about an item for which `take` or `searched` prints that the owner's acceptance
-counts again: the owner has answered it.
+counts again: the owner has answered it. Ask nothing about an item for which
+`issue`, `take` or `searched` prints that a recorded issue counts; where `issue`
+refuses to record one, ask.
 <!-- @req- oyxth4 -->
 
-Where the item a statement citation names is deprecated, ask nothing, and
-remove the citation with `reqctl untag ID`.
-<!-- @req- zvf5ke -->
+<!-- @req+ REQ-16376491@VNmZcfV2cPYL k7ufxh -->
+Where the pass finds, other than through a reading agent or a searching reader,
+that code a statement citation covers does not satisfy the item the citation
+names, put a question for the owner: change the code, or revise the item. Write
+no pull request body before the owner answers. Where that item is deprecated,
+ask nothing, and remove the citation with `reqctl untag ID`.
+<!-- @req- k7ufxh -->
 
 <!-- @req+ REQ-68224602@Aebq69197_27 2tealp -->
 State in that question, with a verdict of not satisfied or cannot tell, the
