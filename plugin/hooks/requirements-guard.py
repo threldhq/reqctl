@@ -2983,7 +2983,7 @@ def absolute_corpus(text):
 
 # @req> REQ-75038049@zv2WExRPUXOy yu277l
 def judge_run(raw, file, module, here):
-    for path in [*CALL_TEXT["written"]] if "{}" in file else ():
+    for path in [*CALL_TEXT["written"]] if "{}" in file and file not in CALL_TEXT["written"] else ():
         judge_run(raw, path, module, here)
     spelled = os.path.expanduser(file)
     # @req> REQ-51296881@8h-e1bOYkZtT uriskw
@@ -3168,16 +3168,15 @@ def judge_command(said, here, stdin=(), fed=(), passed=""):
     # @req+ REQ-28910142@_orXQgdTjhXN ls7bvt
     at = next((at for at, word in enumerate(words) if not ASSIGNMENT.match(word)), len(words))
     name = words[at] if at < len(words) else None
-    calling = [name, *words[at + 1:]]
-    if name in CALL_TEXT["bodies"] and calling not in CALL_TEXT["calling"] and not (
-            any(held[0] == name for held in CALL_TEXT["calling"]) and any(map(EXPANSION.search, calling[1:]))):
+    if name in CALL_TEXT["bodies"] and CALL_TEXT["calling"].count(name) < 2 and not (
+            name in CALL_TEXT["calling"] and any(map(EXPANSION.search, words[at + 1:]))):
         if len(words) != len(unquoted) or any(map(UNSUBSTITUTED.search, CALL_TEXT["bodies"][name])):
             deny(UNREADABLE.format(what=f"which arguments the shell function {name} runs with"))
         # @req> REQ-58119768@WIJa7Sd_8CKi 3wlfh6
         if built := next((word for word, bare in zip(words[at + 1:], unquoted[at + 1:])
                           if EXPANSION.search(word) and not bare.startswith("'")), None):
             deny(RUNTIME_ARGUMENT.format(name=name, word=built))
-        CALL_TEXT["calling"].append(calling)
+        CALL_TEXT["calling"].append(name)
         for body in CALL_TEXT["bodies"][name]:
             judge_shell(substituted(body, words[at + 1:]), here, stdin, fed=fed)
         CALL_TEXT["calling"].pop()
@@ -4292,14 +4291,9 @@ def printf_output(called):
             or any(char in word for word in rest for char in "$`")
             or "\\" in rest[0].replace("\\n", "")):
         return None
-    pieces = re.split(r"%(.?)", rest[0].replace("\\n", "\n"))
-    if set(pieces[1::2]) - {"s", "%"}:
+    if set(re.findall(r"%(.?)", rest[0])) - {"s", "%"}:
         return None
-    operands, taken = rest[1:], pieces[1::2].count("s")
-    queue = iter(operands)
-    text = "".join(piece if at % 2 == 0 else "%" if piece == "%" else next(queue, "")
-                   for _ in range(-(-len(operands) // taken) if taken and operands else 1)
-                   for at, piece in enumerate(pieces))
+    text = printf_text(called[1:])
     if len(text) > INPUT_LIMIT:
         deny(UNREADABLE.format(what=f"the script printf writes, past {INPUT_LIMIT} characters"))
     return text
@@ -4532,8 +4526,9 @@ def printf_text(rest):
     rest = rest[rest[:1] == ["--"]:] or [""]
     pieces = re.split(r"%[-+ #0]*[\d.]*([A-Za-z%])", ANSI_ESCAPE.sub(escaped, rest[0]))
     queue, taken = iter(rest[1:]), len([kind for kind in pieces[1::2] if kind != "%"])
-    return "".join(piece if at % 2 == 0 else "%" if piece == "%" else next(queue, "")[:1] if piece == "c"
-                   else ANSI_ESCAPE.sub(escaped, next(queue, "")) if piece == "b" else next(queue, "")
+    return "".join(piece if at % 2 == 0 else "%" if piece == "%"
+                   else ANSI_ESCAPE.sub(escaped, re.sub(r"\\0(?=[0-7]{3})", r"\\", next(queue, ""))) if piece == "b"
+                   else next(queue, "")[:1 if piece == "c" else None]
                    for _ in range(-(-len(rest[1:]) // taken) if taken and rest[1:] else 1)
                    for at, piece in enumerate(pieces))
 
@@ -4543,10 +4538,10 @@ def lettered(rest, letter):
 
 
 def translated(text, rest):
-    sets = [re.sub(r"(?s)(.)-(.)", lambda found: "".join(map(chr, range(ord(found[1]), ord(found[2]) + 1))),
+    sets = [re.sub(r"(?s)(.)-(.)", lambda found: "".join(map(chr, range(ord(found[1]), ord(found[2]) + 1)[:256])),
                    ANSI_ESCAPE.sub(escaped, word)) for word in rest if not word.startswith("-")]
     if lettered(rest, "c") or short_flagged(rest, "C"):
-        sets[:1] = ["".join({*text}.difference("\0", *sets[:1]))]
+        sets = ["".join({*text}.difference("\0", *sets[:1])), *(word[-1:] for word in sets[1:])]
     if lettered(rest, "d"):
         return text.translate(dict.fromkeys(map(ord, "".join(sets[:1]))))
     source, target = (sets * 2 or ["", ""])[:2]
@@ -4559,21 +4554,21 @@ def unpacked(text):
 
 
 def built_texts(raw):
-    pipelines = scan(raw)
-    assigned, flowing = assignments(pipelines), ""
-    for part in itertools.chain.from_iterable(pipelines):
-        spelled = [part, *resolved(part, assigned)]
-        calls = [called_in(ansi_c(each)) or [""] for each in spelled]
-        flowing = "\0".join((flowing, *(text for each in spelled for text in feeds(each)), *(
-            printf_text(rest) if tool == "printf" else ANSI_ESCAPE.sub(escaped, " ".join(rest))
-            for tool, *rest in calls)))
-        if calls[0][0] == "tr":
-            flowing = "\0".join(translated(flowing, rest) for _, *rest in calls)
-            if len(calls) > 1 and len(flowing) > INPUT_LIMIT:
-                deny(UNREADABLE.format(what=f"the text tr writes, past {INPUT_LIMIT} characters"))
-        if calls[0][0] == "base64" and lettered(calls[0], "d"):
-            flowing = "\0".join(map(unpacked, flowing.split("\0")))
-        yield flowing
+    assigned, flowing = {}, ""
+    for part in itertools.chain.from_iterable(scan(raw)):
+        said = re.sub(r"\$(?:\{(\w+)\}|(\w+))", lambda found: assigned.get(found[1] or found[2], found[0]), part)
+        assigned.update((name, value) for name, values in assignments([[part]]).items() for value in values)
+        tool, *rest = called_in(ansi_c(said)) or [""]
+        made = "\0".join((*feeds(said), printf_text(rest) if tool == "printf"
+                          else ANSI_ESCAPE.sub(escaped, " ".join(rest))))
+        flowing += "\0" + made
+        if len(flowing) > 10 * INPUT_LIMIT:
+            deny(UNREADABLE.format(what=f"the text the call builds, past {10 * INPUT_LIMIT} characters"))
+        if tool == "tr":
+            made = flowing = translated(flowing, rest)
+        if tool == "base64" and lettered(rest, "d"):
+            made = flowing = "\0".join(map(unpacked, flowing.split("\0")))
+        yield made
 
 
 # @req> REQ-38099593@mJ9vnM77-RdT cebvfg
