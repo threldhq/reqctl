@@ -4563,8 +4563,9 @@ def built_texts(raw):
     for part in itertools.chain.from_iterable(scan(raw)):
         said = re.sub(r"\$(?:\{(\w+)\}|(\w+))", lambda found: assigned.get(found[1] or found[2], found[0]), part)
         read += len(said)
-        if len(flowing) + read > 10 * INPUT_LIMIT:
-            deny(UNREADABLE.format(what=f"the text the call builds, past {10 * INPUT_LIMIT} characters"))
+        if len(said) > INPUT_LIMIT or len(flowing) + read > 10 * INPUT_LIMIT:
+            deny(UNREADABLE.format(what=f"the text the call builds, past {INPUT_LIMIT} characters in one command "
+                                        f"or {10 * INPUT_LIMIT} in all"))
         assigned.update((name, value) for name, values in assignments([[said]]).items() for value in values)
         tool, *rest = called_in(ansi_c(said)) or [""]
         made = "\0".join((*feeds(said), printf_text(rest) if tool == "printf"
