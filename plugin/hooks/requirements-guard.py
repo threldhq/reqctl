@@ -1988,7 +1988,7 @@ def switches_to(subcommand, rest, place, before):
         named = options(rest, ("-m",))[1]
         return {named[1].removeprefix("refs/heads/")} if named[:1] == ["HEAD"] and named[1:] else None
     flags, operands = options(rest, (*MAKES_BRANCH, "--conflict"))
-    if made := next(((name, value) for name, value in flags if name in MAKES_BRANCH), None):
+    if made := next((flag for flag in flags if flag[0] in MAKES_BRANCH), None):
         return {"" if made[0] not in ("-B", "-C", "--force-create") and UNREAD_WORD.search(made[1]) else made[1]}
     if "--" in rest[:-1] or len(operands) > 1 or flagged(flags, "-p", "--patch"):
         return None
