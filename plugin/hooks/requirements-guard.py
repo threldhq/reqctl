@@ -2011,24 +2011,30 @@ def switches_to(subcommand, rest, place, before):
     return {""} if commit_of(name, place) else None
 
 
-def left_on(branch, current, words, here, place):
-    for text, cwd in CALL_TEXT["run"]:
-        before, now = set(), {current}
-        assigned = assignments(scan(AMP_REDIRECT.sub(" ", flatten(unescaped(text)))))
-        for said, there, sure in run_in_order(text, cwd):
-            if said == words and there == here:
-                names = [spelled for name in now for spelled in [*resolved(name, assigned)] or [name]]
-                if branch in names:
-                    return True
-                if any(map(UNREAD_WORD.search, names)):
-                    deny(UNREADABLE.format(what="which branch the call switches to before it commits"))
-            subcommand, rest = git_subcommand(said)
-            if there and subcommand in ("checkout", "switch", "symbolic-ref") and git_reads(
-                    ["rev-parse", "--absolute-git-dir"], located(said, there)) == git_sees(
-                    ["rev-parse", "--absolute-git-dir"], place) and (
+@functools.cache
+def branches_along(text, cwd, home, current):
+    assigned = assignments(scan(AMP_REDIRECT.sub(" ", flatten(unescaped(text)))))
+    before, now, along = set(), {current}, []
+    for said, there, sure in run_in_order(text, cwd):
+        along.append((said, there, [spelled for name in now for spelled in [*resolved(name, assigned)] or [name]]))
+        subcommand, rest = git_subcommand(said)
+        if there and subcommand in ("checkout", "switch", "symbolic-ref"):
+            place = located(said, there)
+            if git_reads(["rev-parse", "--absolute-git-dir"], place) == home and (
                     target := switches_to(subcommand, rest, place, before)):
                 before, now = now, target if sure else now | target
-    return False
+    return along
+
+
+def left_on(branch, current, words, here, place):
+    home = git_sees(["rev-parse", "--absolute-git-dir"], place)
+    for names in [names for text, cwd in CALL_TEXT["run"]
+                  for said, there, names in branches_along(text, cwd, home, current)
+                  if said == words and there == here]:
+        if branch in names:
+            return True
+        if any(map(UNREAD_WORD.search, names)):
+            deny(UNREADABLE.format(what="which branch the call switches to before it commits"))
 # @req- sfvms7
 
 
