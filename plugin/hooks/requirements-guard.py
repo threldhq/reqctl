@@ -1633,7 +1633,7 @@ def discarded(subcommand, rest, place, unread, alone):
     patched = "--patch" in flags or short_flagged(flags, "p")
     if subcommand == "checkout" and (operands or patched):
         source = operands and git_sees(["rev-parse", "--revs-only", operands[0]], place)
-        return (operands[1:] if source else operands) or (WHOLE_TREE if patched else None), False, False, (
+        return operands[bool(source):] or (WHOLE_TREE if patched else None), False, False, (
             alone and not source and not flags)
     return None, False, False, False
 
@@ -1983,10 +1983,11 @@ def run_in_order(text, cwd, sure=True):
 
 def switches_to(subcommand, rest, place, before):
     if subcommand == "symbolic-ref":
-        return {rest[1].removeprefix("refs/heads/")} if rest[:1] == ["HEAD"] and len(rest) == 2 else None
+        named = options(rest, ("-m",))[1]
+        return {named[1].removeprefix("refs/heads/")} if named[:1] == ["HEAD"] and named[1:] else None
     flags, operands = options(rest, (*MAKES_BRANCH, "--conflict"))
     if made := next((value for name, value in flags if name in MAKES_BRANCH), None):
-        return {made}
+        return {"" if UNREAD_WORD.search(made) else made}
     if "--" in rest[:-1] or len(operands) != 1 or flagged(flags, "-p", "--patch"):
         return None
     name = operands[0]
@@ -2004,18 +2005,21 @@ def switches_to(subcommand, rest, place, before):
     return {""} if commit_of(name, place) else None
 
 
-def left_on(branch, words, here, place):
-    home = git_sees(["rev-parse", "--absolute-git-dir"], place)
+def left_on(branch, current, words, here, place):
     for text, cwd in CALL_TEXT["run"]:
-        before, now = set(), {head_branch(place)}
+        before, now = set(), {current}
         assigned = assignments(scan(AMP_REDIRECT.sub(" ", flatten(unescaped(text)))))
         for said, there, sure in run_in_order(text, cwd):
-            if said == words and there == here and branch in {
-                    spelled for name in now for spelled in (name, *resolved(name, assigned))}:
-                return True
+            if said == words and there == here:
+                names = [spelled for name in now for spelled in [*resolved(name, assigned)] or [name]]
+                if branch in names:
+                    return True
+                if any(map(UNREAD_WORD.search, names)):
+                    deny(UNREADABLE.format(what="which branch the call switches to before it commits"))
             subcommand, rest = git_subcommand(said)
             if there and subcommand in ("checkout", "switch", "symbolic-ref") and git_reads(
-                    ["rev-parse", "--absolute-git-dir"], located(said, there)) == home and (
+                    ["rev-parse", "--absolute-git-dir"], located(said, there)) == git_sees(
+                    ["rev-parse", "--absolute-git-dir"], place) and (
                     target := switches_to(subcommand, rest, place, before)):
                 before, now = now, target if sure else now | target
     return False
@@ -2044,7 +2048,7 @@ def refuse_commit_on_default(words, here):
     held = default.strip().removeprefix("origin/")
     if not named and (subcommand not in ("pull", "rebase") or git_reads(
             ["rev-list", "-1", f"refs/remotes/origin/{held}..refs/heads/{held}"], place)) and (
-            left_on(held, words, here, place)):
+            left_on(held, branch, words, here, place)):
         branch = held
     if default.strip() == f"origin/{branch}":
         deny(ON_DEFAULT.format(branch=branch) + (
@@ -4232,7 +4236,7 @@ def feeds(part):
     if echoed[:1] == ["echo"]:
         texts.append(" ".join(itertools.dropwhile(ECHO_FLAGS.fullmatch, echoed[1:])))
         # @req> REQ-36282702@AWulwIzGtu9G 54rflr
-        if any("e" in flag for flag in itertools.takewhile(ECHO_FLAGS.fullmatch, echoed[1:])):
+        if short_flagged(itertools.takewhile(ECHO_FLAGS.fullmatch, echoed[1:]), "e"):
             texts.append(ANSI_ESCAPE.sub(escaped, re.sub(r"\\0(?=[0-7])", r"\\", texts[-1])))
     for word, mask, following in zip(words, bare, [*words[1:], ""]):
         if (found := REDIRECTION.match(mask)) and found[0].endswith("<<<"):
