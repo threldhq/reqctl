@@ -4241,7 +4241,8 @@ def feeds(part):
         texts.append(" ".join(itertools.dropwhile(ECHO_FLAGS.fullmatch, echoed[1:])))
         # @req> REQ-36282702@AWulwIzGtu9G 54rflr
         if re.search("e[^E]*$", "".join(itertools.takewhile(ECHO_FLAGS.fullmatch, echoed[1:]))):
-            texts[-1] = ECHO_ESCAPE.sub(escaped, re.sub(r"(?s)(?<!\\)\\c.*", "", texts[-1]))
+            texts[-1] = ECHO_ESCAPE.sub(escaped, re.sub(
+                r"(?s)(?<!\\)\\(?:c.*|0{1,4}(?![0-7])|x0{1,2}(?![0-9A-Fa-f]))", "", texts[-1]))
     for word, mask, following in zip(words, bare, [*words[1:], ""]):
         if (found := REDIRECTION.match(mask)) and found[0].endswith("<<<"):
             texts.append(word[found.end():] or following)
