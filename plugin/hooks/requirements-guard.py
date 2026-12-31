@@ -3011,7 +3011,7 @@ def judge_run(raw, file, module, here):
         shell_commands(raw, file, path, written, here)
     # @req- mckggb
     if not os.path.isfile(path):
-        if package or not reaches:
+        if not reaches or package and path not in CALL_TEXT["written"]:
             return
         # @req> REQ-51296881@8h-e1bOYkZtT sjnsuk
         deny(UNWRITTEN_SCRIPT.format(what=f"{file}, which does not exist yet"))
