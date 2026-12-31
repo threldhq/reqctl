@@ -27,13 +27,13 @@ jobs:
           persist-credentials: false
 
       # @req> GUARD-85664071@zrnITtEG0Lqc zq5gnn
-      # @req> GUARD-14769016@T01UILpAY633 szwngx
+      # @req> GUARD-14769016@IphMIMfgXP1m szwngx
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
 
       # @req> GUARD-60575106@cyDaQHsIDZhK csdio5
-      # @req> GUARD-14769016@T01UILpAY633 dcuk6f
+      # @req> GUARD-14769016@IphMIMfgXP1m dcuk6f
       # @req> GUARD-37876391@588H-w2rsk8r yzyq3f
       - name: Push the release tag the change first pins the plugin to, attach the reqctl wheel to its release, and fetch the wheel the release carries
         id: release

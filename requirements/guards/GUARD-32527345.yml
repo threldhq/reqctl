@@ -29,5 +29,5 @@ text: If the plugin marketplace of the repository does not list the Claude Code 
   wheel](reqctl_wheel) states, then the build shall refuse the change.
 whole_file_citations:
   .claude-plugin/marketplace.json:
-    digest: HrLQGj8VLuyKCfnG19cxR5hTa7eKvBKHXl98i-TJhVM
+    digest: XlhqqxlWcRzhq5aGgugxLYRMv8zCs0rgz-P1aNcWCGY
     pinned: r3WSOnuqI9M1
