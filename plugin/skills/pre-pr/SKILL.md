@@ -102,10 +102,10 @@ over that code before the owner answers.
 <!-- @req- q3hef6 -->
 
 <!-- @req+ REQ-61212158@EISsRx_ntdvz bd2fgi -->
-`python .github/verify.py`, where the repository carries it: it reads every
-step of the `check` job from `.github/workflows/ci.yml` and runs the ones CI
-would run for this tree, resolving the base-ref expression and computing the
-`touched` outputs first. Where it carries none, run each step its CI
+`python .github/verify.py`, where the repository carries it: it reads every job
+of `.github/workflows/ci.yml` and `.github/workflows/corpus-gates.yml` and runs
+the steps CI would run for this tree, resolving the base-ref expression and
+computing the `touched` outputs first. Where it carries none, run each step its CI
 workflows state, copied from those files. Never retype the steps from memory:
 they are more than a session recalls, and recalling them is how a run reports
 green having invoked the wrong thing.
@@ -277,9 +277,10 @@ reader returns, and nothing about an item whose searching reader returned
 satisfied. Ask nothing about an item the pass spawned no reading agent for:
 `build` names it as read before or as accepted by the owner. Ask nothing again
 about an item for which `take` or `searched` prints that the owner's acceptance
-counts again: the owner has answered it. Ask nothing about an item for which
-`issue`, `take` or `searched` prints that a recorded issue counts; where `issue`
-refuses to record one, ask.
+counts again: the owner has answered it. Where either prints to build and read
+again, run the pass from `build` before you ask. Ask nothing about an item for
+which `issue`, `take` or `searched` prints that a recorded issue counts; where
+`issue` refuses to record one, ask.
 <!-- @req- oyxth4 -->
 
 <!-- @req+ REQ-16376491@VNmZcfV2cPYL k7ufxh -->
