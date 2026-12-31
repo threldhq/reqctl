@@ -140,8 +140,8 @@ def counted(store, root, merges, held, uid, text):
               "branch -- ask the owner nothing about it")
         return True
     if unread := any(UNREAD in cause for cause in causes):
-        print(f"{uid}: this reading is of the tree as it stood before a later commit, so it does "
-              "not make the owner's acceptance count -- build and read again before you ask")
+        print(f"{uid}: this reading predates a later commit, so it does not make the owner's "
+              "acceptance count -- build and read again before you ask")
     return unread
 
 
