@@ -84,6 +84,7 @@ SED_COUNT = re.compile(r"[ \t]*\d*")
 ANSI_ESCAPE = re.compile(
     r"\\(?:([0-7]{1,3})|x([0-9A-Fa-f]{1,2})|u([0-9A-Fa-f]{1,4})|U([0-9A-Fa-f]{1,8}))|\\.")
 STDIN_ARGUMENTS = re.compile(r"\bxargs\b|--pathspec-f")
+# @req> REQ-75038049@zv2WExRPUXOy qhx42t
 WRAPPERS = ("env", "command", "nohup", "sudo", "doas", "timeout", "nice", "time",
             "exec", "xargs", "stdbuf", "builtin", "setsid", "ionice", "busybox")
 REDIRECTION = re.compile(r"\d*(?:<<<|<>|>\||>>|<<|<|>)")
@@ -4533,10 +4534,12 @@ def printf_text(rest):
                    for at, piece in enumerate(pieces))
 
 
+# @req> REQ-38099593@mJ9vnM77-RdT x6u2oq
 def lettered(rest, letter):
     return short_flagged(rest, letter) or any(word.startswith("--" + letter) for word in rest)
 
 
+# @req> REQ-38099593@mJ9vnM77-RdT lqaqvu
 def translated(text, rest):
     sets = [re.sub(r"(?s)(.)-(.)", lambda found: "".join(map(chr, range(ord(found[1]), ord(found[2]) + 1)[:256])),
                    ANSI_ESCAPE.sub(escaped, word)) for word in rest if not word.startswith("-")]
@@ -4548,9 +4551,12 @@ def translated(text, rest):
     return text.translate(dict(zip(map(ord, source), target.ljust(len(source), target[-1:] or " "))))
 
 
+# @req+ REQ-38099593@mJ9vnM77-RdT vy7wyl
+@functools.cache
 def unpacked(text):
     kept = re.sub(r"[^A-Za-z0-9+/]", "", text)
     return base64.b64decode(kept + "A" * (-len(kept) % 4)).decode(errors="replace")
+# @req- vy7wyl
 
 
 def built_texts(raw):
