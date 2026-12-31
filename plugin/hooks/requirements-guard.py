@@ -87,7 +87,7 @@ STDIN_ARGUMENTS = re.compile(r"\bxargs\b|--pathspec-f")
 WRAPPERS = ("env", "command", "nohup", "sudo", "doas", "timeout", "nice", "time",
             "exec", "xargs", "stdbuf", "builtin", "setsid", "ionice", "busybox")
 REDIRECTION = re.compile(r"\d*(?:<<<|<>|>\||>>|<<|<|>)")
-SHELLS = ("sh", "bash", "dash", "zsh", "ksh")
+SHELLS = ("sh", "bash", "dash", "zsh", "ksh", "csh", "tcsh")
 ECHO_FLAGS = re.compile(r"-[neE]+")
 ECHO_ESCAPE = re.compile(r"\\(?:0([0-7]{0,3})|x([0-9A-Fa-f]{1,2})|u([0-9A-Fa-f]{1,4})|U([0-9A-Fa-f]{1,8})"
                          r"|c.*|[abeEfnrtv\\])", re.DOTALL)
@@ -2695,7 +2695,7 @@ def gh_api_request(words, here):
 
 def runner(word):
     name = os.path.basename(word)
-    return "python" if re.fullmatch(r"(?:python|pypy)[\d.]*", name) else "sh" if name in ("csh", "tcsh") else name
+    return "python" if re.fullmatch(r"(?:python|pypy)[\d.]*", name) else name
 
 
 @functools.cache
@@ -4538,20 +4538,24 @@ def printf_text(rest):
                    for at, piece in enumerate(pieces))
 
 
+def lettered(rest, letter):
+    return short_flagged(rest, letter) or any(word.startswith("--" + letter) for word in rest)
+
+
 def translated(text, rest):
     sets = [re.sub(r"(?s)(.)-(.)", lambda found: "".join(map(chr, range(ord(found[1]), ord(found[2]) + 1))),
                    ANSI_ESCAPE.sub(escaped, word)) for word in rest if not word.startswith("-")]
-    if any(short_flagged([word], "d") or word == "--delete" for word in rest):
+    if lettered(rest, "c") or short_flagged(rest, "C"):
+        sets[:1] = ["".join({*text}.difference("\0", *sets[:1]))]
+    if lettered(rest, "d"):
         return text.translate(dict.fromkeys(map(ord, "".join(sets[:1]))))
     source, target = (sets * 2 or ["", ""])[:2]
     return text.translate(dict(zip(map(ord, source), target.ljust(len(source), target[-1:] or " "))))
 
 
 def unpacked(text):
-    try:
-        return base64.b64decode(text).decode(errors="replace")
-    except ValueError:
-        return ""
+    kept = re.sub(r"[^A-Za-z0-9+/]", "", text)
+    return base64.b64decode(kept + "A" * (-len(kept) % 4)).decode(errors="replace")
 
 
 def built_texts(raw):
@@ -4567,7 +4571,7 @@ def built_texts(raw):
             flowing = "\0".join(translated(flowing, rest) for _, *rest in calls)
             if len(calls) > 1 and len(flowing) > INPUT_LIMIT:
                 deny(UNREADABLE.format(what=f"the text tr writes, past {INPUT_LIMIT} characters"))
-        if calls[0][0] == "base64" and any(short_flagged([word], "d") or word == "--decode" for word in calls[0]):
+        if calls[0][0] == "base64" and lettered(calls[0], "d"):
             flowing = "\0".join(map(unpacked, flowing.split("\0")))
         yield flowing
 
@@ -4576,7 +4580,8 @@ def built_texts(raw):
 def judge_citation_shell(raw, cwd):
     cmd = unescaped(raw)
     held = set()
-    if not names_citation(cmd) and not any(OPENER in text for text in built_texts(raw)):
+    if not names_citation(cmd) and not any(
+            OPENER in text for said in CALL_TEXT["said"] for text in built_texts(said)):
         held = held_citation_names(cwd) & set(NAME.findall(cmd.translate(UNQUOTED)))
         if not held:
             return
