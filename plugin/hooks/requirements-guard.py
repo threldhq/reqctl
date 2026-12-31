@@ -4236,7 +4236,7 @@ def feeds(part):
     if echoed[:1] == ["echo"]:
         texts.append(" ".join(itertools.dropwhile(ECHO_FLAGS.fullmatch, echoed[1:])))
         # @req> REQ-36282702@AWulwIzGtu9G 54rflr
-        if short_flagged(itertools.takewhile(ECHO_FLAGS.fullmatch, echoed[1:]), "e"):
+        if re.search("e[^E]*$", "".join(itertools.takewhile(ECHO_FLAGS.fullmatch, echoed[1:]))):
             texts[-1] = ANSI_ESCAPE.sub(escaped, re.sub(
                 r"\\0(?=[0-7])", r"\\", re.sub(r"(?s)(?<!\\)\\c.*", "", texts[-1])))
     for word, mask, following in zip(words, bare, [*words[1:], ""]):
