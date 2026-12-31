@@ -17,5 +17,5 @@ text: The build shall refuse a Claude Code plugin whose version differs from the
   of the [reqctl wheel](reqctl_wheel).
 whole_file_citations:
   plugin/.claude-plugin/plugin.json:
-    digest: UZ825Yl9qpcMdtkGoIWx_4VyQe_R-8daqzCsrywTd-E
+    digest: kRBJwrhTr9D2UxUsyQ8EnDWdZmMFEbTGA1q8lqBy3JI
     pinned: xIKhRXKhnYS1
