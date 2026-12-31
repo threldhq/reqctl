@@ -22,7 +22,7 @@ text: If reqctl's pyproject.toml declares a runtime or build-system requirement 
   range, then the build shall refuse the change.
 whole_file_citations:
   reqctl/pyproject.toml:
-    digest: mR8Q7sO_qPRiw3w2E7Xl3iOz42UNixObs1U1uI-ab0E
+    digest: bAvZ-XdJuU-LEiL8yTYMSwHfI1RuxbyBgZOuGnmNULU
     pinned: bWyFMC8rM_YC
   reqctl/requirements-lock.txt:
     digest: aFrK6SeiIkmsFmwst1oB4nNxfqgIdeEbc_8xiXpWIok
