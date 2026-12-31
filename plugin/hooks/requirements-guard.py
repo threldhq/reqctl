@@ -88,6 +88,8 @@ WRAPPERS = ("env", "command", "nohup", "sudo", "doas", "timeout", "nice", "time"
 REDIRECTION = re.compile(r"\d*(?:<<<|<>|>\||>>|<<|<|>)")
 SHELLS = ("sh", "bash", "dash", "zsh", "ksh")
 ECHO_FLAGS = re.compile(r"-[neE]+")
+ECHO_ESCAPE = re.compile(r"\\(?:0([0-7]{0,3})|x([0-9A-Fa-f]{1,2})|u([0-9A-Fa-f]{1,4})|U([0-9A-Fa-f]{1,8})"
+                         r"|c.*|[abeEfnrtv\\])", re.DOTALL)
 FIND_RUNS = ("-exec", "-execdir", "-ok", "-okdir")
 # @req+ REQ-22704490@u7IClIQOfStA bvbzju
 FIND_READS = (
@@ -121,7 +123,7 @@ DASHED_GIT = re.compile(r"git-[A-Za-z0-9][\w-]*")
 BASH_SEQUENCE = re.compile(r"\{(?:[+-]?\d+\.\.[+-]?\d+|[A-Za-z]\.\.[A-Za-z])(?:\.\.[+-]?\d+)?\}")
 # @req> REQ-36282702@AWulwIzGtu9G 5ioead
 LONG_FLAGS = ("--force", "--hard", "--merge", "--discard-changes", "--dry-run", "--staged",
-              "--worktree", "--interactive")
+              "--worktree", "--interactive", "--patch")
 NO_COMMIT = {"merge": ("--ff-only", "--no-commit", "--squash", "--abort", "--quit"),
              "cherry-pick": ("-n", "--no-commit", "--abort", "--quit", "--skip"),
              "revert": ("-n", "--no-commit", "--abort", "--quit", "--skip"),
@@ -1630,9 +1632,10 @@ def discarded(subcommand, rest, place, unread, alone):
     if forced or "." in operands:
         return WHOLE_TREE, False, False, (
             alone and subcommand == "checkout" and not flags and operands[0] == ".")
-    if subcommand == "checkout" and operands:
-        source = git_sees(["rev-parse", "--revs-only", operands[0]], place)
-        return (operands[1:] if source else operands) or None, False, False, (
+    patched = "--patch" in flags or any(re.match(r"-(?!-)[^bB]*p", flag) for flag in flags)
+    if subcommand == "checkout" and (operands or patched):
+        source = operands and git_sees(["rev-parse", "--revs-only", operands[0]], place)
+        return operands[bool(source):] or (WHOLE_TREE if patched else None), False, False, (
             alone and not source and not flags)
     return None, False, False, False
 
@@ -1942,6 +1945,12 @@ def refuse_discarding_work(words, here):
             told += [[word if word.startswith("-") else "-" for word in said[:said.index("--")]]
                      + said[said.index("--"):] for said in told if "--" in said[:-1]]
         sayings += [(tuple(said), exact) for said in told]
+    if any(GLOB_CHAR.search(word) and "{}" not in word for word in rest):
+        globbed = [shell_spelled(word, here) for word in rest]
+        sayings.append((tuple(itertools.chain(*globbed)), False))
+        if subcommand == "clean" and "glob" in spoken("\n".join(CALL_TEXT["said"])).lower():
+            sayings.append((tuple(itertools.chain(*(
+                names[bool(GLOB_CHAR.search(word)):] for word, names in zip(rest, globbed)))), False))
     readings = [reading for said, exact in dict.fromkeys(sayings)
                 if (reading := discarded(subcommand, said, place, unread, exact))[0] is not None]
     if not readings:
@@ -1955,6 +1964,78 @@ def refuse_discarding_work(words, here):
                        if (line[:2] in swept) == sweeps_untracked
                        and not (from_index and line[1] == " ")])
     # @req- uivqls
+
+
+# @req+ REQ-74982341@IIwAqzZV1bP3 sfvms7
+MAKES_BRANCH = ("-b", "-B", "-c", "-C", "--create", "--force-create", "--orphan")
+
+
+def run_in_order(text, cwd, sure=True):
+    joins = []
+    pipelines = scan(AMP_REDIRECT.sub(" ", flatten(unescaped(text))), joins)
+    for pipeline, heres, before in zip(pipelines, cwds(pipelines, joins, cwd), [";", *joins]):
+        for (at, part), here in itertools.product(enumerate(pipeline), heres):
+            words, certain = argv(heading(part))[0], sure and before != "||"
+            said = part.lstrip()
+            if not (COMPOUND.match(masked(heading(part))).end() or said.startswith("(") and re.match(
+                    r"\s*(?:\d*[<>]|\Z)", said[len(groups(said)[0]) + 2:])):
+                yield words, here, certain
+            for script in (*scripts_within(words, here), *nested(part), *printf_scripts(pipeline, at), *(
+                    piped((), pipeline, at) if reads_script(invoked(words)) else ())):
+                yield from run_in_order(script, here, certain)
+
+
+def switches_to(subcommand, rest, place, before):
+    if subcommand == "symbolic-ref":
+        named = options(rest, ("-m",))[1]
+        return {named[1].removeprefix("refs/heads/")} if named[:1] == ["HEAD"] and named[1:] else None
+    flags, operands = options(rest, (*MAKES_BRANCH, "--conflict"))
+    if made := next((flag for flag in flags if flag[0] in MAKES_BRANCH), None):
+        return {"" if made[0] not in ("-B", "-C", "--force-create") and UNREAD_WORD.search(made[1]) else made[1]}
+    if "--" in rest[:-1] or len(operands) > 1 or flagged(flags, "-p", "--patch"):
+        return None
+    if flagged(flags, "-d", "--detach"):
+        return {""}
+    if not operands:
+        return None
+    name = operands[0]
+    if before and name in ("-", "@{-1}"):
+        return before
+    if re.fullmatch(r"-|@\{-\d+\}", name):
+        return {(git_reads(["rev-parse", "--abbrev-ref", "@{-1}" if name == "-" else name], place) or "").strip()}
+    if flagged(flags, "-t", "--track"):
+        return {name.partition("/")[2]}
+    if subcommand == "switch" or UNREAD_WORD.search(name) or any(
+            named_object(f"refs/{kind}/{name}", place) for kind in ("heads", "remotes/origin")):
+        return {name}
+    return {""} if commit_of(name, place) else None
+
+
+@functools.cache
+def branches_along(text, cwd, home, current):
+    assigned = assignments(scan(AMP_REDIRECT.sub(" ", flatten(unescaped(text)))))
+    before, now, along = set(), {current}, []
+    for said, there, sure in run_in_order(text, cwd):
+        along.append((said, there, [spelled for name in now for spelled in [*resolved(name, assigned)] or [name]]))
+        subcommand, rest = git_subcommand(said)
+        if there and subcommand in ("checkout", "switch", "symbolic-ref"):
+            place = located(said, there)
+            if git_reads(["rev-parse", "--absolute-git-dir"], place) == home and (
+                    target := switches_to(subcommand, rest, place, before)):
+                before, now = now, target if sure else now | target
+    return along
+
+
+def left_on(branch, current, words, here, place):
+    home = git_sees(["rev-parse", "--absolute-git-dir"], place)
+    for names in [names for text, cwd in CALL_TEXT["run"]
+                  for said, there, names in branches_along(text, cwd, home, current)
+                  if said == words and there == here]:
+        if branch in names:
+            return True
+        if any(map(UNREAD_WORD.search, names)):
+            deny(UNREADABLE.format(what="which branch the call switches to before it commits"))
+# @req- sfvms7
 
 
 def refuse_commit_on_default(words, here):
@@ -1976,6 +2057,11 @@ def refuse_commit_on_default(words, here):
     default = git_reads(["symbolic-ref", "--short", "refs/remotes/origin/HEAD"], place)
     if default is None:
         deny(NO_DEFAULT)
+    held = default.strip().removeprefix("origin/")
+    if not named and (subcommand not in ("pull", "rebase") or git_reads(
+            ["rev-list", "-1", f"refs/remotes/origin/{held}..refs/heads/{held}"], place)) and (
+            left_on(held, branch, words, here, place)):
+        branch = held
     if default.strip() == f"origin/{branch}":
         deny(ON_DEFAULT.format(branch=branch) + (
             LEVEL_WITH_DEFAULT.format(branch=branch) if subcommand in ("pull", "rebase", "merge")
@@ -4139,10 +4225,14 @@ def ansi_c(raw):
     return "".join(pieces) + raw[at:]
 
 
+NAMED_ESCAPES = dict(zip("0abeEfnrtv\\'\"?", "\0\a\b\x1b\x1b\f\n\r\t\v\\'\"?"))
+
+
+# @req> REQ-36282702@AWulwIzGtu9G qji6pg
 def escaped(found):
     digits = next((group for group in found.groups() if group), None)
-    return found[0] if digits is None else chr(min(int(digits, 8 if found[1] else 16),
-                                                   sys.maxunicode))
+    return NAMED_ESCAPES.get(found[0][1:], found[0]) if digits is None else chr(
+        int(digits, 8) & 255 if found[1] else min(int(digits, 16), sys.maxunicode))
 
 
 def piped(stdin, pipeline, at):
@@ -4157,6 +4247,10 @@ def feeds(part):
     texts = [part[len(said):]]
     if echoed[:1] == ["echo"]:
         texts.append(" ".join(itertools.dropwhile(ECHO_FLAGS.fullmatch, echoed[1:])))
+        # @req> REQ-36282702@AWulwIzGtu9G 54rflr
+        if re.search("e[^E]*$", "".join(itertools.takewhile(ECHO_FLAGS.fullmatch, echoed[1:]))):
+            texts[-1] = ECHO_ESCAPE.sub(
+                lambda found: "" if found[0][1] == "c" else escaped(found), texts[-1]).replace("\0", "")
     for word, mask, following in zip(words, bare, [*words[1:], ""]):
         if (found := REDIRECTION.match(mask)) and found[0].endswith("<<<"):
             texts.append(word[found.end():] or following)
@@ -4643,6 +4737,8 @@ def decide(data: dict) -> "str | None":
     # @req> REQ-60587913@64oissmU4Xo2 5qdzrp
     # @req> REQ-36282702@AWulwIzGtu9G o2rpyz
     CALL_TEXT["said"] = dict.fromkeys(commands)
+    # @req> REQ-74982341@IIwAqzZV1bP3 yhpyyt
+    CALL_TEXT["run"] = [(text, cwd) for judged in commands for text in {judged, ansi_c(judged)}]
     # @req> REQ-60587913@64oissmU4Xo2 fgboux
     # @req> REQ-36282702@AWulwIzGtu9G qegb32
     CALL_TEXT["identity"] = {
