@@ -4559,16 +4559,17 @@ def unpacked(text):
 
 
 def built_texts(raw):
-    assigned, flowing = {}, ""
+    assigned, flowing, read = {}, "", 0
     for part in itertools.chain.from_iterable(scan(raw)):
         said = re.sub(r"\$(?:\{(\w+)\}|(\w+))", lambda found: assigned.get(found[1] or found[2], found[0]), part)
-        assigned.update((name, value) for name, values in assignments([[part]]).items() for value in values)
+        read += len(said)
+        if len(flowing) + read > 10 * INPUT_LIMIT:
+            deny(UNREADABLE.format(what=f"the text the call builds, past {10 * INPUT_LIMIT} characters"))
+        assigned.update((name, value) for name, values in assignments([[said]]).items() for value in values)
         tool, *rest = called_in(ansi_c(said)) or [""]
         made = "\0".join((*feeds(said), printf_text(rest) if tool == "printf"
                           else ANSI_ESCAPE.sub(escaped, " ".join(rest))))
         flowing += "\0" + made
-        if len(flowing) > 10 * INPUT_LIMIT:
-            deny(UNREADABLE.format(what=f"the text the call builds, past {10 * INPUT_LIMIT} characters"))
         if tool == "tr":
             made = flowing = translated(flowing, rest)
         if tool == "base64" and lettered(rest, "d"):
@@ -4581,7 +4582,7 @@ def judge_citation_shell(raw, cwd):
     cmd = unescaped(raw)
     held = set()
     if not names_citation(cmd) and not any(
-            OPENER in text for said in CALL_TEXT["said"] for text in built_texts(said)):
+            re.search(OPENER + r"\b", text) for said in CALL_TEXT["said"] for text in built_texts(said)):
         held = held_citation_names(cwd) & set(NAME.findall(cmd.translate(UNQUOTED)))
         if not held:
             return
