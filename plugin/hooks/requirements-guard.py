@@ -3169,8 +3169,7 @@ def judge_command(said, here, stdin=(), fed=(), passed=""):
     # @req+ REQ-28910142@_orXQgdTjhXN ls7bvt
     at = next((at for at, word in enumerate(words) if not ASSIGNMENT.match(word)), len(words))
     name = words[at] if at < len(words) else None
-    if name in CALL_TEXT["bodies"] and CALL_TEXT["calling"].count(name) < 2 and not (
-            name in CALL_TEXT["calling"] and any(map(EXPANSION.search, words[at + 1:]))):
+    if name in CALL_TEXT["bodies"] and CALL_TEXT["calling"].count(name) < 2:
         if len(words) != len(unquoted) or any(map(UNSUBSTITUTED.search, CALL_TEXT["bodies"][name])):
             deny(UNREADABLE.format(what=f"which arguments the shell function {name} runs with"))
         # @req> REQ-58119768@WIJa7Sd_8CKi 3wlfh6
