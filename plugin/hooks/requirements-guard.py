@@ -88,8 +88,8 @@ WRAPPERS = ("env", "command", "nohup", "sudo", "doas", "timeout", "nice", "time"
 REDIRECTION = re.compile(r"\d*(?:<<<|<>|>\||>>|<<|<|>)")
 SHELLS = ("sh", "bash", "dash", "zsh", "ksh")
 ECHO_FLAGS = re.compile(r"-[neE]+")
-ECHO_ESCAPE = re.compile(r"\\(?:0([0-7]{1,3})|x([0-9A-Fa-f]{1,2})|u([0-9A-Fa-f]{1,4})|U([0-9A-Fa-f]{1,8})"
-                         r"|[abeEfnrtv\\])")
+ECHO_ESCAPE = re.compile(r"\\(?:0([0-7]{0,3})|x([0-9A-Fa-f]{1,2})|u([0-9A-Fa-f]{1,4})|U([0-9A-Fa-f]{1,8})"
+                         r"|c.*|[abeEfnrtv\\])", re.DOTALL)
 FIND_RUNS = ("-exec", "-execdir", "-ok", "-okdir")
 # @req+ REQ-22704490@u7IClIQOfStA bvbzju
 FIND_READS = (
@@ -4217,14 +4217,14 @@ def ansi_c(raw):
     return "".join(pieces) + raw[at:]
 
 
-NAMED_ESCAPES = dict(zip("abeEfnrtv\\'\"?", "\a\b\x1b\x1b\f\n\r\t\v\\'\"?"))
+NAMED_ESCAPES = dict(zip("0abeEfnrtv\\'\"?", "\0\a\b\x1b\x1b\f\n\r\t\v\\'\"?"))
 
 
 # @req> REQ-36282702@AWulwIzGtu9G qji6pg
 def escaped(found):
     digits = next((group for group in found.groups() if group), None)
     return NAMED_ESCAPES.get(found[0][1:], found[0]) if digits is None else chr(
-        min(int(digits, 8 if found[1] else 16), sys.maxunicode))
+        int(digits, 8) & 255 if found[1] else min(int(digits, 16), sys.maxunicode))
 
 
 def piped(stdin, pipeline, at):
@@ -4241,8 +4241,8 @@ def feeds(part):
         texts.append(" ".join(itertools.dropwhile(ECHO_FLAGS.fullmatch, echoed[1:])))
         # @req> REQ-36282702@AWulwIzGtu9G 54rflr
         if re.search("e[^E]*$", "".join(itertools.takewhile(ECHO_FLAGS.fullmatch, echoed[1:]))):
-            texts[-1] = ECHO_ESCAPE.sub(escaped, re.sub(
-                r"(?s)(?<!\\)\\(?:c.*|0{1,4}(?![0-7])|x0{1,2}(?![0-9A-Fa-f]))", "", texts[-1]))
+            texts[-1] = ECHO_ESCAPE.sub(
+                lambda found: "" if found[0][1] == "c" else escaped(found), texts[-1]).replace("\0", "")
     for word, mask, following in zip(words, bare, [*words[1:], ""]):
         if (found := REDIRECTION.match(mask)) and found[0].endswith("<<<"):
             texts.append(word[found.end():] or following)
