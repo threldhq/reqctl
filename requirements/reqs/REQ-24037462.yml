@@ -24,5 +24,5 @@ type: functional
 verification: inspection
 whole_file_citations:
   .claude-plugin/marketplace.json:
-    digest: JAqg_vk7XVv8t6msvEf684DSMuZvNEHWQ8LF3G7mdvw
+    digest: xZvcAeFvVnsyM30jxdMpZSUr3TH1h6N4w89H0yevnd0
     pinned: -TNlniD8O6DW
