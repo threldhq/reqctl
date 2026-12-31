@@ -1982,6 +1982,8 @@ def run_in_order(text, cwd, sure=True):
 
 
 def switches_to(subcommand, rest, place, before):
+    if subcommand == "symbolic-ref":
+        return {rest[1].removeprefix("refs/heads/")} if rest[:1] == ["HEAD"] and len(rest) == 2 else None
     flags, operands = options(rest, (*MAKES_BRANCH, "--conflict"))
     if made := next((value for name, value in flags if name in MAKES_BRANCH), None):
         return {made}
@@ -2012,7 +2014,7 @@ def left_on(branch, words, here, place):
                     spelled for name in now for spelled in (name, *resolved(name, assigned))}:
                 return True
             subcommand, rest = git_subcommand(said)
-            if there and subcommand in ("checkout", "switch") and git_reads(
+            if there and subcommand in ("checkout", "switch", "symbolic-ref") and git_reads(
                     ["rev-parse", "--absolute-git-dir"], located(said, there)) == home and (
                     target := switches_to(subcommand, rest, place, before)):
                 before, now = now, target if sure else now | target
