@@ -4560,13 +4560,16 @@ def unpacked(text):
 
 def built_texts(raw):
     assigned, flowing, read = {}, "", 0
+    filled = functools.partial(
+        re.sub, r"\$(?:\{(\w+)\}|(\w+))", lambda found: assigned.get(found[1] or found[2], found[0]))
     for part in itertools.chain.from_iterable(scan(raw)):
-        said = re.sub(r"\$(?:\{(\w+)\}|(\w+))", lambda found: assigned.get(found[1] or found[2], found[0]), part)
+        said = filled(part)
         read += len(said)
         if len(said) > INPUT_LIMIT or len(flowing) + read > 10 * INPUT_LIMIT:
             deny(UNREADABLE.format(what=f"the text the call builds, past {INPUT_LIMIT} characters in one command "
                                         f"or {10 * INPUT_LIMIT} in all"))
-        assigned.update((name, value) for name, values in assignments([[said]]).items() for value in values)
+        for name, values in assignments([[re.sub(r"\$(\w+)", r"${\1}", part)]]).items():
+            assigned[name] = filled(max(values))
         tool, *rest = called_in(ansi_c(said)) or [""]
         made = "\0".join((*feeds(said), printf_text(rest) if tool == "printf"
                           else ANSI_ESCAPE.sub(escaped, " ".join(rest))))
@@ -4592,7 +4595,10 @@ def judge_citation_shell(raw, cwd):
     for part, heres in ((part, heres) for pipeline, heres in zip(pipelines, cwds(pipelines, joins, cwd))
                         if not held or held & set(NAME.findall(" ".join(pipeline).translate(UNQUOTED)))
                         for part in pipeline):
-        found = unreadable(part)
+        words = tokens_of(part)
+        said = words[:1] in (["echo"], ["printf"]) or all(
+            ASSIGNMENT.match(word) and not word.startswith("HOME=") for word in words)
+        found = unreadable(re.sub(r"\$(?:\{\w+\}|\w+)", "x", part) if said else part)
         if found:
             deny(UNREAD_COMMAND.format(found=found))
         outside = ">" in masked(part) and written_outside(part, heres)
@@ -4602,18 +4608,21 @@ def judge_citation_shell(raw, cwd):
         if flag:
             deny(f"{tool} {flag} in a command naming a statement citation "
                  f"blocked: such a command may only read.\nSearch without {flag}.")
-        words = tokens_of(part)
         git = GIT_READ.search(part)
-        if outside or tool or (git and git["read"]) or only_reads(words):
+        if outside or tool or said or (git and git["read"]) or leaves_files(words):
             continue
         deny(NOT_A_READ.format(tool=words[0]))
+
+
+def leaves_files(words):
+    return only_reads(words) or words[:1] == ["base64"] and not lettered(words, "o")
 
 
 def written_outside(part, heres):
     targets = [word for found in REDIRECT_TARGET.finditer(masked(part))
                for word in tokens_of(part[found.start(1):found.end(1)])]
-    return bool(targets) and only_reads(argv(part)[0]) and all(
-        here and not GLOB_CHAR.search(target) and not target.startswith("~")
+    return bool(targets) and leaves_files(argv(part)[0]) and all(
+        here and not GLOB_CHAR.search(target) and not target.startswith("~") and "$" not in target
         and not inside_project(os.path.join(here, target))
         for target in targets for here in heres)
 
