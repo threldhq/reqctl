@@ -1976,8 +1976,8 @@ def run_in_order(text, cwd, sure=True):
     for pipeline, heres, before in zip(pipelines, cwds(pipelines, joins, cwd), [";", *joins]):
         for (at, part), here in itertools.product(enumerate(pipeline), heres):
             words, certain = argv(heading(part))[0], sure and before != "||"
-            if not (COMPOUND.match(masked(heading(part))).end() or re.fullmatch(
-                    r"(?s)\s*\(.*\)(?:\s*\d*[<>]+\s*\S+)*\s*", part)):
+            if not (COMPOUND.match(masked(heading(part))).end() or "".join(words[:1]).startswith("(")
+                    and words[-1].endswith(")")):
                 yield words, here, certain
             for script in (*scripts_within(words, here), *nested(part), *printf_scripts(pipeline, at), *(
                     piped((), pipeline, at) if reads_script(invoked(words)) else ())):
