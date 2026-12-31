@@ -135,7 +135,7 @@ def _moved(path, was, now):
             for at in range(first, last)}
 
 
-# @req> REQ-27097724@WuK_Hn1OEs1s a5rd75
+# @req> REQ-27097724@w5cUo5tq7I33 a5rd75
 def _changed(root, base, texts):
     fork = cite._git(root, "merge-base", "HEAD", base).strip()
     named = cite._git(root, "-c", "core.quotePath=false", "diff", "--name-only",
@@ -235,11 +235,11 @@ def problems(tree, root, citations, base=None):
     # @req> REQ-56849355@Ko7rmWqVFjxy m4cztr
     if mode == "ratchet":
         return _ratchet(root, uncited)
-    # @req> REQ-27097724@WuK_Hn1OEs1s jo2uxv
+    # @req> REQ-27097724@w5cUo5tq7I33 jo2uxv
     changed = _changed(root, base, texts) if mode == "changed_lines" else None
     found = []
     for path, uncovered in uncited.items():
-        # @req> REQ-27097724@WuK_Hn1OEs1s x7jy55
+        # @req> REQ-27097724@w5cUo5tq7I33 x7jy55
         if changed is not None:
             uncovered = [line for line in uncovered if line in changed.get(path, ())]
         # @req+ REQ-33946954@dE-TCnSywwn3 u54yfr
