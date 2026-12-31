@@ -321,8 +321,8 @@ def prompted(root, held, uid):
     text = corpus.read_text(where)
     was = held.get(corpus.digest(text))
     was = was if isinstance(was, dict) else {}
-    files = was.get("files") if isinstance(was.get("files"), dict) else {}
-    return text, was, {name: digested(root, name)[1] for name in files if rested(root, name)}
+    return text, was, {name: digested(root, name)[1] for name in corpus.mapping(was, "files")
+                       if rested(root, name)}
 
 
 def added(was, now):
