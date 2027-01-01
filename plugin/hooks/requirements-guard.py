@@ -2964,7 +2964,8 @@ def piped_files(pipeline, at, here):
         files += stdin_files(heading(part))
         files += [word for word in called[1:] if not word.startswith("-") and (
             called[0] == "cat" or not here
-            or os.path.isfile(os.path.join(here, os.path.expanduser(word))))]
+            or os.path.isfile(held := os.path.realpath(os.path.join(here, os.path.expanduser(word))))
+            or held in CALL_TEXT["written"])]
     return tuple(files)
 
 
