@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import base64
+import contextlib
 import difflib
 import fnmatch
 import functools
@@ -10,6 +11,7 @@ import json
 import os
 import re
 import shlex
+import signal
 import subprocess
 import sys
 import time
@@ -2921,6 +2923,8 @@ def refuse_unheld_script(words, here, fed=()):
                 judge_run(raw, script, dotted, here)
             break
     if file:
+        for folder in module_folders(here) if module else ():
+            judge_run(raw, os.path.join(folder, file), module, here)
         judge_run(raw, file, module, here)
     elif RUNNERS.get(key):
         for script in fed:
@@ -3006,13 +3010,15 @@ def judge_run(raw, file, module, here):
         deny(UNREADABLE.format(what=f"which file {raw} runs"))
     path = os.path.realpath(os.path.join(here, spelled))
     package = module or os.path.isdir(path)
-    path = (path + ".py" if module and (os.path.isfile(path + ".py") or path + ".py" in CALL_TEXT["written"])
-            else os.path.join(path, "__main__.py") if package else path)
+    started = os.path.join(path, "__main__.py")
+    path = (path + ".py" if module and (os.path.isfile(path + ".py") or written_to(path + ".py")
+                                        or not os.path.isfile(started) and named_in_call(path + ".py", here))
+            else started if package else path)
     inside = inside_project(path)
     reaches = inside or not here or inside_project(here)
     # @req> REQ-77453691@DQIX4tx3U57I unffvf
     # @req+ REQ-86738891@9LNvHbeCG7Wj mckggb
-    bodies = sorted(CALL_TEXT["written"].get(path, ()))
+    bodies = sorted(written_to(path))
     for written in (*bodies, "\n".join(bodies)) if bodies else ():
         found = CORPUS_DIR.search(flatten(written)) or ROOT_QUOTED.search(written)
         named = (found and (reaches or shell_reads(raw, file, path, written, (*SHELLS, "fish")))
@@ -3023,7 +3029,7 @@ def judge_run(raw, file, module, here):
         shell_commands(raw, file, path, written, here)
     # @req- mckggb
     if not os.path.isfile(path):
-        if not reaches or package and path not in CALL_TEXT["written"]:
+        if not reaches or package and not named_in_call(path, here):
             return
         # @req> REQ-51296881@8h-e1bOYkZtT sjnsuk
         deny(UNWRITTEN_SCRIPT.format(what=f"{file}, which does not exist yet"))
@@ -3057,6 +3063,32 @@ def judge_run(raw, file, module, here):
         return
     if not held_unchanged(path):
         deny(UNHELD_SCRIPT.format(file=file, found=found.group()))
+
+
+def written_to(path):
+    held = {*CALL_TEXT["written"].get(path, ())}
+    for target, bodies in CALL_TEXT["written"].items():
+        folder, named, rest = target.partition("$")
+        for spelled in (alt for said in CALL_TEXT["said"] if named for alt in resolved(named + rest, assignments(scan(said)))):
+            if os.path.realpath(spelled if os.path.isabs(spelled) else folder + spelled) == path:
+                held |= bodies
+    return held
+
+
+def named_in_call(path, here):
+    return bool(written_to(path)) or any(
+        os.path.basename(path) == os.path.basename(word) and path == os.path.realpath(
+            os.path.join(here, os.path.expanduser(word)))
+        for said in CALL_TEXT["said"] for word in re.split(r"[\s;|&<>()'\"]+", said[:said.rfind(" -m ")]))
+
+
+def module_folders(here):
+    values = [os.environ.get("PYTHONPATH", ""), *(
+        value for said in CALL_TEXT["said"] for found in re.finditer(
+            r"(?<![\w$])PYTHONPATH\+?=((?:\"[^\"]*\"|'[^']*'|[^\s;&|'\"])*)", said)
+        for value in (found[1], *resolved(found[1], assignments(scan(said)))))]
+    return [folder for value in values for folder in os.path.expandvars(WORKING_FOLDER.sub(
+        lambda _: here, value.translate(UNQUOTED))).split(":") if folder and "$" not in folder]
 
 
 def held_unchanged(path):
@@ -4552,47 +4584,115 @@ def lettered(rest, letter):
     return short_flagged(rest, letter) or any(word.startswith("--" + letter) for word in rest)
 
 
+def classed(text, put=str):
+    return re.sub(r"\[:(\w+):\]", lambda found: "".join(
+        put(char) for char in map(chr, range(128)) if CLASSES.get(found[1], str)(char)), text)
+
+
 # @req> REQ-38099593@mJ9vnM77-RdT lqaqvu
 def translated(text, rest):
     sets = [re.sub(r"(?s)(.)-(.)", lambda found: "".join(map(chr, range(ord(found[1]), ord(found[2]) + 1)[:256])),
-                   ANSI_ESCAPE.sub(escaped, word)) for word in rest if not word.startswith("-")]
+                   classed(ANSI_ESCAPE.sub(escaped, word))) for word in rest if word == "-" or not word.startswith("-")]
     if lettered(rest, "c") or short_flagged(rest, "C"):
         sets = ["".join({*text}.difference("\0", *sets[:1])), *(word[-1:] for word in sets[1:])]
-    if lettered(rest, "d"):
-        return text.translate(dict.fromkeys(map(ord, "".join(sets[:1]))))
     source, target = (sets * 2 or ["", ""])[:2]
-    return text.translate(dict(zip(map(ord, source), target.ljust(len(source), target[-1:] or " "))))
+    text = text.translate(dict.fromkeys(map(ord, source)) if lettered(rest, "d") else dict(
+        zip(map(ord, source), target.ljust(len(source), target[-1:] or " "))))
+    return re.sub(rf"([{re.escape(sets[-1])}])\1+", r"\1", text) if sets and sets[-1] and lettered(rest, "s") else text
 
 
 # @req+ REQ-38099593@mJ9vnM77-RdT vy7wyl
 @functools.cache
 def unpacked(text):
-    kept = re.sub(r"[^A-Za-z0-9+/]", "", text)
-    return base64.b64decode(kept + "A" * (-len(kept) % 4)).decode(errors="replace")
+    return b"".join(base64.b64decode(piece[:len(piece) - (len(piece) % 4 == 1)] + "=" * (-len(piece) % 4))
+                    for piece in re.split("=+", re.sub(r"[^A-Za-z0-9+/=]", "", text))).decode(errors="replace")
 # @req- vy7wyl
 
 
-def built_texts(raw):
-    assigned, flowing, read = {}, "", 0
+# @req+ REQ-38099593@mJ9vnM77-RdT bt47ui
+SUBSTITUTES = re.compile(
+    r"(?<![A-Za-z_])(s|y|tr)([^A-Za-z0-9\s\\])((?:\\.|(?!\2|\\).)*)\2((?:\\.|(?!\2|\\).)*)\2([A-Za-z]*([0-9]{0,4})[A-Za-z]*)",
+    re.DOTALL)
+PUT_BACK = re.compile(r"\\([1-9&])|\$([1-9&])|&")
+PRECISION = re.compile(r"%[-+ #0]*\d*(\.\d*)?([A-Za-z%])")
+
+
+def substitute(line, pattern, put, flags, nth):
+    met = itertools.count(1)
+
+    def put_in(found):
+        at = next(met)
+        if at != nth and not (at > nth and "g" in flags):
+            return found[0]
+        return ANSI_ESCAPE.sub(escaped, PUT_BACK.sub(lambda mark: "&" if mark[1] == "&" else found[
+            int((mark[1] or mark[2] or "0").replace("&", "0"))] or "", put))
+    return re.sub(pattern, put_in, line, flags=re.IGNORECASE if "i" in flags.lower() else 0)
+
+
+def rewritten(text, rest):
+    if {*OPENER} - {*text, *ANSI_ESCAPE.sub(escaped, " ".join(rest))}:
+        return text
+    signal.signal(signal.SIGALRM, lambda *_: deny(UNREADABLE.format(what="what sed or perl writes, in time")))
+    signal.setitimer(signal.ITIMER_REAL, min(SEARCH_SECONDS, left()))
+    for script in rest:
+        for kind, _, pattern, put, flags, nth in SUBSTITUTES.findall(script):
+            if kind != "s":
+                text = text.translate(dict(zip(map(ord, pattern), ANSI_ESCAPE.sub(escaped, put))))
+                continue
+            plain = classed(pattern if lettered(rest, "E") or short_flagged(rest, "r") else re.sub(
+                r"(\\?)([(){}+?|])", lambda found: found[2] if found[1] else "\\" + found[2], pattern), re.escape)
+            with contextlib.suppress(re.error, IndexError, OverflowError):
+                text = "".join(substitute(piece, plain, put, flags, int(nth or 1))
+                               if piece not in ("", "\n", "\0") else piece
+                               for piece in re.split("([\n\0])", text))
+    signal.setitimer(signal.ITIMER_REAL, 0)
+    return text
+
+
+def shortened(rest):
+    rest = rest[rest[:1] == ["--"]:]
+    kinds = [found for found in PRECISION.findall("".join(rest[:1])) if found[1] != "%"]
+    return [*rest[:1], *(word[:int(size[1:] or 0)] if size and kind in "sb" else word
+                         for word, (size, kind) in zip(rest[1:], itertools.cycle(kinds)))] if kinds else rest
+
+
+CHANGES = {"tr": translated, "sed": rewritten, "perl": lambda text, rest: rewritten(text, ["-E", *rest]),
+           "base64": lambda text, rest: "\0".join(map(unpacked, text.split("\0"))) if lettered(rest, "d") else text}
+# @req- bt47ui
+
+
+def built_texts(raw, kept):
+    assigned, flowing, read, stream, joins = {}, "", 0, "", []
     filled = functools.partial(
         re.sub, r"\$(?:\{(\w+)\}|(\w+))", lambda found: assigned.get(found[1] or found[2], found[0]))
-    for part in itertools.chain.from_iterable(scan(raw)):
-        said = filled(part)
-        read += len(said)
-        if len(said) > INPUT_LIMIT or len(flowing) + read > 10 * INPUT_LIMIT:
-            deny(UNREADABLE.format(what=f"the text the call builds, past {INPUT_LIMIT} characters in one command "
-                                        f"or {10 * INPUT_LIMIT} in all"))
-        for name, values in assignments([[re.sub(r"\$(\w+)", r"${\1}", part)]]).items():
-            assigned[name] = filled(max(values))
-        tool, *rest = called_in(ansi_c(said)) or [""]
-        made = "\0".join((*feeds(said), printf_text(rest) if tool == "printf"
-                          else ANSI_ESCAPE.sub(escaped, " ".join(rest))))
-        flowing += "\0" + made
-        if tool == "tr":
-            made = flowing = translated(flowing, rest)
-        if tool == "base64" and lettered(rest, "d"):
-            made = flowing = "\0".join(map(unpacked, flowing.split("\0")))
-        yield made
+    for pipeline, before in zip(scan(raw, joins), [";", *joins]):
+        out, stream = (stream, "") if BLOCK_ENDS.match(pipeline[0]) else ("", stream)
+        for part in pipeline:
+            said = filled(part)
+            read += len(said)
+            if len(said) > INPUT_LIMIT or len(flowing) + len(stream) + read > 10 * INPUT_LIMIT:
+                deny(UNREADABLE.format(what=f"the text the call builds, past {INPUT_LIMIT} characters in one command "
+                                            f"or {10 * INPUT_LIMIT} in all"))
+            for name, values in assignments([[re.sub(
+                    r"\$(\w+)", r"${\1}", part[COMPOUND.match(masked(heading(part))).end():])]]).items():
+                if kept == "last" or (name not in assigned if kept == "first" else before not in ("&&", "||")):
+                    assigned[name] = filled(max(values))
+            tool, *rest = called_in(ansi_c(said)) or [""]
+            spoken = printf_text(shortened(rest)) if tool == "printf" else ANSI_ESCAPE.sub(escaped, " ".join(rest))
+            made = "\0".join((*feeds(said), spoken))
+            flowing += "\0" + made
+            if said.lstrip().startswith("("):
+                out = "".join([*built_texts("".join(groups(said)[:1]), kept)][-1:])
+            if tool in ("echo", "printf"):
+                out = spoken if tool == "printf" else " ".join(
+                    itertools.dropwhile(ECHO_FLAGS.fullmatch, rest)) + "\n" * (not short_flagged(rest[:1], "n"))
+            if change := CHANGES.get(tool):
+                out = change(out, rest)
+                flowing = change(flowing, rest)
+                made = flowing + "\0" + out
+            yield made
+        stream += out
+        yield stream
 
 
 # @req> REQ-38099593@mJ9vnM77-RdT cebvfg
@@ -4600,7 +4700,8 @@ def judge_citation_shell(raw, cwd):
     cmd = unescaped(raw)
     held = set()
     if not names_citation(cmd) and not any(
-            re.search(OPENER + r"\b", text) for said in CALL_TEXT["said"] for text in built_texts(said)):
+            re.search(OPENER + r"\b", text) for said in CALL_TEXT["said"]
+            for kept in ("last", "first", "sure")[:3 if "$" in said else 1] for text in built_texts(said, kept)):
         held = held_citation_names(cwd) & set(NAME.findall(cmd.translate(UNQUOTED)))
         if not held:
             return
@@ -4615,7 +4716,7 @@ def judge_citation_shell(raw, cwd):
         found = unreadable(re.sub(r"\$(?:\{\w+\}|\w+)", "x", part) if said else part)
         if found:
             deny(UNREAD_COMMAND.format(found=found))
-        outside = ">" in masked(part) and written_outside(part, heres)
+        outside = ">" in masked(part) and written_outside(part, heres, HOME_MOVED.search(cmd))
         if not outside and ">" in masked(part) or OUTPUT_FLAG.search(part.translate(UNQUOTED)):
             deny(f"{HAND_CITATION}\nIn {part.strip()}")
         tool, flag = searched(part)
@@ -4628,15 +4729,20 @@ def judge_citation_shell(raw, cwd):
         deny(NOT_A_READ.format(tool=words[0]))
 
 
+HOME_MOVED = re.compile(r"(?<![\w${])HOME(?!\w)")
+
+
 def leaves_files(words):
-    return only_reads(words) or words[:1] == ["base64"] and not lettered(words, "o")
+    return only_reads(words) or words[:1] == ["base64"] and not lettered(words, "o") or (
+        words[:1] == ["sed"] and not sink_runs(words))
 
 
-def written_outside(part, heres):
+def written_outside(part, heres, home_moved):
     targets = [word for found in REDIRECT_TARGET.finditer(masked(part))
                for word in tokens_of(part[found.start(1):found.end(1)])]
     return bool(targets) and leaves_files(argv(part)[0]) and all(
         here and not GLOB_CHAR.search(target) and not target.startswith("~") and "$" not in target
+        and (os.path.isabs(target) or not home_moved)
         and not inside_project(os.path.join(here, target))
         for target in targets for here in heres)
 
