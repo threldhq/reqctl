@@ -664,7 +664,7 @@ USED = re.compile(r"\$\{?([A-Za-z_]\w*)")
 LITERAL_VALUE = re.compile(r"[^\s$`*?\[\]{}~()\\'\"]*")
 REBASE_VALUED = ("--onto", "-s", "--strategy", "-X", "--strategy-option", "-x", "--exec",
                  "--whitespace", "-C", "--empty", "--trailer")
-ROOT_QUOTED = re.compile(rf"""(['"`])(?:\./)?{CORPUS_ROOT_NAME}/?\1""")
+ROOT_QUOTED = re.compile(rf"""(['"`])(?:\.\.?/)*{CORPUS_ROOT_NAME}/?\1""")
 LAUNCHERS = ("uv", "pipx", "poetry", "pdm", "hatch", "rye", "pipenv")
 GH_CONFIG_HOMES = ("GH_CONFIG_DIR", "XDG_CONFIG_HOME", "HOME")
 CURL_HOMES = ("CURL_HOME", "XDG_CONFIG_HOME", "HOME")
@@ -2901,7 +2901,7 @@ def refuse_unheld_script(words, here, fed=()):
     if key in SCRIPT_RUNNERS:
         for script, dotted in [(raw, False)] * ("/" in raw) + handed(
                 called[1:], here, SCRIPT_RUNNER_VALUED.get(key, ())):
-            judge_run(raw, script, dotted, here)
+            judge_named(raw, script, dotted, here)
         return
     file, module = (raw if key not in RUNNERS and "/" in raw else None), False
     for at, (previous, word) in enumerate(itertools.pairwise(called), 1) if key in RUNNERS else ():
@@ -2920,12 +2920,10 @@ def refuse_unheld_script(words, here, fed=()):
             file = word.replace(".", "/") if module else word
             for script, dotted in (handed(called[at + 1:], here, SCRIPT_RUNNER_VALUED.get(word, ()))
                                    if module and word in SCRIPT_RUNNERS else ()):
-                judge_run(raw, script, dotted, here)
+                judge_named(raw, script, dotted, here)
             break
     if file:
-        for folder in module_folders(here) if module else ():
-            judge_run(raw, os.path.join(folder, file), module, here)
-        judge_run(raw, file, module, here)
+        judge_named(raw, file, module, here)
     elif RUNNERS.get(key):
         for script in fed:
             judge_run(raw, script, False, here)
@@ -2939,6 +2937,14 @@ def required(called, name, here):
                 name] * (not re.fullmatch(r"\w[\w/-]*", name))
 
 
+def judge_named(raw, file, module, here):
+    for folder in (*module_folders(here), "") if module else ("",):
+        for part in itertools.accumulate(os.path.normpath(file).split("/") if module else (), "{}/{}".format):
+            if part.strip("./") and os.path.isfile(held := os.path.join(here, folder, part, "__init__.py")):
+                judge_run(raw, held, False, here)
+        judge_run(raw, os.path.join(folder, file), module, here)
+
+
 def handed(words, here, valued):
     scripts = []
     for named in (word.partition("::")[0] for previous, word in itertools.pairwise(["", *words])
@@ -2950,7 +2956,7 @@ def handed(words, here, valued):
             continue
         file = ("$" in named or "`" in named or named.endswith(".py") or not here
                 or os.path.isfile(spelled))
-        scripts.append((named, False) if file else (named.replace(".", "/"), True))
+        scripts.append((named, False) if file else (named if "/" in named else named.replace(".", "/"), True))
     return scripts
 
 
@@ -3011,7 +3017,7 @@ def judge_run(raw, file, module, here):
     path = os.path.realpath(os.path.join(here, spelled))
     package = module or os.path.isdir(path)
     started = os.path.join(path, "__main__.py")
-    if module and all(map(at_hand, (path + ".py", started, os.path.join(path, "__init__.py")))):
+    if module and os.path.isfile(os.path.join(path, "__init__.py")) and os.path.isfile(started):
         judge_run(raw, started, False, here)
     path = (path + ".py" if module and (at_hand(path + ".py") or not at_hand(started) and named_in_call(path + ".py", here))
             else started if package else path)
@@ -3050,7 +3056,7 @@ def judge_run(raw, file, module, here):
     # @req> REQ-77453691@DQIX4tx3U57I pee7g3
     shell_commands(raw, file, path, whole, here)
     text = flatten(whole) if CORPUS_ROOT_NAME.encode() in data else ""
-    found = CORPUS_DIR.search(text) or ROOT_QUOTED.search(text)
+    found = CORPUS_DIR.search(text) or ROOT_QUOTED.search(text) or ROOT_QUOTED.search(whole)
     named = absolute_corpus(text)
     if not found and not named:
         return
@@ -3069,7 +3075,10 @@ def judge_run(raw, file, module, here):
 # @req+ REQ-86738891@9LNvHbeCG7Wj wfo6wy
 @functools.cache
 def assigned_in(said):
-    return assignments(scan(said))
+    values = assignments(scan(said))
+    for name, words in re.findall(r"(?<![\w-])for\s+([A-Za-z_]\w*)\s+in\s([^;\n]*)", said):
+        values.setdefault(name, set()).update(words.translate(UNQUOTED).split())
+    return values
 
 
 @functools.cache
@@ -3093,13 +3102,32 @@ def at_hand(path):
     return os.path.isfile(path) or written_to(path)
 
 
+MAKERS = {"touch", "tee", "curl", "wget", "tar", "unzip", "patch"}
+COPIERS = {"cp", "mv", "ln", "install", "rsync"}
+
+
+# @req+ REQ-75038049@zv2WExRPUXOy 4hb3tj
+@functools.cache
+def made_by(said):
+    parts = [*map(heading, itertools.chain.from_iterable(scan(AMP_REDIRECT.sub(" ", said.replace("&>", ">")))))]
+    made = []
+    for part in parts[:max((at for at, part in enumerate(parts) if " -m " in part), default=len(parts))]:
+        words = [word.strip("()") for word in argv(part)[0] if not word.startswith("-")]
+        tools = {*map(os.path.basename, words)}
+        made += [part[found.start(1):found.end(1)].translate(UNQUOTED) for found in REDIRECT_TARGET.finditer(masked(part))]
+        made += words[-1:] if tools & COPIERS else words if tools & MAKERS else []
+    return made
+# @req- 4hb3tj
+
+
 def named_in_call(path, here):
     return bool(written_to(path)) or any(
         os.path.basename(path) == os.path.basename(word) and path == os.path.realpath(
             os.path.join(here, os.path.expanduser(word)))
-        for said in CALL_TEXT["said"] for word in re.split(r"[\s;|&<>()'\"]+", said[:said.rfind(" -m ")]))
+        for said in CALL_TEXT["said"] if os.path.basename(path) in said for word in made_by(said))
 
 
+# @req> REQ-75038049@zv2WExRPUXOy smec3p
 def module_folders(here):
     values = [os.environ.get("PYTHONPATH", ""), *(
         value for said in CALL_TEXT["said"] for found in re.finditer(

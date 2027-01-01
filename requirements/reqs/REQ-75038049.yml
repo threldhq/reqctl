@@ -119,6 +119,7 @@ assessed:
   project_root: 9MmFlNe36dmHOkrHF6NLLvbkqB8vJhh6fz5w644JucQ
   tool_call: ZMfAa1CHka2FiHdMEeZ4mEgAm6zaeSCeqHOxr65tyyA
 citations:
+  4hb3tj: Fc2nTNWu5dIBTnLzTV2L14if2S3lmJEuXBsAresw18w
   5im45v: F0jPVzqTPT83mXH7sCjoS57IP1TQLsSRCmcBVCiUHp4
   6vfbgw: hgcBhXUvKTWfaMdo24blFA12neQWZ79GIAbOF_QV7T8
   g3ql3s: rIckwGkAdnvZW1Il9Ta_3BTb_43Vj1trjhFUcsnXvjo
@@ -126,10 +127,11 @@ citations:
   kbbyh4: QcvvdsEIuFIVDAUk2vNAYIfm46CjY2ZgLM0_ZYyx_Nk
   ohiazc: K6YZx5yWXsvHAFMQYbEvhZS6NryeCyKcnxcedcp_EuI
   qhx42t: qP8Vj5GwnXYmUpjQNQeOzEexmXpVm2uNerCOsOK3J68
-  rvzbno: 0fvlJBNbgApSB2Pm1BQyEsN126-HUaackwpk950zQtA
+  rvzbno: xAlMIzYCCivgry3NqqdMYytrn-tk2SzMJh2A5-ZhbzI
+  smec3p: ZISgSiv1C6QYR8ZtH4PEuSkHleReMMPmGD7nUGGTpag
   wumvci: h4JxlHUHB6IqaoPBm3J1UJxKZkVI_fV2kOwN00qKy40
   xsizlj: Ye14nVtowbRdvAdhdIChs6RnGxJrckKkn2GSgRsg5T0
-  yu277l: A-4eb8YeFXwu1UfBH2ccz3tjYYTRAUmbFBRn94U1igk
+  yu277l: lcWdd03nVVF0aBHXwo1mbhpbcr9f_LCIf5E69XSFbHE
 priority: medium
 relations:
   REQ-22704490: derives_from

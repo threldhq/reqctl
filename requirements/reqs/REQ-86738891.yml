@@ -18,9 +18,9 @@ assessed:
   tool_call: ZMfAa1CHka2FiHdMEeZ4mEgAm6zaeSCeqHOxr65tyyA
 citations:
   jlbas6: XYFRkd4gNfdrL1FlcBi4s2zHw-VkNsE0VQlr5Z49g8k
-  mckggb: oJW4Bm9LQtR4fhZfXkx-a8J5_0gcvy7W6aK6pqVf5FU
+  mckggb: vRDVGyNGOpPPDZApk1FxTSzPGDWN4zd-Ye8K6bPMyGA
   ph4cui: pG_O0d7Pn4-gjlTbAqY7dfs_byRsy7qWAkp-3HzpvaU
-  wfo6wy: 8-5RGNGFi1W_6eY2vIkJBzy6POr7qFnyLBTdWMozxdI
+  wfo6wy: INjhBaGPHElmk8hS9Ne180VPlravgu_Lg9rK7f_svFw
 priority: medium
 relations:
   REQ-38681394: depends_on
