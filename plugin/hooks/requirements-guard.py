@@ -605,7 +605,7 @@ SCRIPT_RUNNER_VALUED = {"pytest": ("-k", "-m")}
 PROGRAMS = tuple(tool for tool, inline in RUNNERS.items() if inline and tool not in SHELLS)
 PROGRAM_WORD = re.compile(r"[^\s'\"`();|&<>]+")
 RUN_VALUED = {"python": ("-W", "-X", "-m", "--check-hash-based-pycs"),
-              "node": ("-r", "--require", "--import", "--loader"),
+              "node": ("-r", "--require", "--import", "--loader"), "perl": ("-I",), "ruby": ("-E", "-I", "-r"),
               **dict.fromkeys(SHELLS, ("-o", "-O", "--rcfile", "--init-file")),
               "fish": ("-o", "-O", "--rcfile", "--init-file", "-C", "--init-command")}
 SEARCH_VALUED = {
@@ -2904,6 +2904,9 @@ def refuse_unheld_script(words, here, fed=()):
     file, module = (raw if key not in RUNNERS and "/" in raw else None), False
     for at, (previous, word) in enumerate(itertools.pairwise(called), 1) if key in RUNNERS else ():
         inline = RUNNERS[key]
+        for loaded in required(called, word if previous == "-r" else word[2:], here) if key == "ruby" and (
+                previous == "-r" or re.match("-r.", word)) else ():
+            judge_run(raw, loaded, False, here)
         if inline and (word == "-" or "s" in inline and short_flagged([word], "s")):
             break
         if inline and (word.startswith(("--eval", "--print"))
@@ -2923,6 +2926,13 @@ def refuse_unheld_script(words, here, fed=()):
         for script in fed:
             judge_run(raw, script, False, here)
     # @req- pqnkpz
+
+
+def required(called, name, here):
+    folders = ["", *(word[2:] or value for word, value in itertools.pairwise([*called, ""]) if word.startswith("-I"))]
+    return [path for folder in folders for path in (os.path.join(folder, name), os.path.join(folder, name + ".rb"))
+            if os.path.isfile(held := os.path.realpath(os.path.join(here, path))) or held in CALL_TEXT["written"]] or [
+                name] * (not re.fullmatch(r"\w[\w/-]*", name))
 
 
 def handed(words, here, valued):
@@ -2954,7 +2964,8 @@ def piped_files(pipeline, at, here):
         files += stdin_files(heading(part))
         files += [word for word in called[1:] if not word.startswith("-") and (
             called[0] == "cat" or not here
-            or os.path.isfile(os.path.join(here, os.path.expanduser(word))))]
+            or os.path.isfile(held := os.path.realpath(os.path.join(here, os.path.expanduser(word))))
+            or held in CALL_TEXT["written"])]
     return tuple(files)
 
 
@@ -3944,9 +3955,12 @@ def names_corpus(part, cwd, piped_in):
     said = heading(part)
     words = [*(GLUED_OPTION.sub("", word) for word in search_operands(tokens_of(said))),
              *program_words(part, cwd)]
+    split = git_split(argv(said[COMPOUND.match(masked(said)).end():])[0])
+    objects = split[3] if split and split[2] != "archive" else ()
     return any(CORPUS_DIR.search(word) or is_corpus_root(word) or reaches_corpus(word, cwd)
-               or word.split() == [word] and any(map(is_corpus_root, re.split("[:,]", word)))
-               and not git_split(argv(said[COMPOUND.match(masked(said)).end():])[0])
+               or word not in objects and any(
+                   is_corpus_root(piece) for piece in re.split("[:,]", word)
+                   if piece.split() == [piece] or piece.startswith(("/", ".", "~", "$")))
                for word in words) or refuse_searching_corpus(said, cwd, piped_in)
 
 
@@ -4006,7 +4020,7 @@ def refuse_git_grep(said, words, cwd):
     top = None
     paths, excluded = [], []
     for spec in specs:
-        magic = re.match(r"(?::(?:\(([^)]*)\)|([/!^]*):?))?", spec)
+        magic = PATHSPEC_MAGIC.match(spec)
         words_of, short, path = (magic[1] or "").split(","), magic[2] or "", spec[magic.end():]
         if "exclude" in words_of or set(short) & set("!^"):
             excluded.append(path)
@@ -4934,6 +4948,142 @@ def judge_overwrites(text, cwd, known=(), calling=()):
 # @req- urk42q
 
 
+# @req+ REQ-54260750@MTrWbA9_HZWY cqee6w
+REPEATS = ("echo", "find", "ls", "printf", "realpath")
+READS_LINES = ("mapfile", "read", "readarray")
+SHOWS_NAMES = (*NAME_ONLY, *SETTERS, *READS_LINES, "[", "[[", "unset")
+KEEPS_PATHS = ("", "cat", "egrep", "grep", "head", "rg", "shuf", "sort", "tac", "tail", "tee", "uniq")
+CARRIED = re.compile(r"\$(?:(\w+)|\{(\w+)(?:\[[^]]*\])?(?!##\*/)[^}]*\})|\$\(|`")
+WHOLE_LINES = re.compile(r"-n|[\d,;$pqd]+|\\[n0]| |NR *[=<>]+ *\d+")
+BRANCHES = re.compile(r"(?<!\S)(?:if|case)(?!\S)")
+QUOTES = re.compile(r"""\"(?:\\.|[^"\\])*\"|'[^']*'|\\[$`]""", re.DOTALL)
+LOOP_OVER = re.compile(r"(?:for|select)\s+(\w+)\s+in\s*\Z")
+XARGS_VALUED = ("-a", "-d", "-E", "-I", "-L", "-n", "-P", "-s", "--arg-file", "--delimiter", "--max-args",
+                "--max-chars", "--max-procs")
+
+
+def expanding(text):
+    return QUOTES.sub(lambda found: re.sub(r"\\[$`]" if found[0][0] == '"' else r"[$`]", "", found[0]), text)
+
+
+def ungrouped(text):
+    text = f" {text}"
+    while found := re.search(r"(?:\A\s*|[<>])\(", text):
+        text = f"{text[:found.end() - 2]} x{text[end_of(text, found.end() - 2):]}"
+    return text
+
+
+def run_by_xargs(words):
+    behind = [*itertools.dropwhile(lambda word: os.path.basename(word) != "xargs", words)][1:]
+    ran = spread(behind, XARGS_VALUED)[1][:1]
+    return behind[behind.index(ran[0]):] if ran else []
+
+
+def placed(path, here):
+    return os.path.join(here, os.path.expanduser(os.path.expandvars(WORKING_FOLDER.sub(lambda _: here, path))))
+
+
+def files_named(words, here):
+    return {os.path.realpath(placed(re.sub(r"^(?:--[\w-]+=|-a)(?=.)", "", word), here)) for word in words if word}
+
+
+def carries(word, here, held):
+    at = 0
+    while found := CARRIED.search(word, at):
+        name, lead = found[1] or found[2], re.split(r"[\s'\"(=,:]", word[:found.start()])[-1]
+        at = found.end() if name else end_of(word, found.start())
+        if (not lead or os.path.isdir(os.path.join(placed(lead, here), CORPUS_ROOT_NAME))) and (name in held if name else any(
+                prints_paths(script, here, held) for script in groups(word[found.start():at]))):
+            return True
+    return False
+
+
+def opens_paths(part, here, held, words=()):
+    said = heading(part)
+    return bool(held and held & files_named((*words, *stdin_files(said)), here)) or "< <(" in said and any(
+        prints_paths(script, here, held) for script in groups(said[said.index("< <("):])) or carries(
+            expanding(said.partition("<<<")[2].lstrip()), here, held)
+
+
+def prints_paths(script, here, held):
+    return any(passes_paths(pipeline, here, held)[-1] for pipeline in scan(AMP_REDIRECT.sub(" ", script)))
+
+
+def passes_paths(pipeline, here, held):
+    passing, fed = [], False
+    for part in pipeline:
+        tool, *args = called_in(part) or [""]
+        if tool in ("du", "tree") or tool == "stat" and "%n" in "".join(args) or tool == "git" and (
+                "ls-files" in args or any(word.startswith("--name-") for word in args)):
+            fed = names_corpus(part, here, False)
+        elif tool in REPEATS:
+            fed = any(carries(word, here, held) for word in args) or names_corpus(part, here, False) and (
+                tool != "ls" or lettered(args, "d") or any(map(GLOB_CHAR.search, args)))
+        elif tool in KEEPS_PATHS and not (tool.endswith(("grep", "rg")) and lettered(args, "o")):
+            fed = fed or opens_paths(part, here, held, args)
+        else:
+            fed = (fed or opens_paths(part, here, held, args)) and (tool in ("awk", "sed", "tr") and all(
+                WHOLE_LINES.fullmatch(word) or held & files_named([word], here) for word in args) or tool in (
+                    "awk", "cut") and bool({"du", "--name-status"} & {*called_in(pipeline[0])}) and not re.search(
+                        r"-f ?1\b|\$1\b", " ".join(args)))
+        passing.append(fed)
+    return passing
+
+
+@functools.cache
+def judge_listings(text, cwd, held=frozenset(), calling=()):
+    joins, held, branches = [], {*held}, 0
+    pipelines = scan(AMP_REDIRECT.sub(" ", flatten(unescaped(text))), joins)
+    for at, (pipeline, before, heres) in enumerate(zip(pipelines, [";", *joins], cwds(pipelines, joins, cwd))):
+        branches += len(BRANCHES.findall(COMPOUND.match(masked(pipeline[0]))[0])) - (
+            called_in(pipeline[0])[:1] in (["fi"], ["esac"]))
+        for here in heres:
+            left()
+            passing = passes_paths(pipeline, here, held)
+            for nth, (part, fed) in enumerate(zip(pipeline, [False, *passing])):
+                said = heading(part)
+                opened = COMPOUND.match(masked(said)).end()
+                words, bare = argv(said)[0], ungrouped(said[opened:])
+                spoken, live = argv(bare)[0], argv(expanding(bare))[0]
+                called = invoked(live)
+                if len(live) > len(called) and carries("".join(called[:1]), here, held):
+                    called = live[-len(called) - 1:]
+                tool, *args = called or [""]
+                if any(carries(word, here, held) for word in stdin_files(said)):
+                    deny(DIRECT_READ.format(target=said.strip()))
+                run = run_by_xargs(words)
+                for reads, shows, ran in (
+                        (any(carries(word, here, held) for word in search_operands(called)[1:]),
+                         (*SHOWS_NAMES, *CALL_TEXT["bodies"], *["find"][bool({*FIND_RUNS} & {*args}):]), called),
+                        (run and (fed or opens_paths(part, here, held, words)), SHOWS_NAMES, run)):
+                    if reads and os.path.basename(ran[0]) not in shows and not GIT_READ.search(shlex.join(ran)):
+                        deny(DIRECT_READ.format(target=said.strip()))
+                if tool in READS_LINES and (fed or any(
+                        opens_paths(later, here, held) for after in pipelines[at:] for later in after)):
+                    held.update([word for word in args if word and not word.startswith("-")] or ["REPLY", "MAPFILE"])
+                header = LOOP_OVER.search(said[:opened])
+                expanded = assignments([[expanding(part[opened:])]])
+                given = [(header[1], tokens_of(said[opened:]))] if header else expanded.items()
+                quoted = set().union(*assignments([[part[opened:]]]).values()).difference(*expanded.values())
+                if tool not in ("", *SHOWS_NAMES) and not GIT_READ.search(shlex.join(called)):
+                    quoted |= {*search_operands(spoken)}.difference(search_operands(live))
+                for name, values in given:
+                    if any(carries(word, here, held) for word in values):
+                        held.add(name)
+                    elif header or not branches and before not in ("&&", "||"):
+                        held.discard(name)
+                for script in (*scripts_within(words, here), *nested(part), *quoted, *filter(None, [env_split(words)]), *((
+                        *piped((), pipeline, nth), *(printf_text(sent[1:]) for sent in map(called_in, pipeline[:nth])
+                                                     if sent[:1] == ["printf"])) if reads_script(called) else ())):
+                    judge_listings(script, here, frozenset(held), calling)
+                for body in CALL_TEXT["bodies"].get(tool, ()) if calling.count(tool) < 2 else ():
+                    judge_listings(substituted(body, args), here, frozenset(held), (*calling, tool))
+            if passing[-1]:
+                held |= files_named((heading(pipeline[-1])[found.start(1):found.end(1)].strip("'\"") for found in
+                                     REDIRECT_TARGET.finditer(masked(heading(pipeline[-1])))), here)
+# @req- cqee6w
+
+
 def elucidate_agent(agent_type):
     if not isinstance(agent_type, str):
         return None
@@ -5112,6 +5262,8 @@ def decide(data: dict) -> "str | None":
     # @req> REQ-39866281@m1VRfTQmU3Dg 76s3bk
     for judged, start in CALL_TEXT["run"]:
         judge_overwrites(judged, start)
+        # @req> REQ-54260750@MTrWbA9_HZWY j3ndzi
+        judge_listings(judged, start)
     return shown
 
 
