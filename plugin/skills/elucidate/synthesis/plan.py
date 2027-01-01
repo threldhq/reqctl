@@ -1021,17 +1021,18 @@ def saved(run, held):
     corpus.atomic_write(run / STATE, json.dumps(held, indent=1) + "\n")
 
 
-def recall_keys(state_held, numbers, scope, heading, text, dictionary_text):
+def recall_keys(state_held, numbers, scope, text, dictionary_text):
     if scope == SIBLINGS:
         return {}
     return {str(number): corpus.digest(
         [state_held["proposals"][str(number)]["statement"],
-         state_held["proposals"][str(number)]["binding"], heading, text,
-         dictionary_text, RECALL, BEARING, WRITE, DICTIONARY, shapes.recall(scope)])
+         state_held["proposals"][str(number)]["binding"], text,
+         dictionary_text, RECALL, BEARING, SHARD, WRITE, DICTIONARY,
+         shapes.recall(scope)])
             for number in numbers}
 
 
-def reusable(run, state_held, held, shards, records, dictionary_text, total):
+def reusable(run, state_held, held, shards, records, dictionary_text):
     try:
         prior = read_json(run / STATE) if (run / STATE).is_file() else {}
     except corpus.ReqctlError as broken:
@@ -1052,7 +1053,6 @@ def reusable(run, state_held, held, shards, records, dictionary_text, total):
     for name, scope, block in shards:
         keys = {number: key for number, key in recall_keys(
             state_held, judged_by(held, scope), scope,
-            SHARD.format(shard=name, count=len(block), total=total, scope=scope),
             assembled(scope, block, records), dictionary_text).items()
                 if key in found}
         if not keys:
@@ -1075,8 +1075,6 @@ def recall_prompts(run, held, state_held, shards, only, words, declined,
             continue
         texts[name] = assembled(scope, block, records)
         batch = state_held["shards"][name]["batch"]
-        heading = SHARD.format(shard=name, count=len(block), total=total,
-                               scope=scope)
         # @req+ REQ-52636522@8nfhZAnAxLEH ttitkk
         covered = {number for spec in state_held["recall"].values()
                    if spec["shard"] == name
@@ -1097,8 +1095,8 @@ def recall_prompts(run, held, state_held, shards, only, words, declined,
             # @req> REQ-84799660@Jkvs__laWrIK qqouz4
             state_held["recall"][label] = {
                 "shard": name, "batch": at, "proposals": chunk,
-                "keys": recall_keys(state_held, chunk, scope, heading,
-                                    texts[name], dictionary_text)}
+                "keys": recall_keys(state_held, chunk, scope, texts[name],
+                                    dictionary_text)}
     return prompts, spawned, texts
 
 
@@ -1162,8 +1160,7 @@ def build(run, chars, items, lines=PROMPT_LINES):
     # @req> REQ-62710822@DZLgFus7Dgs- 46kjic
     dictionary_text, state_held["dictionary"] = dictionary(records)
     # @req> REQ-84799660@Jkvs__laWrIK usej3u
-    kept = reusable(run, state_held, held, shards, records, dictionary_text,
-                    len(blocked))
+    kept = reusable(run, state_held, held, shards, records, dictionary_text)
     prompts, spawned, texts = recall_prompts(
         run, held, state_held, shards, None, words, declined, dictionary_text,
         records, len(blocked))
