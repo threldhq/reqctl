@@ -49,6 +49,9 @@ assessed:
   plugin_components: s2dyMv0bqBLikol-bQSG8IugVKPeykK_j4LeT8CL0Js
   plugin_components.requirements_guard_hook: zXFOhtOCSUbgeVVtEWlK5WTi-d9snkymrXlsD8bgOmU
   tool_call: ZMfAa1CHka2FiHdMEeZ4mEgAm6zaeSCeqHOxr65tyyA
+citations:
+  76s3bk: otH3chOBy2evp1lEcFpucrj_uKYPp67uHFYRhWzn5K4
+  urk42q: aKNiG42IN1GzaVZ9IMhIobUVi68QLMpaRwvs3op0yps
 priority: medium
 relations:
   REQ-22704490: derives_from

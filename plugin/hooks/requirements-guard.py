@@ -4644,6 +4644,296 @@ def held_citation_names(cwd):
             for found in CITED_NAMES.finditer(line) for name in found.groups() if name}
 
 
+# @req+ REQ-39866281@m1VRfTQmU3Dg urk42q
+OVERWRITES_UNNAMED = (
+    "{what} blocked: it overwrites files it does not name in {folder}, which holds {held}.\n"
+    "Name each file to restore or copy, or write into a folder that holds neither the "
+    "requirements corpus nor the reqctl plugin's own folder."
+)
+CP_VALUED = ("-t", "--target-directory", "-S", "--suffix")
+RSYNC_VALUED = (
+    "-B", "-e", "-f", "-M", "-T", "-@", "--address", "--backup-dir", "--block-size", "--bwlimit", "--cc",
+    "--checksum-choice", "--checksum-seed", "--chmod", "--chown", "--compare-dest", "--compress-choice",
+    "--compress-level", "--confine-root", "--contimeout", "--copy-as", "--copy-dest", "--debug",
+    "--early-input", "--exclude", "--exclude-from", "--files-from", "--filter", "--groupmap", "--iconv",
+    "--include", "--include-from", "--info", "--link-dest", "--log-file", "--log-file-format", "--max-alloc",
+    "--max-delete", "--max-size", "--min-size", "--modify-window", "--only-write-batch", "--out-format",
+    "--outbuf", "--partial-dir", "--password-file", "--port", "--protocol", "--read-batch",
+    "--remote-option", "--rsh", "--rsync-path", "--skip-compress", "--sockopts", "--stderr", "--stop-after",
+    "--stop-at", "--suffix", "--temp-dir", "--timeout", "--usermap", "--write-batch", "--zc", "--zl")
+TAR_VALUED = (
+    "-b", "-C", "-f", "-F", "-g", "-H", "-I", "-K", "-L", "-N", "-T", "-V", "-X", "--add-file", "--after-date",
+    "--blocking-factor", "--checkpoint-action", "--directory", "--exclude", "--exclude-from", "--exclude-ignore",
+    "--exclude-ignore-recursive", "--exclude-tag", "--exclude-tag-all", "--exclude-tag-under", "--file",
+    "--files-from", "--format", "--group", "--group-map", "--hole-detection", "--index-file",
+    "--info-script", "--label", "--level", "--listed-incremental", "--mode", "--mtime",
+    "--new-volume-script", "--newer", "--newer-mtime", "--no-quote-chars", "--owner", "--owner-map",
+    "--pax-option", "--quote-chars", "--quoting-style", "--record-size", "--rmt-command", "--rsh-command",
+    "--sort", "--sparse-version", "--starting-file", "--strip-components", "--suffix", "--tape-length",
+    "--to-command", "--transform", "--use-compress-program", "--volno-file", "--warning",
+    "--xattrs-exclude", "--xattrs-include", "--xform")
+VALUELESS = ("--checkpoint", "--list", "--sparse", "--xattrs")
+HANDS_ON = ("chronic", "fakeroot", "flock", "ltrace", "strace", "unbuffer")
+ELSEWHERE = ("docker", "kubectl", "podman", "ssh")
+RESTORE_VALUED = ("-b", "-B", "--orphan", "--conflict", "-s", "--source", "--pathspec-from-file")
+PATHSPEC_MAGIC = re.compile(r"(?::(?:\(([^)]*)\)|([/!^]*):?))?")
+ROAMS = re.compile(r"(?<![\w-])(?:cd|pushd|popd)(?![\w-])")
+UNSETTLES = re.compile(r"(?<![\w-])(?:read|readarray|mapfile|getopts|unset|let|eval|source|printf\s+-v)(?![\w-])|\w\+=")
+BLOCK_ENDS = re.compile(r"\s*(?:fi|done|esac|else|elif|\})(?!\S)")
+WORKING_FOLDER = re.compile(r"\$(?:PWD(?!\w)|\{PWD\}|\(pwd\))|`pwd`|^~\+(?=/|$)")
+
+
+def spread(words, valued, shortens=True):
+    found, operands, rest = [], [], iter(words)
+    for word in rest:
+        if word == "--":
+            operands += rest
+        elif word.startswith("--"):
+            name, given, value = word.partition("=")
+            name = name if name in (*valued, *VALUELESS) or not shortens else next(
+                (full for full in valued if full.startswith(name)), name)
+            found.append((name, value if given or name not in valued else next(rest, "")))
+        elif word.startswith("-") and word != "-":
+            for at, letter in enumerate(word[1:], 2):
+                takes = f"-{letter}" in valued
+                found.append((f"-{letter}", (word[at:] or next(rest, "")) if takes else ""))
+                if takes:
+                    break
+        else:
+            operands.append(word)
+    return found, operands
+
+
+def unglobbed(path):
+    kept = "/".join(itertools.takewhile(lambda part: not GLOB_CHAR.search(part), path.split("/")))
+    return kept or "/" * path.startswith("/")
+
+
+def cp_into(args, fed, base, _):
+    flags, operands = spread(args, CP_VALUED)
+    held = dict(flags)
+    if switched(flags, "--no-clobber", "n") or held.get("--update", "").startswith("none"):
+        return []
+    into = held.get("-t", held.get("--target-directory"))
+    sources, folder = (operands[:-1], "".join(operands[-1:])) if into is None else (operands, into)
+    whole = switched(flags, "--no-target-directory", "T") or not os.path.isdir(os.path.join(base, folder))
+    tails = [source.strip("/") if switched(flags, "--parents") else os.path.basename(source.rstrip("/"))
+             for source in sources or ["*"] * fed]
+    deep = flagged(flags, "-r", "-R", "-a", "--recursive", "--archive")
+    return [folder if whole or GLOB_CHAR.search(tail) or tail == ".." else os.path.join(folder, tail)
+            for tail in tails if deep or GLOB_CHAR.search(tail)]
+
+
+def rsync_into(args, fed, *_):
+    flags, operands = spread(args, RSYNC_VALUED, False)
+    folder = "".join(operands[-1:])
+    if re.match("[^/]*:", folder) or switched(flags, "--dry-run", "n") or switched(flags, "--list-only") or (
+            switched(flags, "--ignore-existing") and not any(name.startswith("--del") for name, _ in flags)):
+        return []
+    if "--files-from" in dict(flags):
+        return [folder]
+    tails = [re.sub(r"^.*?/\./|^rsync:.*|^[^/]*::.*|^[^/]*:", "", source).strip("/") if switched(flags, "--relative", "R")
+             else re.split("[/:]", source)[-1] for source in operands[:-1] or ["*"] * fed]
+    deep = flagged(flags, "-r", "-a", "-d", "--recursive", "--archive", "--dirs")
+    return [folder if GLOB_CHAR.search(tail) or tail == ".." else os.path.join(folder, tail)
+            for tail in tails if deep or GLOB_CHAR.search(tail)]
+
+
+def tar_into(args, fed, *_):
+    if args and not args[0].startswith("-"):
+        given = iter(args[1:])
+        args = [*(f"-{letter}" + (next(given, "") if f"-{letter}" in TAR_VALUED else "") for letter in args[0]),
+                *given]
+    flags, members = spread(args, TAR_VALUED)
+    if not flagged(flags, "-x", "--extract", "--get") or flagged(
+            flags, "-k", "-O", "--keep-old-files", "--skip-old-files", "--to-stdout"):
+        return []
+    held = dict(flags)
+    folder = os.path.join("", *(value for name, value in flags if name in ("-C", "--directory")))
+    if "--one-top-level" in held:
+        archive = os.path.basename(held.get("-f", held.get("--file", "")))
+        folder = os.path.join(folder, held["--one-top-level"] or re.sub(r"\.(?:tar(?:\.\w+)?|t\w+)$", "", archive))
+    stripped = held.get("--strip-components", "0")
+    if fed or not members or not stripped.isdigit() or {
+            "-T", "--files-from", "--transform", "--xform"} & held.keys():
+        return [folder]
+    return [os.path.join(folder, *unglobbed(member).split("/")[int(stripped):]) for member in members]
+
+
+def unzip_into(args, fed, *_):
+    flags, operands = spread(args, ("-d", "-P"))
+    if not (operands or fed) or any(switched(flags, "", letter) for letter in "chlnptvzTZ"):
+        return []
+    members = spread(itertools.takewhile(lambda word: word != "-x", args), ("-d", "-P"))[1][1:]
+    return [os.path.join(dict(flags).get("-d", ""), (
+        unglobbed(member) if not switched(flags, "", "j") else "" if GLOB_CHAR.search(member)
+        else os.path.basename(member))) for member in members or [""]]
+
+
+def checkout_into(args, fed, base, top):
+    ended = args.index("--") if "--" in args else len(args)
+    flags, named = spread(args[:ended], RESTORE_VALUED)
+    if not named or ended == len(args) and os.path.lexists(os.path.join(base, named[0])):
+        return []
+    return specs_into([*named[1:], *args[ended + 1:]], flags, base, top, fed)
+
+
+def restore_into(args, fed, base, top):
+    flags, named = spread(args, RESTORE_VALUED)
+    if not {"-s", "--source"} & dict(flags).keys() or (
+            switched(flags, "--staged", "S") and not switched(flags, "--worktree", "W")):
+        return []
+    return specs_into(named, flags, base, top, fed)
+
+
+def specs_into(specs, flags, base, top, fed):
+    if fed or "--pathspec-from-file" in dict(flags):
+        specs = [*specs, "."]
+    folders = []
+    for spec in specs:
+        magic = PATHSPEC_MAGIC.match(spec)
+        words, signs = (magic[1] or "").split(","), magic[2] or ""
+        if "exclude" not in words and not {*signs} & {*"!^"}:
+            folders.append(os.path.join(top if "top" in words or "/" in signs else base,
+                                        "" if "icase" in words else unglobbed(spec[magic.end():])))
+    return folders or [top] * bool(specs)
+
+
+def read_tree_into(args, _, __, top):
+    flags = spread(args, LOSING_VALUED["read-tree"])[0]
+    return [os.path.join(top, dict(flags).get("--prefix", ""))] if switched(flags, "", "u") and not switched(
+        flags, "--dry-run", "n") else []
+
+
+def checkout_index_into(args, fed, base, top):
+    flags = spread(args, LOSING_VALUED["checkout-index"])[0]
+    if not switched(flags, "--force", "f") or switched(flags, "--temp") or ("--stage", "all") in flags or not (
+            fed or switched(flags, "--all", "a") or switched(flags, "--stdin")):
+        return []
+    prefix = dict(flags).get("--prefix")
+    return [base if prefix is None else os.path.dirname(os.path.join(top, prefix))]
+
+
+# @req+ overwrite_commands@bjH8Xoo8s4Hu 5rbwyi
+OVERWRITERS = ("cp", "rsync", "tar", "unzip")
+GIT_OVERWRITERS = ("checkout", "checkout-index", "read-tree", "restore")
+# @req- 5rbwyi
+INTO = dict(zip(OVERWRITERS, (cp_into, rsync_into, tar_into, unzip_into)))
+GIT_INTO = dict(zip(GIT_OVERWRITERS, (checkout_into, checkout_index_into, read_tree_into, restore_into)))
+
+
+SEARCH_SECONDS = 5
+
+
+@functools.cache
+def protected_within(folder):
+    if PLUGIN_ROOT.is_relative_to(folder):
+        return "the reqctl plugin's own folder"
+    ends = min(time.monotonic() + SEARCH_SECONDS, DEADLINE - 2 * SEARCH_SECONDS)
+    for base, folders, files in os.walk(folder):
+        if os.path.basename(base) == CORPUS_ROOT_NAME and {*folders, *files} & {*CORPUS_ENTRIES, "schemas"}:
+            return f"the requirements corpus at {base}"
+        if time.monotonic() > ends:
+            return f"more folders than the guard searches for a requirements corpus in {SEARCH_SECONDS} seconds"
+        folders[:] = sorted({*folders} - {".git"}, key=lambda name: name != CORPUS_ROOT_NAME)
+    return None
+
+
+def refuse_overwriting_unnamed(words, here):
+    begins = len(words) - len(invoked(words))
+    if os.path.basename("".join(words[begins:begins + 1])) in HANDS_ON:
+        for at, word in enumerate(words[begins + 1:], begins + 1):
+            wraps = ASSIGNMENT.match(word) or os.path.basename(word) in WRAPPERS
+            if wraps or os.path.basename(word) in (*INTO, "git"):
+                refuse_overwriting_unnamed([*words[:begins], *words[at:]], here)
+            if wraps:
+                break
+        return
+    begins = next((at for at, (before, word) in enumerate(itertools.pairwise(words[:begins]), 1)
+                   if before.startswith("-") and os.path.basename(word) in INTO), begins)
+    prefix, called, split = words[:begins], words[begins:], git_split(words)
+    into = GIT_INTO.get(split[2]) if split else INTO.get(os.path.basename("".join(called[:1])))
+    outer = next((word for before, word in itertools.pairwise(["", *prefix]) if not before.startswith("-") and not (
+        word.startswith("-") or ASSIGNMENT.match(word) or os.path.basename(word) in WRAPPERS)), "")
+    if not into or os.path.basename(outer) in ELSEWHERE:
+        return
+    moved = dict(spread(prefix, ("-C", "-D", "--chdir"))[0])
+    here = os.path.join(here, os.path.expanduser(moved.get("--chdir", moved.get("-C", moved.get("-D", "")))))
+    args = [os.path.expanduser(os.path.expandvars(WORKING_FOLDER.sub(lambda _: here or "$PWD", alt)))
+            for word in (split[3] if split else called[1:]) for alt in bounded(word)]
+    fed = "xargs" in map(os.path.basename, prefix)
+    base = top = here
+    if split:
+        if not into(args, fed, os.devnull, os.devnull):
+            return
+        place = located(words, here)
+        top =(git_reads(["rev-parse", "--show-toplevel"], place) or "").removesuffix("\n")
+        if not top:
+            return
+        base = os.path.join(here, *(value for flag, value in itertools.pairwise(place[1]) if flag == "-C"))
+        base = base if Path(os.path.realpath(base)).is_relative_to(os.path.realpath(top)) else top
+    for alt in (alt for path in into(args, fed, base, top) for alt in shell_spelled(path, base)):
+        if split and re.search("[$`]", alt):
+            continue
+        folder = os.path.join(base, alt)
+        if not os.path.isabs(folder) or not split and re.search("[$`]|/~", folder):
+            deny(PLUGIN_UNRESOLVED.format(target=shlex.join(words)))
+        folder = os.path.realpath(folder)
+        if held := protected_within(folder):
+            deny(OVERWRITES_UNNAMED.format(what=shlex.join(words), folder=folder, held=held))
+
+
+def likely_places(pipelines, joins, cwd):
+    made, entered, lost, kept, places = set(), set(), False, [], cwds(pipelines, joins, cwd)
+    for pipeline, heres, after, before in zip(pipelines, places, [*places[1:], []], [";", *joins]):
+        entered = set() if BLOCK_ENDS.match(pipeline[0]) or called_in(pipeline[0])[:1] == ["popd"] else entered
+        kept.append([here for here in heres if here in made or here in entered] or [
+            here for here in heres if here or lost] or heres)
+        for part, called in zip(pipeline, map(called_in, pipeline)):
+            named = {os.path.normpath(os.path.join(here, os.path.expanduser(word)))
+                     for word, here in itertools.product(called[1:], filter(None, heres))}
+            lost = lost or "" in after and (called[:1] in (["cd"], ["pushd"], ["eval"]) or any(
+                map(ROAMS.search, CALL_TEXT["bodies"].get("".join(called[:1]), ()))))
+            if called[:1] in (["cd"], ["pushd"]):
+                entered |= named if called[0] == "pushd" or COMPOUND.match(masked(heading(part))).end() else set()
+            elif called and before not in ("&&", "||") and called[0] not in (*WRITES_NOTHING, "[", "[[", "rm", "rmdir"):
+                made |= {path for path in named if not os.path.isdir(path)}
+    return kept
+
+
+@functools.cache
+def judge_overwrites(text, cwd, known=(), calling=()):
+    joins = []
+    pipelines = scan(AMP_REDIRECT.sub(" ", unescaped(text)), joins)
+    assigned = assignments(pipelines)
+    looped = [(header[1], tokens_of(said[header.end(1):])[1:]) for said in map(heading, itertools.chain(*pipelines))
+              if (header := FOR_HEADER.fullmatch(masked(said)))]
+    for name, values in (*known, *looped):
+        assigned.setdefault(name, set()).update(values)
+    for name in assigned if UNSETTLES.search(text) else assignments(
+            pipeline for pipeline, before in zip(pipelines, [";", *joins]) if before in ("&&", "||")):
+        assigned[name].add("$")
+    known = tuple((name, tuple(sorted(values))) for name, values in assigned.items())
+    settled = {name: values[0] for name, values in known if len(values) == 1 and LITERAL_VALUE.fullmatch(values[0])}
+    pipelines = [[re.sub(r"\$(?:\{(\w+)\}|(\w+))", lambda found: settled.get(found[1] or found[2], found[0]), part)
+                  for part in pipeline] for pipeline in pipelines]
+    for pipeline, heres in zip(pipelines, likely_places(pipelines, joins, cwd)):
+        for (at, part), here in itertools.product(enumerate(pipeline), heres):
+            left()
+            said = heading(part)
+            words = argv(said)[0]
+            for spelled in dict.fromkeys((said, *resolved(said, {
+                    name: assigned[name] for name in assigned.keys() - settled.keys()}))):
+                refuse_overwriting_unnamed(argv(spelled)[0], here)
+            name, *args = [*itertools.dropwhile(ASSIGNMENT.match, words)] or [""]
+            for script in (*scripts_within(words, here), *nested(part), *printf_scripts(pipeline, at), *(
+                    piped((), pipeline, at) if reads_script(invoked(words)) else ())):
+                judge_overwrites(script, here, known, calling)
+            for body in CALL_TEXT["bodies"].get(name, ()) if calling.count(name) < 2 else ():
+                judge_overwrites(substituted(body, args), here, known, (*calling, name))
+# @req- urk42q
+
+
 def elucidate_agent(agent_type):
     if not isinstance(agent_type, str):
         return None
@@ -4819,6 +5109,9 @@ def decide(data: dict) -> "str | None":
         judge_shell.cache_clear()
         for judged in commands:
             judge_shell(judged, cwd)
+    # @req> REQ-39866281@m1VRfTQmU3Dg 76s3bk
+    for judged, start in CALL_TEXT["run"]:
+        judge_overwrites(judged, start)
     return shown
 
 
