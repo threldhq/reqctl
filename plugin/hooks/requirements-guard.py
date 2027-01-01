@@ -3011,8 +3011,9 @@ def judge_run(raw, file, module, here):
     path = os.path.realpath(os.path.join(here, spelled))
     package = module or os.path.isdir(path)
     started = os.path.join(path, "__main__.py")
-    path = (path + ".py" if module and (os.path.isfile(path + ".py") or written_to(path + ".py")
-                                        or not os.path.isfile(started) and named_in_call(path + ".py", here))
+    if module and all(map(at_hand, (path + ".py", started, os.path.join(path, "__init__.py")))):
+        judge_run(raw, started, False, here)
+    path = (path + ".py" if module and (at_hand(path + ".py") or not at_hand(started) and named_in_call(path + ".py", here))
             else started if package else path)
     inside = inside_project(path)
     reaches = inside or not here or inside_project(here)
@@ -3050,7 +3051,7 @@ def judge_run(raw, file, module, here):
     shell_commands(raw, file, path, whole, here)
     text = flatten(whole) if CORPUS_ROOT_NAME.encode() in data else ""
     found = CORPUS_DIR.search(text) or ROOT_QUOTED.search(text)
-    named = not inside and absolute_corpus(text)
+    named = absolute_corpus(text)
     if not found and not named:
         return
     if fingerprinted:
@@ -3062,17 +3063,34 @@ def judge_run(raw, file, module, here):
             deny(OUTSIDE_SCRIPT.format(file=file, found=found.group()))
         return
     if not held_unchanged(path):
-        deny(UNHELD_SCRIPT.format(file=file, found=found.group()))
+        deny(UNHELD_SCRIPT.format(file=file, found=found.group() if found else named))
+
+
+# @req+ REQ-86738891@9LNvHbeCG7Wj wfo6wy
+@functools.cache
+def assigned_in(said):
+    return assignments(scan(said))
+
+
+@functools.cache
+def places_named(target, said):
+    folder, named, rest = target.partition("$")
+    alts = {named + rest}
+    for _ in range(target.count("$")):
+        alts = {new for alt in alts for new in [*resolved(alt, assigned_in(said))] or [alt]}
+        if len(alts) > 256:
+            deny(UNREADABLE.format(what=f"{target}, past 256 assigned values"))
+    return {os.path.realpath(alt if os.path.isabs(alt) else folder + alt) for alt in map(os.path.expandvars, alts)}
+# @req- wfo6wy
 
 
 def written_to(path):
-    held = {*CALL_TEXT["written"].get(path, ())}
-    for target, bodies in CALL_TEXT["written"].items():
-        folder, named, rest = target.partition("$")
-        for spelled in (alt for said in CALL_TEXT["said"] if named for alt in resolved(named + rest, assignments(scan(said)))):
-            if os.path.realpath(spelled if os.path.isabs(spelled) else folder + spelled) == path:
-                held |= bodies
-    return held
+    return set().union(*(bodies for target, bodies in CALL_TEXT["written"].items() if target == path or "$" in target and any(
+        path in places_named(target, said) for said in CALL_TEXT["said"])))
+
+
+def at_hand(path):
+    return os.path.isfile(path) or written_to(path)
 
 
 def named_in_call(path, here):
@@ -3086,9 +3104,9 @@ def module_folders(here):
     values = [os.environ.get("PYTHONPATH", ""), *(
         value for said in CALL_TEXT["said"] for found in re.finditer(
             r"(?<![\w$])PYTHONPATH\+?=((?:\"[^\"]*\"|'[^']*'|[^\s;&|'\"])*)", said)
-        for value in (found[1], *resolved(found[1], assignments(scan(said)))))]
-    return [folder for value in values for folder in os.path.expandvars(WORKING_FOLDER.sub(
-        lambda _: here, value.translate(UNQUOTED))).split(":") if folder and "$" not in folder]
+        for value in (found[1], *resolved(found[1], assigned_in(said))))]
+    return sorted({folder for value in values for folder in os.path.expandvars(WORKING_FOLDER.sub(
+        lambda _: here, value.translate(UNQUOTED))).split(":") if folder and "$" not in folder})
 
 
 def held_unchanged(path):
@@ -4635,14 +4653,15 @@ def rewritten(text, rest):
     signal.signal(signal.SIGALRM, lambda *_: deny(UNREADABLE.format(what="what sed or perl writes, in time")))
     signal.setitimer(signal.ITIMER_REAL, min(SEARCH_SECONDS, left()))
     for script in rest:
-        for kind, _, pattern, put, flags, nth in SUBSTITUTES.findall(script):
+        for kind, edge, pattern, put, flags, nth in SUBSTITUTES.findall(script):
             if kind != "s":
                 text = text.translate(dict(zip(map(ord, pattern), ANSI_ESCAPE.sub(escaped, put))))
                 continue
             plain = classed(pattern if lettered(rest, "E") or short_flagged(rest, "r") else re.sub(
                 r"(\\?)([(){}+?|])", lambda found: found[2] if found[1] else "\\" + found[2], pattern), re.escape)
             with contextlib.suppress(re.error, IndexError, OverflowError):
-                text = "".join(substitute(piece, plain, put, flags, int(nth or 1))
+                text = "".join(substitute(piece, plain, put if edge == "&" else put.replace("\\" + edge, edge), flags,
+                                          int(nth or 1))
                                if piece not in ("", "\n", "\0") else piece
                                for piece in re.split("([\n\0])", text))
     signal.setitimer(signal.ITIMER_REAL, 0)
