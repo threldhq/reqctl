@@ -15,5 +15,5 @@ text: The build shall keep the sources of the Claude Code plugin in the reposito
   that holds the sources of reqctl.
 whole_file_citations:
   .claude-plugin/marketplace.json:
-    digest: M3wfh-HFPLqRNg4N_3ENohqKEY3QBznwFw2-wcRypaw
+    digest: wGbhAt8UiA3KNLtjvuXBW1SX654zRJZA6OdEWyLDqEM
     pinned: myxez9Yz6SOi

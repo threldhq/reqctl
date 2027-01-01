@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import base64
 import difflib
 import fnmatch
 import functools
@@ -83,10 +84,11 @@ SED_COUNT = re.compile(r"[ \t]*\d*")
 ANSI_ESCAPE = re.compile(
     r"\\(?:([0-7]{1,3})|x([0-9A-Fa-f]{1,2})|u([0-9A-Fa-f]{1,4})|U([0-9A-Fa-f]{1,8}))|\\.")
 STDIN_ARGUMENTS = re.compile(r"\bxargs\b|--pathspec-f")
+# @req> REQ-75038049@zv2WExRPUXOy qhx42t
 WRAPPERS = ("env", "command", "nohup", "sudo", "doas", "timeout", "nice", "time",
-            "exec", "xargs", "stdbuf", "builtin", "setsid", "ionice")
+            "exec", "xargs", "stdbuf", "builtin", "setsid", "ionice", "busybox")
 REDIRECTION = re.compile(r"\d*(?:<<<|<>|>\||>>|<<|<|>)")
-SHELLS = ("sh", "bash", "dash", "zsh", "ksh")
+SHELLS = ("sh", "bash", "dash", "zsh", "ksh", "csh", "tcsh")
 ECHO_FLAGS = re.compile(r"-[neE]+")
 ECHO_ESCAPE = re.compile(r"\\(?:0([0-7]{0,3})|x([0-9A-Fa-f]{1,2})|u([0-9A-Fa-f]{1,4})|U([0-9A-Fa-f]{1,8})"
                          r"|c.*|[abeEfnrtv\\])", re.DOTALL)
@@ -2982,6 +2984,8 @@ def absolute_corpus(text):
 
 # @req> REQ-75038049@zv2WExRPUXOy yu277l
 def judge_run(raw, file, module, here):
+    for path in [*CALL_TEXT["written"]] if "{}" in file and file not in CALL_TEXT["written"] else ():
+        judge_run(raw, path, module, here)
     spelled = os.path.expanduser(file)
     # @req> REQ-51296881@8h-e1bOYkZtT uriskw
     if EXPANSION.search(file) and "$(" not in file and "`" not in file:
@@ -2991,7 +2995,7 @@ def judge_run(raw, file, module, here):
         deny(UNREADABLE.format(what=f"which file {raw} runs"))
     path = os.path.realpath(os.path.join(here, spelled))
     package = module or os.path.isdir(path)
-    path = (path + ".py" if module and os.path.isfile(path + ".py")
+    path = (path + ".py" if module and (os.path.isfile(path + ".py") or path + ".py" in CALL_TEXT["written"])
             else os.path.join(path, "__main__.py") if package else path)
     inside = inside_project(path)
     reaches = inside or not here or inside_project(here)
@@ -3008,7 +3012,7 @@ def judge_run(raw, file, module, here):
         shell_commands(raw, file, path, written, here)
     # @req- mckggb
     if not os.path.isfile(path):
-        if package or not reaches:
+        if not reaches or package and path not in CALL_TEXT["written"]:
             return
         # @req> REQ-51296881@8h-e1bOYkZtT sjnsuk
         deny(UNWRITTEN_SCRIPT.format(what=f"{file}, which does not exist yet"))
@@ -3165,7 +3169,7 @@ def judge_command(said, here, stdin=(), fed=(), passed=""):
     # @req+ REQ-28910142@_orXQgdTjhXN ls7bvt
     at = next((at for at, word in enumerate(words) if not ASSIGNMENT.match(word)), len(words))
     name = words[at] if at < len(words) else None
-    if name in CALL_TEXT["bodies"] and name not in CALL_TEXT["calling"]:
+    if name in CALL_TEXT["bodies"] and CALL_TEXT["calling"].count(name) < 2:
         if len(words) != len(unquoted) or any(map(UNSUBSTITUTED.search, CALL_TEXT["bodies"][name])):
             deny(UNREADABLE.format(what=f"which arguments the shell function {name} runs with"))
         # @req> REQ-58119768@WIJa7Sd_8CKi 3wlfh6
@@ -4287,14 +4291,9 @@ def printf_output(called):
             or any(char in word for word in rest for char in "$`")
             or "\\" in rest[0].replace("\\n", "")):
         return None
-    pieces = re.split(r"%(.?)", rest[0].replace("\\n", "\n"))
-    if set(pieces[1::2]) - {"s", "%"}:
+    if set(re.findall(r"%(.?)", rest[0])) - {"s", "%"}:
         return None
-    operands, taken = rest[1:], pieces[1::2].count("s")
-    queue = iter(operands)
-    text = "".join(piece if at % 2 == 0 else "%" if piece == "%" else next(queue, "")
-                   for _ in range(-(-len(operands) // taken) if taken and operands else 1)
-                   for at, piece in enumerate(pieces))
+    text = printf_text(called[1:])
     if len(text) > INPUT_LIMIT:
         deny(UNREADABLE.format(what=f"the script printf writes, past {INPUT_LIMIT} characters"))
     return text
@@ -4523,11 +4522,71 @@ def governing(tool, args, cwd):
             "Read the code against what they name:\n" + "\n".join(shown))
 
 
+def printf_text(rest):
+    rest = rest[rest[:1] == ["--"]:] or [""]
+    pieces = re.split(r"%[-+ #0]*[\d.]*([A-Za-z%])", ANSI_ESCAPE.sub(escaped, rest[0]))
+    queue, taken = iter(rest[1:]), len([kind for kind in pieces[1::2] if kind != "%"])
+    return "".join(piece if at % 2 == 0 else "%" if piece == "%"
+                   else ANSI_ESCAPE.sub(escaped, re.sub(r"\\0(?=[0-7]{3})", r"\\", next(queue, ""))) if piece == "b"
+                   else next(queue, "")[:1 if piece == "c" else None]
+                   for _ in range(-(-len(rest[1:]) // taken) if taken and rest[1:] else 1)
+                   for at, piece in enumerate(pieces))
+
+
+# @req> REQ-38099593@mJ9vnM77-RdT x6u2oq
+def lettered(rest, letter):
+    return short_flagged(rest, letter) or any(word.startswith("--" + letter) for word in rest)
+
+
+# @req> REQ-38099593@mJ9vnM77-RdT lqaqvu
+def translated(text, rest):
+    sets = [re.sub(r"(?s)(.)-(.)", lambda found: "".join(map(chr, range(ord(found[1]), ord(found[2]) + 1)[:256])),
+                   ANSI_ESCAPE.sub(escaped, word)) for word in rest if not word.startswith("-")]
+    if lettered(rest, "c") or short_flagged(rest, "C"):
+        sets = ["".join({*text}.difference("\0", *sets[:1])), *(word[-1:] for word in sets[1:])]
+    if lettered(rest, "d"):
+        return text.translate(dict.fromkeys(map(ord, "".join(sets[:1]))))
+    source, target = (sets * 2 or ["", ""])[:2]
+    return text.translate(dict(zip(map(ord, source), target.ljust(len(source), target[-1:] or " "))))
+
+
+# @req+ REQ-38099593@mJ9vnM77-RdT vy7wyl
+@functools.cache
+def unpacked(text):
+    kept = re.sub(r"[^A-Za-z0-9+/]", "", text)
+    return base64.b64decode(kept + "A" * (-len(kept) % 4)).decode(errors="replace")
+# @req- vy7wyl
+
+
+def built_texts(raw):
+    assigned, flowing, read = {}, "", 0
+    filled = functools.partial(
+        re.sub, r"\$(?:\{(\w+)\}|(\w+))", lambda found: assigned.get(found[1] or found[2], found[0]))
+    for part in itertools.chain.from_iterable(scan(raw)):
+        said = filled(part)
+        read += len(said)
+        if len(said) > INPUT_LIMIT or len(flowing) + read > 10 * INPUT_LIMIT:
+            deny(UNREADABLE.format(what=f"the text the call builds, past {INPUT_LIMIT} characters in one command "
+                                        f"or {10 * INPUT_LIMIT} in all"))
+        for name, values in assignments([[re.sub(r"\$(\w+)", r"${\1}", part)]]).items():
+            assigned[name] = filled(max(values))
+        tool, *rest = called_in(ansi_c(said)) or [""]
+        made = "\0".join((*feeds(said), printf_text(rest) if tool == "printf"
+                          else ANSI_ESCAPE.sub(escaped, " ".join(rest))))
+        flowing += "\0" + made
+        if tool == "tr":
+            made = flowing = translated(flowing, rest)
+        if tool == "base64" and lettered(rest, "d"):
+            made = flowing = "\0".join(map(unpacked, flowing.split("\0")))
+        yield made
+
+
 # @req> REQ-38099593@mJ9vnM77-RdT cebvfg
 def judge_citation_shell(raw, cwd):
     cmd = unescaped(raw)
     held = set()
-    if not names_citation(cmd):
+    if not names_citation(cmd) and not any(
+            re.search(OPENER + r"\b", text) for said in CALL_TEXT["said"] for text in built_texts(said)):
         held = held_citation_names(cwd) & set(NAME.findall(cmd.translate(UNQUOTED)))
         if not held:
             return
@@ -4536,7 +4595,10 @@ def judge_citation_shell(raw, cwd):
     for part, heres in ((part, heres) for pipeline, heres in zip(pipelines, cwds(pipelines, joins, cwd))
                         if not held or held & set(NAME.findall(" ".join(pipeline).translate(UNQUOTED)))
                         for part in pipeline):
-        found = unreadable(part)
+        words = tokens_of(part)
+        said = words[:1] in (["echo"], ["printf"]) or not held and all(
+            ASSIGNMENT.match(word) and not word.startswith(("HOME=", "CDPATH=", "PATH=")) for word in words)
+        found = unreadable(re.sub(r"\$(?:\{\w+\}|\w+)", "x", part) if said else part)
         if found:
             deny(UNREAD_COMMAND.format(found=found))
         outside = ">" in masked(part) and written_outside(part, heres)
@@ -4546,18 +4608,21 @@ def judge_citation_shell(raw, cwd):
         if flag:
             deny(f"{tool} {flag} in a command naming a statement citation "
                  f"blocked: such a command may only read.\nSearch without {flag}.")
-        words = tokens_of(part)
         git = GIT_READ.search(part)
-        if outside or tool or (git and git["read"]) or only_reads(words):
+        if outside or tool or said or (git and git["read"]) or leaves_files(words):
             continue
         deny(NOT_A_READ.format(tool=words[0]))
+
+
+def leaves_files(words):
+    return only_reads(words) or words[:1] == ["base64"] and not lettered(words, "o")
 
 
 def written_outside(part, heres):
     targets = [word for found in REDIRECT_TARGET.finditer(masked(part))
                for word in tokens_of(part[found.start(1):found.end(1)])]
-    return bool(targets) and only_reads(argv(part)[0]) and all(
-        here and not GLOB_CHAR.search(target) and not target.startswith("~")
+    return bool(targets) and leaves_files(argv(part)[0]) and all(
+        here and not GLOB_CHAR.search(target) and not target.startswith("~") and "$" not in target
         and not inside_project(os.path.join(here, target))
         for target in targets for here in heres)
 
