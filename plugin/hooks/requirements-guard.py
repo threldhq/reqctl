@@ -4927,7 +4927,7 @@ def judge_overwrites(text, cwd, known=(), calling=()):
                 refuse_overwriting_unnamed(argv(spelled)[0], here)
             name, *args = [*itertools.dropwhile(ASSIGNMENT.match, words)] or [""]
             for script in (*scripts_within(words, here), *nested(part), *printf_scripts(pipeline, at), *(
-                    piped((), pipeline, at) if reads_script(invoked(words)) else ())):
+                    piped((), pipeline, at) if reads_script(invoked(words)) else ()), *filter(None, [env_split(words)])):
                 judge_overwrites(script, here, known, calling)
             for body in CALL_TEXT["bodies"].get(name, ()) if calling.count(name) < 2 else ():
                 judge_overwrites(substituted(body, args), here, known, (*calling, name))
