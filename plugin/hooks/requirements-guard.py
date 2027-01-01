@@ -4990,7 +4990,8 @@ def carries(word, here, held):
 def opens_paths(part, here, held, words=()):
     said = heading(part)
     return bool(held and held & files_named((*words, *stdin_files(said)), here)) or "< <(" in said and any(
-        prints_paths(script, here, held) for script in groups(said[said.index("< <("):]))
+        prints_paths(script, here, held) for script in groups(said[said.index("< <("):])) or carries(
+            expanding(said.partition("<<<")[2].lstrip()), here, held)
 
 
 def prints_paths(script, here, held):
@@ -5001,8 +5002,8 @@ def passes_paths(pipeline, here, held):
     passing, fed = [], False
     for part in pipeline:
         tool, *args = called_in(part) or [""]
-        if tool in ("du", "tree") or tool == "git" and ("ls-files" in args or any(
-                word.startswith("--name-") for word in args)):
+        if tool in ("du", "tree") or tool == "stat" and "%n" in "".join(args) or tool == "git" and (
+                "ls-files" in args or any(word.startswith("--name-") for word in args)):
             fed = names_corpus(part, here, False)
         elif tool in REPEATS:
             fed = any(carries(word, here, held) for word in args) or names_corpus(part, here, False) and (
