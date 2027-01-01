@@ -10,4 +10,4 @@ actionlint-py==1.7.12.25
 shellcheck-py==0.11.0.1
 typos==1.52.2
 types-jsonschema==4.26.0.20261006
-types-PyYAML==6.0.12.20261122
+types-PyYAML==6.0.12.20261229
