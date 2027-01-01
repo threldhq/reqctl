@@ -605,7 +605,7 @@ SCRIPT_RUNNER_VALUED = {"pytest": ("-k", "-m")}
 PROGRAMS = tuple(tool for tool, inline in RUNNERS.items() if inline and tool not in SHELLS)
 PROGRAM_WORD = re.compile(r"[^\s'\"`();|&<>]+")
 RUN_VALUED = {"python": ("-W", "-X", "-m", "--check-hash-based-pycs"),
-              "node": ("-r", "--require", "--import", "--loader"), "perl": ("-I",), "ruby": ("-I",),
+              "node": ("-r", "--require", "--import", "--loader"), "perl": ("-I",), "ruby": ("-E", "-I", "-r"),
               **dict.fromkeys(SHELLS, ("-o", "-O", "--rcfile", "--init-file")),
               "fish": ("-o", "-O", "--rcfile", "--init-file", "-C", "--init-command")}
 SEARCH_VALUED = {
@@ -2904,6 +2904,9 @@ def refuse_unheld_script(words, here, fed=()):
     file, module = (raw if key not in RUNNERS and "/" in raw else None), False
     for at, (previous, word) in enumerate(itertools.pairwise(called), 1) if key in RUNNERS else ():
         inline = RUNNERS[key]
+        for loaded in required(called, word if previous == "-r" else word[2:], here) if key == "ruby" and (
+                previous == "-r" or re.match("-r.", word)) else ():
+            judge_run(raw, loaded, False, here)
         if inline and (word == "-" or "s" in inline and short_flagged([word], "s")):
             break
         if inline and (word.startswith(("--eval", "--print"))
@@ -2923,6 +2926,13 @@ def refuse_unheld_script(words, here, fed=()):
         for script in fed:
             judge_run(raw, script, False, here)
     # @req- pqnkpz
+
+
+def required(called, name, here):
+    folders = ["", *(word[2:] or value for word, value in itertools.pairwise([*called, ""]) if word.startswith("-I"))]
+    return [path for folder in folders for path in (os.path.join(folder, name), os.path.join(folder, name + ".rb"))
+            if os.path.isfile(held := os.path.realpath(os.path.join(here, path))) or held in CALL_TEXT["written"]] or [
+                name] * (not re.fullmatch(r"\w[\w/-]*", name))
 
 
 def handed(words, here, valued):
@@ -4938,7 +4948,7 @@ def judge_overwrites(text, cwd, known=(), calling=()):
 
 
 # @req+ REQ-54260750@MTrWbA9_HZWY cqee6w
-REPEATS = ("echo", "ls", "printf", "realpath")
+REPEATS = ("echo", "find", "ls", "printf", "realpath")
 READS_LINES = ("mapfile", "read", "readarray")
 SHOWS_NAMES = (*NAME_ONLY, *SETTERS, *READS_LINES, "[", "[[", "unset")
 KEEPS_PATHS = ("", "cat", "egrep", "grep", "head", "rg", "shuf", "sort", "tac", "tail", "tee", "uniq")
